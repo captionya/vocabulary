@@ -2,11 +2,12 @@
   color-scheme: light dark;
 
   /* 颜色：一个主色加中性色 */
-  --color-bg: #faf8f4;
-  --color-surface: #f2efe8;
-  --color-text: #26231f;
-  --color-text-soft: #8a857c;
-  --color-line: #e4dfd5;
+  --color-bg: #efe7d3;
+  --color-surface: #e7dec8;
+  --color-text: #2c2925;
+  --color-text-soft: #7a7267;
+  --color-line: #dfd6c1;
+  --color-outline: #dfd6c1;
   --color-primary: #4a6b5d;
   --color-on-primary: #ffffff;
   --color-scrim: rgba(0, 0, 0, 0.18);
@@ -49,6 +50,7 @@
     --color-text: #ebe7df;
     --color-text-soft: #8f8a80;
     --color-line: #2c2a26;
+    --color-outline: #2c2a26;
     --color-primary: #86ad9c;
     --color-on-primary: #11221b;
     --color-scrim: rgba(0, 0, 0, 0.4);
