@@ -1,6 +1,8 @@
-import { useRef, useState } from 'preact/hooks'
-import { S } from './strings.js'
+import { useEffect, useRef, useState } from 'preact/hooks'
+import { S, fmt } from './strings.js'
 import { Settings } from './Settings.jsx'
+import { getBackupReminder } from './backup.js'
+import './backup.css'
 
 // 手势参数
 const EDGE_GUARD = 20 // 从屏幕最左边缘约 20px 内开始的触摸不识别
@@ -48,8 +50,27 @@ export function App() {
   /** 0 = 只看第一格（对话页），1 = 第二格（记录页）被拉出来 */
   const [pane, setPane] = useState(0)
   const [settingsOpen, setSettingsOpen] = useState(false)
+  /** null = 不提示；否则 { never, days } */
+  const [reminder, setReminder] = useState(null)
   /** @type {{current: {x:number,y:number,time:number} | null}} */
   const start = useRef(null)
+
+  async function refreshReminder() {
+    try {
+      setReminder(await getBackupReminder())
+    } catch (_) {
+      setReminder(null)
+    }
+  }
+
+  useEffect(() => {
+    refreshReminder()
+  }, [])
+
+  function closeSettings() {
+    setSettingsOpen(false)
+    refreshReminder() // 刚导出过的话，提示应当消失
+  }
 
   function onTouchStart(e) {
     const t = e.touches[0]
@@ -100,6 +121,13 @@ export function App() {
               <NewIcon />
             </button>
           </div>
+          {reminder && (
+            <div class="notice">
+              {reminder.never
+                ? S.backupReminderNever
+                : fmt(S.backupReminderDays, { n: reminder.days })}
+            </div>
+          )}
           <div class="content">
             <div class="empty">{S.chatEmpty}</div>
           </div>
@@ -123,7 +151,7 @@ export function App() {
         </section>
       </div>
 
-      {settingsOpen && <Settings onClose={() => setSettingsOpen(false)} />}
+      {settingsOpen && <Settings onClose={closeSettings} />}
     </div>
   )
 }
