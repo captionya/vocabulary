@@ -142,7 +142,7 @@ button {
   flex: none;
   display: flex;
   align-items: center;
-  justify-content: flex-end;
+  justify-content: flex-start;
   padding: var(--sp-2);
   border-top: 1px solid var(--color-line);
 }
