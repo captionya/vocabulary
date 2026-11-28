@@ -12,4 +12,6 @@ export const S = {
   settingsTitle: '设置',
   close: '关闭',
   version: '版本',
+  updateReady: '有新版本可用',
+  updateAction: '刷新',
 }
