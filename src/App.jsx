@@ -1,9 +1,6 @@
 import { useRef, useState } from 'preact/hooks'
 import { S } from './strings.js'
-
-/* global __APP_VERSION__ */
-/** @type {string} 构建时由 vite.config.js 注入 */
-const VERSION = typeof __APP_VERSION__ !== 'undefined' ? __APP_VERSION__ : 'dev'
+import { Settings } from './Settings.jsx'
 
 // 手势参数
 const EDGE_GUARD = 20 // 从屏幕最左边缘约 20px 内开始的触摸不识别
@@ -44,27 +41,6 @@ function GearIcon() {
       <path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z" />
       <circle cx="12" cy="12" r="3" />
     </svg>
-  )
-}
-
-/** 设置页（目前只有版本号） */
-function Settings({ onClose }) {
-  return (
-    <div class="overlay">
-      <div class="header">
-        <button class="icon-btn icon-btn--text" onClick={onClose}>
-          {S.close}
-        </button>
-        <span class="header__title">{S.settingsTitle}</span>
-        <span class="icon-btn" />
-      </div>
-      <div class="content">
-        <div class="row">
-          <span>{S.version}</span>
-          <span class="row__value">{VERSION}</span>
-        </div>
-      </div>
-    </div>
   )
 }
 
