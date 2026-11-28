@@ -41,6 +41,10 @@
 
   /* 第二格（抽屉）拉出来的宽度：屏幕的 80%，平板上最宽 420px */
   --drawer-w: min(80vw, 420px);
+
+  /* 确认框宽度、错误详情的最大高度 */
+  --dialog-w: min(86vw, 360px);
+  --detail-max-h: 30vh;
 }
 
 @media (prefers-color-scheme: dark) {
