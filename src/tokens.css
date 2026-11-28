@@ -9,6 +9,7 @@
   --color-line: #e4dfd5;
   --color-primary: #4a6b5d;
   --color-on-primary: #ffffff;
+  --color-scrim: rgba(0, 0, 0, 0.18);
 
   /* 字体：系统字体栈，不依赖外部字体 */
   --font-sans: system-ui, -apple-system, 'PingFang SC', 'Noto Sans SC',
@@ -36,6 +37,9 @@
   --icon-hit: 44px;
   --badge-size: 16px;
   --motion: 240ms;
+
+  /* 第二格（抽屉）拉出来的宽度：屏幕的 80%，平板上最宽 420px */
+  --drawer-w: min(80vw, 420px);
 }
 
 @media (prefers-color-scheme: dark) {
@@ -47,6 +51,7 @@
     --color-line: #2c2a26;
     --color-primary: #86ad9c;
     --color-on-primary: #11221b;
+    --color-scrim: rgba(0, 0, 0, 0.4);
   }
 }
 
