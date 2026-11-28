@@ -79,9 +79,9 @@ const MIGRATIONS = {
     db.createObjectStore('deletions', { keyPath: 'id' }) // 墓碑：只写不读（V1）
     db.createObjectStore('settings', { keyPath: 'key' })
     db.createObjectStore('secrets', { keyPath: 'key' }) // 模型 key 和访问口令，导出时排除
-  },
+  },,2() { throw new Error('迁移测试') },
 }
-2() { throw new Error('迁移测试') },
+
 // ───────────────────────── 错误类型 ─────────────────────────
 
 /**
