@@ -35,7 +35,19 @@ function NewIcon() {
   )
 }
 
-/** 设置页（步骤 1 里只有版本号） */
+/** 设置图标（齿轮） */
+function GearIcon() {
+  return (
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none"
+      stroke="currentColor" stroke-width="1.6" stroke-linecap="round"
+      stroke-linejoin="round" aria-hidden="true">
+      <path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z" />
+      <circle cx="12" cy="12" r="3" />
+    </svg>
+  )
+}
+
+/** 设置页（目前只有版本号） */
 function Settings({ onClose }) {
   return (
     <div class="overlay">
@@ -57,7 +69,7 @@ function Settings({ onClose }) {
 }
 
 export function App() {
-  /** 0 = 第一格（对话页），1 = 第二格（记录页） */
+  /** 0 = 只看第一格（对话页），1 = 第二格（记录页）被拉出来 */
   const [pane, setPane] = useState(0)
   const [settingsOpen, setSettingsOpen] = useState(false)
   /** @type {{current: {x:number,y:number,time:number} | null}} */
@@ -83,14 +95,14 @@ export function App() {
     if (Date.now() - s.time > LONG_PRESS_MS) return
     const sel = window.getSelection()
     if (sel && sel.toString()) return // 正在选文字，不切页
-    setPane(dx > 0 ? 1 : 0) // 右滑到第二格，左滑回第一格
+    setPane(dx > 0 ? 1 : 0) // 右滑拉出第二格，左滑收回
   }
 
   function onTouchCancel() {
     start.current = null
   }
 
-  const reviewDue = 0 // 步骤 1 先固定为 0，M3 再接真实数据
+  const reviewDue = 0 // 先固定为 0，M3 再接真实数据
 
   return (
     <div
@@ -99,7 +111,7 @@ export function App() {
       onTouchEnd={onTouchEnd}
       onTouchCancel={onTouchCancel}
     >
-      <div class="track" style={{ transform: `translateX(${pane * 100}%)` }}>
+      <div class={pane === 1 ? 'track track--open' : 'track'}>
         {/* 第一格：对话页 */}
         <section class="pane pane--chat">
           <div class="header">
@@ -115,23 +127,22 @@ export function App() {
           <div class="content">
             <div class="empty">{S.chatEmpty}</div>
           </div>
+          {pane === 1 && <div class="scrim" onClick={() => setPane(0)} />}
         </section>
 
-        {/* 第二格：记录页 */}
+        {/* 第二格：记录页（抽屉） */}
         <section class="pane pane--records">
-          <div class="header">
-            <button class="icon-btn" aria-label={S.switchPanel}
-              onClick={() => setPane(0)}>
-              <SwitchIcon />
-            </button>
+          <div class="header header--plain">
             <span class="header__title">{S.recordsTitle}</span>
-            <button class="icon-btn icon-btn--text"
-              onClick={() => setSettingsOpen(true)}>
-              {S.openSettings}
-            </button>
           </div>
           <div class="content">
             <div class="empty">{S.recordsEmpty}</div>
+          </div>
+          <div class="footer">
+            <button class="icon-btn" aria-label={S.openSettings}
+              onClick={() => setSettingsOpen(true)}>
+              <GearIcon />
+            </button>
           </div>
         </section>
       </div>
