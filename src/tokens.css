@@ -1,0 +1,57 @@
+:root {
+  color-scheme: light dark;
+
+  /* 颜色：一个主色加中性色 */
+  --color-bg: #faf8f4;
+  --color-surface: #f2efe8;
+  --color-text: #26231f;
+  --color-text-soft: #8a857c;
+  --color-line: #e4dfd5;
+  --color-primary: #4a6b5d;
+  --color-on-primary: #ffffff;
+
+  /* 字体：系统字体栈，不依赖外部字体 */
+  --font-sans: system-ui, -apple-system, 'PingFang SC', 'Noto Sans SC',
+    'Microsoft YaHei', sans-serif;
+  --font-serif: 'Iowan Old Style', Georgia, 'Times New Roman', serif;
+
+  /* 字号 */
+  --fs-xs: 12px;
+  --fs-sm: 14px;
+  --fs-md: 16px;
+  --fs-lg: 20px;
+  --fs-xl: 28px;
+
+  /* 间距 */
+  --sp-1: 4px;
+  --sp-2: 8px;
+  --sp-3: 12px;
+  --sp-4: 16px;
+  --sp-6: 24px;
+  --sp-8: 32px;
+
+  /* 其他 */
+  --radius: 12px;
+  --header-h: 48px;
+  --icon-hit: 44px;
+  --badge-size: 16px;
+  --motion: 240ms;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --color-bg: #151412;
+    --color-surface: #1f1d1a;
+    --color-text: #ebe7df;
+    --color-text-soft: #8f8a80;
+    --color-line: #2c2a26;
+    --color-primary: #86ad9c;
+    --color-on-primary: #11221b;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --motion: 0ms;
+  }
+}
