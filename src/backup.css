@@ -1,0 +1,85 @@
+/* 备份提醒：对话页顶部一条安静的提示 */
+.notice {
+  flex: none;
+  margin: 0 var(--sp-4);
+  padding: var(--sp-2) var(--sp-3);
+  font-size: var(--fs-sm);
+  color: var(--color-text-soft);
+  background: var(--color-surface);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius);
+  text-align: center;
+}
+
+/* 设置页里的说明块与错误块 */
+.block {
+  padding: var(--sp-3) 0;
+  border-bottom: 1px solid var(--color-line);
+  font-size: var(--fs-sm);
+}
+
+.block--soft {
+  color: var(--color-text-soft);
+}
+
+.detail {
+  margin-top: var(--sp-2);
+  color: var(--color-text-soft);
+  font-size: var(--fs-xs);
+}
+
+.detail pre {
+  margin: var(--sp-2) 0 0;
+  max-height: var(--detail-max-h);
+  overflow-y: auto;
+  overflow-x: hidden;
+  white-space: pre-wrap;
+  word-break: break-all;
+  font-family: ui-monospace, Menlo, Consolas, monospace;
+}
+
+/* 确认框 */
+.dialog-mask {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  display: grid;
+  place-items: center;
+  padding: var(--sp-4);
+  background: var(--color-scrim);
+}
+
+.dialog {
+  width: var(--dialog-w);
+  padding: var(--sp-4) var(--sp-4) var(--sp-2);
+  background: var(--color-surface);
+  border: 1px solid var(--color-outline);
+  border-radius: var(--radius);
+}
+
+.dialog__title {
+  margin: 0 0 var(--sp-3);
+  font-size: var(--fs-md);
+  font-weight: normal;
+}
+
+.dialog__line {
+  margin: var(--sp-1) 0;
+  font-size: var(--fs-sm);
+}
+
+.dialog__line--soft {
+  color: var(--color-text-soft);
+}
+
+.dialog__actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--sp-2);
+  margin-top: var(--sp-3);
+}
+
+.icon-btn--primary {
+  font-size: var(--fs-sm);
+  color: var(--color-primary);
+}
