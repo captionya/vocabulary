@@ -57,7 +57,7 @@
 const DB_NAME = 'english-vocab'
 
 /** 数据库版本号：每次改数据结构必须加 1，并在 MIGRATIONS 里补对应的迁移函数 */
-export const DB_VERSION = 1
+export const DB_VERSION = 2
 
 /**
  * 迁移函数表：键是目标版本号。
@@ -81,7 +81,7 @@ const MIGRATIONS = {
     db.createObjectStore('secrets', { keyPath: 'key' }) // 模型 key 和访问口令，导出时排除
   },
 }
-
+2() { throw new Error('迁移测试') },
 // ───────────────────────── 错误类型 ─────────────────────────
 
 /**
