@@ -1,0 +1,17 @@
+{
+  "name": "英语学习",
+  "short_name": "英语学习",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#efe7d3",
+  "theme_color": "#efe7d3",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
