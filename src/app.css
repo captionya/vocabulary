@@ -23,7 +23,7 @@ button {
   color: inherit;
 }
 
-/* 外壳：两格并排，第二格在第一格左侧，右滑时露出 */
+/* 外壳：第二格在第一格左侧，像抽屉一样被拉出来 */
 .viewport {
   position: fixed;
   inset: 0;
@@ -36,24 +36,39 @@ button {
   transition: transform var(--motion) ease;
 }
 
+.track--open {
+  transform: translateX(var(--drawer-w));
+}
+
 .pane {
   position: absolute;
   top: 0;
   bottom: 0;
-  width: 100%;
   display: flex;
   flex-direction: column;
   overflow: hidden;
+  background: var(--color-bg);
   padding-top: env(safe-area-inset-top);
   padding-bottom: env(safe-area-inset-bottom);
 }
 
 .pane--chat {
   left: 0;
+  width: 100%;
 }
 
 .pane--records {
-  left: -100%;
+  left: calc(-1 * var(--drawer-w));
+  width: var(--drawer-w);
+  border-right: 1px solid var(--color-line);
+}
+
+/* 抽屉打开时盖在第一格上：变暗，点一下就回到对话 */
+.scrim {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  background: var(--color-scrim);
 }
 
 .header {
@@ -63,6 +78,10 @@ button {
   align-items: center;
   justify-content: space-between;
   padding: 0 var(--sp-2);
+}
+
+.header--plain {
+  padding: 0 var(--sp-4);
 }
 
 .header__title {
@@ -116,6 +135,16 @@ button {
   place-items: center;
   text-align: center;
   color: var(--color-text-soft);
+}
+
+/* 第二格底部：右下角放设置，将来账号可以放在左边 */
+.footer {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  padding: var(--sp-2);
+  border-top: 1px solid var(--color-line);
 }
 
 /* 设置页：盖在两格之上 */
