@@ -79,7 +79,12 @@ export const S = {
   // 错误原因
   errNoKey: '还没有填写密钥',
   errNoToken: '还没有填写访问口令',
-  errProxyNotReady: '代理尚未就绪',
+  errNetwork: '网络不通',
+  errBadToken: '访问口令错误',
+  errBadOrigin: '访问来源不在允许范围内',
+  errRateLimit: '请求太频繁或额度用完，请稍后再试',
+  errBadKey: '密钥或型号设置有误',
+  errServer: '代理或服务出问题',
 
   // 导出导入
   lastExport: '上次导出',
