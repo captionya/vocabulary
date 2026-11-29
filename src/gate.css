@@ -5,8 +5,8 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 16px;
-  padding: 24px;
+  gap: var(--sp-4);
+  padding: var(--sp-6);
   text-align: center;
 }
 
@@ -21,8 +21,8 @@
 }
 
 .gate__detail pre {
-  margin: 8px 0 0;
+  margin: var(--sp-2) 0 0;
   white-space: pre-wrap;
   word-break: break-all;
-  font-size: 0.8em;
+  font-size: var(--fs-xs);
 }
