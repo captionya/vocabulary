@@ -16,6 +16,17 @@ export const S = {
   updateReady: '有新版本可用',
   updateAction: '刷新',
 
+  // 通用
+  cancel: '取消',
+  next: '继续',
+  confirmAgain: '再确认一次',
+
+  // 设置页分区
+  sectionModel: '模型',
+  sectionProxy: '代理',
+  sectionData: '数据',
+  sectionNotes: '说明',
+
   dbVersion: '数据库版本',
   persistence: '持久存储',
   persistGranted: '已开启',
@@ -34,6 +45,41 @@ export const S = {
   retry: '重试',
   refresh: '刷新',
   checkUpdate: '检查更新',
+
+  // 模型与密钥
+  modelName: '型号',
+  modelDefault: '默认',
+  modelSetDefault: '设为默认',
+  keyRow: '密钥',
+  keyFilled: '已填写',
+  keyEmpty: '未填写',
+  keyLabel: '{name} 密钥',
+  testConnection: '测试连接',
+  testing: '测试中…',
+  testOk: '连接成功',
+  testFailed: '连接失败',
+  tokenRow: '访问口令',
+  tokenLabel: '访问口令',
+
+  // 密钥窗口
+  secretCurrent: '当前：{tail}',
+  secretPlaceholder: '粘贴到这里',
+  secretSave: '保存',
+  secretReplace: '更换',
+  secretDelete: '删除',
+  secretFailed: '读写本地数据失败',
+  secretReplaceTitle: '更换{label}',
+  secretReplaceLine: '已保存的{label}（{tail}）将被新的替换。',
+  secretReplaceSoft: '输入新的并保存之后才生效，不保存就保持不变。',
+  secretReplaceAgain: '下一步输入新的{label}，保存后旧的无法找回。',
+  secretDeleteTitle: '删除{label}',
+  secretDeleteLine: '将删除已保存的{label}（{tail}）。',
+  secretDeleteAgain: '删除后无法找回，需要重新填写。',
+
+  // 错误原因
+  errNoKey: '还没有填写密钥',
+  errNoToken: '还没有填写访问口令',
+  errProxyNotReady: '代理尚未就绪',
 
   // 导出导入
   lastExport: '上次导出',
@@ -60,31 +106,25 @@ export const S = {
   importConfirm: '导入',
   importDone: '已导入：新增 {added} 条、跳过重复词 {skipped} 条',
 
+  // 清空数据
+  clearRow: '清空数据',
+  clearAction: '清空',
+  clearTitle: '清空数据',
+  clearLine: '将清除 {entries} 条条目、{books} 本书籍，以及相关的消息、复习记录和删除记录。',
+  clearKeep: '设置、模型密钥和访问口令会保留。',
+  clearAgain: '清空后无法恢复：{entries} 条条目、{books} 本书籍。',
+  clearDone: '已清空数据',
+  clearFailed: '清空失败，没有改动本地数据',
+
   // 备份提醒
   backupReminderNever: '还没有导出过备份',
   backupReminderDays: '已经 {n} 天没有导出备份了',
 
-  // 开发用（M0 验收后删除）
-  devSelfCheck: '存储自检',
-  devRunning: '检查中…',
-  devPass: '通过',
-  devFail: '失败',
-  devCounts: '本地数据',
-  devCountsValue: '条目 {entries}，消息 {messages}，日志 {reviewLog}，书籍 {books}，墓碑 {deletions}',
-  devGen: '生成测试数据',
-  devGenDone: '已生成 {n} 条测试条目',
-  devDelOne: '删除一条测试条目',
-  devDelDone: '已删除：{word}',
-  devDelNone: '没有可删除的测试条目',
-  devDoctored: '导出改编号的测试备份',
-  devDoctoredDone: '已导出改编号的测试备份',
-  devDoctoredNeed: '请先生成测试数据',
-  devClean: '清理测试数据',
-  devCleanDone: '已清理',
-  devSim: '模拟库升级',
-  devSimNote: '仅限预览链接。点击后这个预览的数据库版本会变高，之后这个预览链接不能再用',
-  devSimOnlyPreview: '仅预览链接可用',
-  devSimDone: '已把数据库升到版本 {v}',
+  // 说明
+  iphoneNote1:
+    'iPhone 请只用"添加到主屏幕"的图标来记录。Safari 网页里的数据可能被系统清理，而且和主屏幕图标里的数据互不相通。',
+  iphoneNote2: '换域名等于换了新的数据空间，换之前必须先导出。',
+  iphoneNote3: 'iPhone 与 Redmi Pad 之间靠导出、导入搬数据。',
 }
 
 /**
