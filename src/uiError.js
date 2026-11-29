@@ -13,7 +13,12 @@ const KIND_TEXT = {
   migration: S.importMigrationFailed,
   noKey: S.errNoKey,
   noToken: S.errNoToken,
-  proxyNotReady: S.errProxyNotReady,
+  network: S.errNetwork,
+  badToken: S.errBadToken,
+  badOrigin: S.errBadOrigin,
+  rateLimit: S.errRateLimit,
+  badKey: S.errBadKey,
+  server: S.errServer,
 }
 
 /**
