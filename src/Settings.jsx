@@ -1,9 +1,7 @@
 import { useEffect, useRef, useState } from 'preact/hooks'
 import { S, fmt } from './strings.js'
 import { getSetting, storageInfo } from './storage.js'
-import { runSelfCheck } from './selfCheck.js'
 import {
-  BackupError,
   applyImport,
   daysSince,
   exportBackup,
@@ -11,15 +9,12 @@ import {
   parseBackup,
   planImport,
 } from './backup.js'
-import {
-  cleanupTestData,
-  deleteOneTestEntry,
-  exportDoctoredBackup,
-  generateTestData,
-  isPreviewHost,
-  simulateUpgrade,
-} from './devTools.js'
+import { clearAllData } from './clearData.js'
+import { ConfirmDialog, ErrorLine } from './Dialog.jsx'
+import { ModelSettings } from './ModelSettings.jsx'
+import { toUiError } from './uiError.js'
 import './backup.css'
+import './settings.css'
 
 /* global __APP_VERSION__ */
 /** @type {string} 构建时由 vite.config.js 注入 */
@@ -32,54 +27,35 @@ const PERSIST_LABELS = {
   unknown: S.persistUnknown,
 }
 
-const KIND_TEXT = {
-  invalid: S.importInvalid,
-  noVersion: S.importNoVersion,
-  tooNew: S.importTooNew,
-  migration: S.importMigrationFailed,
-}
-
-/** 错误统一显示：一句话点明原因，加可展开的详情（硬规则 8） */
-function toUiError(e, fallback) {
-  if (e instanceof BackupError) return { text: KIND_TEXT[e.kind] || fallback, detail: e.detail }
-  return { text: fallback, detail: `${(e && e.name) || 'Error'}: ${(e && e.message) || String(e)}` }
-}
-
-function ErrorLine({ error }) {
-  if (!error) return null
-  return (
-    <div class="block">
-      <div>{error.text}</div>
-      {error.detail && (
-        <details class="detail">
-          <summary>{S.showDetail}</summary>
-          <pre>{error.detail}</pre>
-        </details>
-      )}
-    </div>
-  )
-}
-
 function lastExportText(timestamp) {
   if (!timestamp) return S.lastExportNever
   const days = daysSince(timestamp)
   return days === 0 ? S.lastExportToday : fmt(S.lastExportDays, { n: days })
 }
 
+function clearSteps(counts) {
+  return [
+    {
+      title: S.clearTitle,
+      lines: [fmt(S.clearLine, counts)],
+      softLines: [S.clearKeep],
+    },
+    {
+      title: S.confirmAgain,
+      lines: [fmt(S.clearAgain, counts)],
+      confirmText: S.clearAction,
+    },
+  ]
+}
+
 /** 设置页 */
 export function Settings({ onClose }) {
-  const [taps, setTaps] = useState(0)
-  const [checking, setChecking] = useState(false)
-  const [results, setResults] = useState(null)
-  const devVisible = taps >= 7
-
   const [lastExportAt, setLastExportAt] = useState(undefined)
   const [busy, setBusy] = useState(false)
   const [doneMsg, setDoneMsg] = useState('')
   const [error, setError] = useState(null)
   const [pending, setPending] = useState(null) // 等待用户确认的导入计划
-  const [counts, setCounts] = useState(null)
-  const [devMsg, setDevMsg] = useState('')
+  const [clearing, setClearing] = useState(null) // 等待用户确认的清空：{ entries, books }
   const fileRef = useRef(null)
 
   async function refreshLastExport() {
@@ -90,33 +66,9 @@ export function Settings({ onClose }) {
     }
   }
 
-  async function refreshCounts() {
-    try {
-      setCounts(await getCounts())
-    } catch (_) {
-      setCounts(null)
-    }
-  }
-
   useEffect(() => {
     refreshLastExport()
   }, [])
-
-  useEffect(() => {
-    if (devVisible) refreshCounts()
-  }, [devVisible])
-
-  async function onSelfCheck() {
-    setChecking(true)
-    setResults(null)
-    try {
-      setResults(await runSelfCheck())
-    } catch (e) {
-      setResults([{ name: S.devSelfCheck, ok: false, detail: String((e && e.message) || e) }])
-    }
-    setChecking(false)
-    refreshCounts()
-  }
 
   async function onExport() {
     setBusy(true)
@@ -159,17 +111,29 @@ export function Settings({ onClose }) {
       setError(toUiError(err, S.importFailed))
     }
     setBusy(false)
-    refreshCounts()
   }
 
-  async function devRun(fn) {
-    setDevMsg('')
+  async function onClearClick() {
+    setDoneMsg('')
+    setError(null)
     try {
-      setDevMsg(await fn())
+      const counts = await getCounts()
+      setClearing({ entries: counts.entries, books: counts.books })
     } catch (e) {
-      setDevMsg(`${S.devFail}：${(e && e.message) || e}`)
+      setError(toUiError(e, S.clearFailed))
     }
-    refreshCounts()
+  }
+
+  async function onConfirmClear() {
+    setClearing(null)
+    setBusy(true)
+    try {
+      await clearAllData()
+      setDoneMsg(S.clearDone)
+    } catch (e) {
+      setError(toUiError(e, S.clearFailed))
+    }
+    setBusy(false)
   }
 
   return (
@@ -182,7 +146,7 @@ export function Settings({ onClose }) {
         <span class="icon-btn" />
       </div>
       <div class="content">
-        <div class="row" onClick={() => setTaps(taps + 1)}>
+        <div class="row">
           <span>{S.version}</span>
           <span class="row__value">{VERSION}</span>
         </div>
@@ -195,6 +159,9 @@ export function Settings({ onClose }) {
           <span class="row__value">{PERSIST_LABELS[storageInfo.persisted]}</span>
         </div>
 
+        <ModelSettings />
+
+        <div class="section-title">{S.sectionData}</div>
         <div class="row">
           <span>{S.lastExport}</span>
           <span class="row__value">
@@ -224,70 +191,21 @@ export function Settings({ onClose }) {
           hidden
           onChange={onPickFile}
         />
+        <div class="row">
+          <span>{S.clearRow}</span>
+          <button class="icon-btn icon-btn--text" disabled={busy} onClick={onClearClick}>
+            {S.clearAction}
+          </button>
+        </div>
         {doneMsg && <div class="block block--soft">{doneMsg}</div>}
         <ErrorLine error={error} />
 
-        {devVisible && (
-          <>
-            <div class="row">
-              <span>{S.devSelfCheck}</span>
-              <button class="icon-btn icon-btn--text" disabled={checking} onClick={onSelfCheck}>
-                {checking ? S.devRunning : S.devSelfCheck}
-              </button>
-            </div>
-            {results &&
-              results.map((r) => (
-                <div class="row" key={r.name}>
-                  <span>
-                    {r.name}
-                    {r.detail ? `（${r.detail}）` : ''}
-                  </span>
-                  <span class="row__value">{r.ok ? S.devPass : S.devFail}</span>
-                </div>
-              ))}
-
-            <div class="block">
-              <div>{S.devCounts}</div>
-              <div class="block--soft">{counts ? fmt(S.devCountsValue, counts) : '—'}</div>
-            </div>
-            <div class="row">
-              <span>{S.devGen}</span>
-              <button class="icon-btn icon-btn--text" onClick={() => devRun(generateTestData)}>
-                {S.devGen}
-              </button>
-            </div>
-            <div class="row">
-              <span>{S.devDelOne}</span>
-              <button class="icon-btn icon-btn--text" onClick={() => devRun(deleteOneTestEntry)}>
-                {S.devDelOne}
-              </button>
-            </div>
-            <div class="row">
-              <span>{S.devDoctored}</span>
-              <button class="icon-btn icon-btn--text" onClick={() => devRun(exportDoctoredBackup)}>
-                {S.devDoctored}
-              </button>
-            </div>
-            <div class="row">
-              <span>{S.devClean}</span>
-              <button class="icon-btn icon-btn--text" onClick={() => devRun(cleanupTestData)}>
-                {S.devClean}
-              </button>
-            </div>
-            <div class="row">
-              <span>{S.devSim}</span>
-              <button
-                class="icon-btn icon-btn--text"
-                disabled={!isPreviewHost()}
-                onClick={() => devRun(simulateUpgrade)}
-              >
-                {isPreviewHost() ? S.devSim : S.devSimOnlyPreview}
-              </button>
-            </div>
-            <div class="block block--soft">{S.devSimNote}</div>
-            {devMsg && <div class="block">{devMsg}</div>}
-          </>
-        )}
+        <div class="section-title">{S.sectionNotes}</div>
+        <div class="block block--soft">
+          <p class="para">{S.iphoneNote1}</p>
+          <p class="para">{S.iphoneNote2}</p>
+          <p class="para">{S.iphoneNote3}</p>
+        </div>
       </div>
 
       {pending && (
@@ -314,6 +232,14 @@ export function Settings({ onClose }) {
             </div>
           </div>
         </div>
+      )}
+
+      {clearing && (
+        <ConfirmDialog
+          steps={clearSteps(clearing)}
+          onCancel={() => setClearing(null)}
+          onConfirm={onConfirmClear}
+        />
       )}
     </div>
   )
