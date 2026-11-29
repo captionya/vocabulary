@@ -1,0 +1,63 @@
+/* 设置页分区标题 */
+.section-title {
+  padding: var(--sp-6) 0 var(--sp-1);
+  font-size: var(--fs-sm);
+  color: var(--color-text-soft);
+}
+
+.row--tap {
+  cursor: pointer;
+}
+
+.row__status {
+  color: var(--color-text-soft);
+  font-size: var(--fs-sm);
+}
+
+.row__status--primary {
+  color: var(--color-primary);
+}
+
+/* 输入框 */
+.field {
+  flex: 1;
+  min-width: 0;
+  margin-left: var(--sp-4);
+  padding: var(--sp-2) var(--sp-3);
+  font: inherit;
+  font-size: var(--fs-md);
+  color: var(--color-text);
+  background: var(--color-surface);
+  border: 1px solid var(--color-outline);
+  border-radius: var(--radius);
+  text-align: right;
+}
+
+.field:focus {
+  outline: none;
+  border-color: var(--color-primary);
+}
+
+.field--block {
+  width: 100%;
+  margin: 0 0 var(--sp-2);
+  text-align: left;
+}
+
+/* 密钥输入框：内容显示成圆点 */
+.field--secret {
+  -webkit-text-security: disc;
+  text-security: disc;
+}
+
+.dialog__actions {
+  flex-wrap: wrap;
+}
+
+.para {
+  margin: 0 0 var(--sp-2);
+}
+
+.para:last-child {
+  margin-bottom: 0;
+}
