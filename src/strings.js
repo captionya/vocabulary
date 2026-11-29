@@ -87,10 +87,57 @@ export const S = {
   errServer: '代理或服务出问题',
   errFormat: '模型返回的格式不合格',
   errInterrupted: '生成被中断',
+  errSpeechUnsupported: '此设备不支持朗读',
+  errSpeechNoVoice: '设备没有英文语音',
+  errSpeechFailed: '朗读失败',
 
   // 录入
   tooLong: '超过 5000 字，请分开录入',
   needNetwork: '需要联网才能生成解释',
+  submitFailed: '保存失败',
+  goSettings: '去设置',
+
+  // 对话页：输入栏
+  typeWord: '单词',
+  typeSentence: '句子',
+  typeSwitch: '切换类型',
+  inputPlaceholder: '输入单词或句子',
+  send: '发送',
+  morePlus: '更多选项',
+  fieldContext: '原句（选填）',
+  fieldSource: '来源（选填）',
+  fieldPage: '页码（选填）',
+  composerLater: '追问功能稍后开放。想录新词，点右上角的新建。',
+
+  // 对话页：消息与卡片
+  speak: '朗读',
+  showZh: '显示中文',
+  senseInContext: '原句中的用法',
+  occurrences: '出处',
+  pageLabel: '第 {n} 页',
+  sourcePrefix: '来源：{name}',
+  expand: '展开',
+  collapse: '收起',
+  generateFailed: '生成没有完成',
+  regenerate: '重新生成',
+  scrollDown: '滚到底部',
+  replying: '回复中…',
+  existsHere: '已有这个词',
+  existsDetailsAdded: '这次的原句和页码已记入那张卡片',
+
+  // 偏好设置
+  sectionPrefs: '偏好',
+  prefAutoType: '自动判断类型',
+  prefAlwaysZh: '始终显示中文',
+  prefAccent: '口音',
+  prefRate: '语速',
+  on: '开',
+  off: '关',
+  accentUs: '美式',
+  accentUk: '英式',
+  rateSlow: '慢',
+  rateNormal: '正常',
+  rateFast: '快',
 
   // 导出导入
   lastExport: '上次导出',
