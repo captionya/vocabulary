@@ -1,7 +1,10 @@
 import { useEffect, useRef, useState } from 'preact/hooks'
 import { S, fmt } from './strings.js'
 import { Settings } from './Settings.jsx'
+import { Chat } from './Chat.jsx'
 import { getBackupReminder } from './backup.js'
+import { recoverInterrupted } from './entries.js'
+import { PREF_DEFAULTS, loadPrefs, savePref } from './prefs.js'
 import './backup.css'
 
 // 手势参数
@@ -52,6 +55,11 @@ export function App() {
   const [settingsOpen, setSettingsOpen] = useState(false)
   /** null = 不提示；否则 { never, days } */
   const [reminder, setReminder] = useState(null)
+  /** 当前打开的条目；null 是新条目的空白对话 */
+  const [entryId, setEntryId] = useState(null)
+  /** 点新建时加 1，让对话页（含输入栏）整个重来 */
+  const [chatKey, setChatKey] = useState(0)
+  const [prefs, setPrefs] = useState(PREF_DEFAULTS)
   /** @type {{current: {x:number,y:number,time:number} | null}} */
   const start = useRef(null)
 
@@ -65,7 +73,30 @@ export function App() {
 
   useEffect(() => {
     refreshReminder()
+    loadPrefs()
+      .then(setPrefs)
+      .catch(() => {})
+
+    // 待解释但没有进行中请求的条目一律改成失败（生成被中断）：启动时、回到前台时各查一次
+    const recover = () => recoverInterrupted().catch(() => {})
+    recover()
+    const onVisible = () => {
+      if (document.visibilityState === 'visible') recover()
+    }
+    document.addEventListener('visibilitychange', onVisible)
+    return () => document.removeEventListener('visibilitychange', onVisible)
   }, [])
+
+  function onPref(name, value) {
+    setPrefs((p) => ({ ...p, [name]: value }))
+    savePref(name, value).catch(() => {})
+  }
+
+  function newEntry() {
+    setEntryId(null)
+    setChatKey((k) => k + 1)
+    setPane(0)
+  }
 
   function closeSettings() {
     setSettingsOpen(false)
@@ -117,7 +148,7 @@ export function App() {
               <SwitchIcon />
               {reviewDue > 0 && <span class="badge">{reviewDue}</span>}
             </button>
-            <button class="icon-btn" aria-label={S.newEntry}>
+            <button class="icon-btn" aria-label={S.newEntry} onClick={newEntry}>
               <NewIcon />
             </button>
           </div>
@@ -128,9 +159,13 @@ export function App() {
                 : fmt(S.backupReminderDays, { n: reminder.days })}
             </div>
           )}
-          <div class="content">
-            <div class="empty">{S.chatEmpty}</div>
-          </div>
+          <Chat
+            key={chatKey}
+            entryId={entryId}
+            prefs={prefs}
+            onOpenEntry={setEntryId}
+            onOpenSettings={() => setSettingsOpen(true)}
+          />
           {pane === 1 && <div class="scrim" onClick={() => setPane(0)} />}
         </section>
 
@@ -151,7 +186,7 @@ export function App() {
         </section>
       </div>
 
-      {settingsOpen && <Settings onClose={closeSettings} />}
+      {settingsOpen && <Settings onClose={closeSettings} prefs={prefs} onPref={onPref} />}
     </div>
   )
 }
