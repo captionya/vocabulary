@@ -12,6 +12,7 @@ import {
 import { clearAllData } from './clearData.js'
 import { ConfirmDialog, ErrorLine } from './Dialog.jsx'
 import { ModelSettings } from './ModelSettings.jsx'
+import { PrefsSettings } from './PrefsSettings.jsx'
 import { toUiError } from './uiError.js'
 import './backup.css'
 import './settings.css'
@@ -48,8 +49,14 @@ function clearSteps(counts) {
   ]
 }
 
-/** 设置页 */
-export function Settings({ onClose }) {
+/**
+ * 设置页
+ * @param {object} p
+ * @param {() => void} p.onClose
+ * @param {import('./prefs.js').Prefs} p.prefs
+ * @param {(name: string, value: any) => void} p.onPref
+ */
+export function Settings({ onClose, prefs, onPref }) {
   const [lastExportAt, setLastExportAt] = useState(undefined)
   const [busy, setBusy] = useState(false)
   const [doneMsg, setDoneMsg] = useState('')
@@ -158,6 +165,8 @@ export function Settings({ onClose }) {
           <span>{S.persistence}</span>
           <span class="row__value">{PERSIST_LABELS[storageInfo.persisted]}</span>
         </div>
+
+        <PrefsSettings prefs={prefs} onPref={onPref} />
 
         <ModelSettings />
 
