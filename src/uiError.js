@@ -19,6 +19,8 @@ const KIND_TEXT = {
   rateLimit: S.errRateLimit,
   badKey: S.errBadKey,
   server: S.errServer,
+  format: S.errFormat,
+  interrupted: S.errInterrupted,
 }
 
 /**
