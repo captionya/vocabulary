@@ -85,6 +85,12 @@ export const S = {
   errRateLimit: '请求太频繁或额度用完，请稍后再试',
   errBadKey: '密钥或型号设置有误',
   errServer: '代理或服务出问题',
+  errFormat: '模型返回的格式不合格',
+  errInterrupted: '生成被中断',
+
+  // 录入
+  tooLong: '超过 5000 字，请分开录入',
+  needNetwork: '需要联网才能生成解释',
 
   // 导出导入
   lastExport: '上次导出',
