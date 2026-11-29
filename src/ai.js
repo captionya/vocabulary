@@ -11,7 +11,7 @@ import { getSecret, getSetting, setSetting } from './storage.js'
  */
 export const SERVICES = [
   { id: 'glm', name: 'GLM', defaultModel: 'glm-4.5-flash' },
-  { id: 'gemini', name: 'Gemini', defaultModel: 'gemini-2.5-flash' },
+  { id: 'gemini', name: 'Gemini', defaultModel: 'gemini-3.6-flash' },
 ]
 
 /** 代理访问口令在 secrets 表里的名字 */
