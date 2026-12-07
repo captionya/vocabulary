@@ -3,6 +3,7 @@ import { createPortal } from 'preact/compat'
 import { S, fmt } from './strings.js'
 import { getAllEntries, getMessages, getReviewLogs } from './storage.js'
 import { isRunning, removeEntry, subscribe } from './entries.js'
+import { resetReviewProgress } from './review.js'
 import './records.css'
 
 function statusLabel(status) {
@@ -29,7 +30,7 @@ function preview(entry) {
   return value || S.recordExplained
 }
 
-export function Records({ onOpenEntry }) {
+export function Records({ onOpenEntry, dueCount = 0, onStartReview, onDueChanged }) {
   const [entries, setEntries] = useState([])
   const [query, setQuery] = useState('')
   const [target, setTarget] = useState(null)
@@ -112,6 +113,10 @@ export function Records({ onOpenEntry }) {
         />
       </div>
 
+      <button type="button" class="records__review" disabled={dueCount === 0} onClick={onStartReview}>
+        {dueCount > 0 ? fmt(S.reviewButtonDue, { n: dueCount }) : S.reviewButtonDone}
+      </button>
+
       {notice && <div class="records__notice" role="status">{notice}</div>}
 
       {entries.length === 0 ? (
@@ -129,6 +134,10 @@ export function Records({ onOpenEntry }) {
                 </span>
                 <span class="record-row__preview">{preview(entry)}</span>
               </button>
+              {entry.status === 'explained' && <button type="button" class="record-row__unknown" onClick={async () => {
+                const ok = await resetReviewProgress(entry.id)
+                if (ok) { setNotice(S.reviewResetNotice); onDueChanged?.() }
+              }}>{S.reviewManualUnknown}</button>}
               <button
                 type="button"
                 class="record-row__delete"
