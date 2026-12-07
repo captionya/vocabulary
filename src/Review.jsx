@@ -1,4 +1,4 @@
-import { useState } from 'preact/hooks'
+import { useRef, useState } from 'preact/hooks'
 import { Markdown } from './Markdown.jsx'
 import { getAllEntries, getEntriesDue, newId, todayLocal } from './storage.js'
 import { recordDueAnswer, recordFreeAnswer, resetReviewProgress } from './review.js'
@@ -12,7 +12,7 @@ export function Review({ dueCount, currentBookId = null, books = [], onClose, on
   const [selectedBooks, setSelectedBooks] = useState([])
   const [queue, setQueue] = useState([])
   const [current, setCurrent] = useState(null)
-  const [attempts, setAttempts] = useState({})
+  const attemptsRef = useRef({})
   const [sessionId, setSessionId] = useState('')
   const [passed, setPassed] = useState(0)
   const [total, setTotal] = useState(dueCount)
@@ -27,11 +27,11 @@ export function Review({ dueCount, currentBookId = null, books = [], onClose, on
     setMode(nextMode)
     setTotal(ordered.length)
     setPassed(0)
-    setAttempts({})
+    attemptsRef.current = {}
     setSessionId(newId())
     setQueue(ordered.slice(1))
     setCurrent(ordered[0] || null)
-    setEmptyNotice(ordered.length ? '' : S.reviewFreeEmpty)
+    setEmptyNotice(!ordered.length && nextMode === 'free' ? S.reviewFreeEmpty : '')
     setPhase(ordered.length ? 'front' : 'finish')
   }
 
@@ -51,7 +51,7 @@ export function Review({ dueCount, currentBookId = null, books = [], onClose, on
 
   async function choose(result) {
     if (!current) return
-    const previous = attempts[current.id] || { hadUnknown: false, consecutiveKnown: 0 }
+    const previous = attemptsRef.current[current.id] || { hadUnknown: false, consecutiveKnown: 0 }
     const outcome = mode === 'due'
       ? await recordDueAnswer(current.id, sessionId, result, previous)
       : await recordFreeAnswer(current.id, sessionId, result)
@@ -67,13 +67,13 @@ export function Review({ dueCount, currentBookId = null, books = [], onClose, on
 
     if (passedNow) {
       setPassed((n) => n + 1)
-      setAttempts((all) => { const next = { ...all }; delete next[current.id]; return next })
+      const next = { ...attemptsRef.current }; delete next[current.id]; attemptsRef.current = next
     } else {
-      setAttempts((all) => ({ ...all, [current.id]: nextAttempt }))
+      attemptsRef.current = { ...attemptsRef.current, [current.id]: nextAttempt }
       if (result === 'unknown' || nextAttempt.hadUnknown) {
         setQueue((items) => {
           const rest = items.filter((item) => item.id !== current.id)
-          const onlyUnknownLeft = rest.length > 0 && rest.every((item) => attempts[item.id]?.hadUnknown)
+          const onlyUnknownLeft = rest.length > 0 && rest.every((item) => attemptsRef.current[item.id]?.hadUnknown)
           const insertAt = onlyUnknownLeft ? 0 : Math.min(3, rest.length)
           rest.splice(insertAt, 0, current)
           return rest
@@ -89,7 +89,7 @@ export function Review({ dueCount, currentBookId = null, books = [], onClose, on
     if (!current) return
     const ok = await resetReviewProgress(current.id)
     if (!ok) return
-    setAttempts((all) => { const next = { ...all }; delete next[current.id]; return next })
+    const next = { ...attemptsRef.current }; delete next[current.id]; attemptsRef.current = next
     setQueue((items) => items.filter((item) => item.id !== current.id))
     setResetNotice(S.reviewResetNotice)
     onChanged?.()
