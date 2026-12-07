@@ -1,20 +1,15 @@
 import { useEffect, useMemo, useState } from 'preact/hooks'
 import { S } from './strings.js'
-import { SERVICES, getDefaultService, getReadiness } from './ai.js'
-import { getEntry, getMessages } from './storage.js'
+import { SERVICES, getDefaultService, getReadiness, keySecretName } from './ai.js'
+import { getEntry, getMessages, getSecret } from './storage.js'
 import { getFailure, getLive, isRunning, regenerateMessage, saveBack, sendFollowUp, submitFirstTurn, subscribe } from './entries.js'
 import { Composer } from './Composer.jsx'
 import { Markdown } from './Markdown.jsx'
 import { ErrorLine } from './Dialog.jsx'
 import { toUiError } from './uiError.js'
-import { speechUiError, speak } from './speech.js'
 import './chat.css'
 
-function serviceLabel(id) {
-  return SERVICES.find((s)=>s.id===id)?.name || ''
-}
-
-function Message({message,onRegenerate,onEditBack,firstAssistant,entry,disabled}) {
+function Message({message,onRegenerate,onEditBack,firstAssistant,disabled}) {
   if(message.role==='user') {
     return <div class="message message--user"><div class="bubble">{message.content}</div></div>
   }
@@ -24,7 +19,7 @@ function Message({message,onRegenerate,onEditBack,firstAssistant,entry,disabled}
       <div class="message__actions">
         {message.model && <span class="message__model">{message.model}</span>}
         <button type="button" disabled={disabled} onClick={()=>onRegenerate(message)}>{S.regenerate}</button>
-        {firstAssistant && <button type="button" disabled={disabled} onClick={onEditBack}>{S.editBack}</button>}
+        {firstAssistant && !message.failed && <button type="button" disabled={disabled} onClick={onEditBack}>{S.editBack}</button>}
       </div>
     </div>
   )
@@ -35,6 +30,7 @@ export function Chat({entryId,prefs,onOpenEntry,onOpenSettings}) {
   const [entry,setEntry]=useState(null)
   const [messages,setMessages]=useState([])
   const [serviceId,setServiceId]=useState('gemini')
+  const [keyStatus,setKeyStatus]=useState({})
   const [sentence,setSentence]=useState('')
   const [page,setPage]=useState('')
   const [live,setLive]=useState(null)
@@ -43,12 +39,14 @@ export function Chat({entryId,prefs,onOpenEntry,onOpenSettings}) {
   const [editingBack,setEditingBack]=useState(false)
   const [backDraft,setBackDraft]=useState('')
   const [overwritePrompt,setOverwritePrompt]=useState(null)
-  const [busy,setBusy]=useState(false)
   const running=entryId ? isRunning(entryId) : false
   const firstAssistant=messages.find((m)=>m.role==='assistant')
-  const defaultServices=useMemo(()=>SERVICES,[])
+  const defaultServices=useMemo(()=>SERVICES.map((s)=>({...s,keyFilled:Boolean(keyStatus[s.id])})),[keyStatus])
 
   async function load() {
+    const statuses={}
+    for(const service of SERVICES) statuses[service.id]=Boolean(await getSecret(keySecretName(service.id)).catch(()=>false))
+    setKeyStatus(statuses)
     if(!entryId) {
       setEntry(null); setMessages([]); setLive(null); setError(null)
       setSentence(''); setPage(''); setEditingBack(false); setOverwritePrompt(null)
@@ -62,6 +60,7 @@ export function Chat({entryId,prefs,onOpenEntry,onOpenSettings}) {
       const latestAssistant=[...rows].reverse().find((m)=>m.role==='assistant')
       setServiceId(latestAssistant?.service || current?.source?.service || await getDefaultService())
       setSentence(current?.source?.firstTurnSentence || '')
+      setPage('')
       setLive(getLive(entryId))
       setError(getFailure(entryId) ? toUiError(getFailure(entryId),S.generateFailed) : null)
     } catch(e) {
@@ -160,7 +159,7 @@ export function Chat({entryId,prefs,onOpenEntry,onOpenSettings}) {
           {entryId && visibleMessages.map((message)=>(
             <Message key={message.id} message={message}
               firstAssistant={message.id===firstAssistant?.id}
-              entry={entry} disabled={running}
+              disabled={running}
               onRegenerate={askRegenerate} onEditBack={startEditBack} />
           ))}
           {running && (

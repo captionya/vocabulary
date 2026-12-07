@@ -439,7 +439,7 @@
 .model-chip--active { border-color: var(--color-primary); color: var(--color-primary); }
 .model-chip:disabled { opacity: .55; }
 .composer__field { width: 100%; margin: var(--sp-2) 0 0; }
-.composer__hint { padding: var(--sp-1) var(--sp-2) 0; color: var(--color-text-soft); font-size: 11px; text-align: right; }
+.composer__hint { padding: var(--sp-1) var(--sp-2) 0; color: var(--color-text-soft); font-size: var(--fs-xs); text-align: right; }
 .back-editor { margin: var(--sp-4) 0; padding: var(--sp-3); border: 1px solid var(--color-line); border-radius: var(--radius); background: var(--color-surface); }
 .back-editor__title { margin-bottom: var(--sp-2); font-size: var(--fs-sm); color: var(--color-text-soft); }
 .back-editor__input { display: block; width: 100%; resize: vertical; padding: var(--sp-3); border: 1px solid var(--color-outline); border-radius: var(--radius); background: var(--color-bg); color: var(--color-text); font: inherit; line-height: 1.5; }

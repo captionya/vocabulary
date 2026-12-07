@@ -8,6 +8,7 @@ const parser = new MarkdownIt({
   typographer: false,
   breaks: false,
 })
+parser.renderer.rules.image = (tokens, index) => parser.utils.escapeHtml(tokens[index].content || '')
 
 export function Markdown({ value = '' }) {
   const html = parser.render(String(value ?? ''))

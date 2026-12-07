@@ -54,6 +54,8 @@ async function runFirstTurn(entryId,{serviceId,firstTurnPrompt,overwriteBack=fal
     live.phase='failed'; live.error=e; lastErrors.set(entryId,e)
     const fresh=await getEntry(entryId).catch(()=>null)
     if(fresh) await putEntry({...fresh,status:'failed'}).catch(()=>{})
+    const rows=await getMessages(entryId).catch(()=>[])
+    if(!rows.some((m)=>m.role==='assistant')) await addMessage({entryId,role:'assistant',content:'生成没有完成',failed:true,service:serviceId||''}).catch(()=>{})
   } finally { inFlight.delete(entryId); notify(entryId) }
 }
 export async function submitFirstTurn({word,sentence='',pageNumber='',bookId=null,serviceId}={}) {
@@ -99,6 +101,7 @@ export async function sendFollowUp(entryId,content,{serviceId}={}) {
     return {kind:'sent'}
   } catch(e) {
     live.phase='failed'; live.error=e; lastErrors.set(entryId,e)
+    await addMessage({entryId,role:'assistant',content:'生成没有完成',failed:true,service:serviceId||''}).catch(()=>{})
     return {kind:'failed',error:e}
   } finally { inFlight.delete(entryId); notify(entryId) }
 }

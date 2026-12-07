@@ -114,6 +114,8 @@ export const S = {
   typeSwitch: '切换类型',
   inputPlaceholder: '输入单词、词组，或直接开始聊天',
   modelForChat: '本次对话使用的模型',
+  keyMissing: '未填 key',
+  keyMissing: '未填 key',
   composerBusy: '正在回复…',
   enterToSend: '按 Enter 发送，Shift + Enter 换行',
   entryAlreadyRunning: '这段对话正在生成中',

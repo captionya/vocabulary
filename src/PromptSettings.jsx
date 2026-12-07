@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'preact/hooks'
-import { DEFAULT_FIRST_TURN_PROMPT, getFirstTurnPrompt, getPersonalPrompt, setFirstTurnPrompt, setPersonalPrompt } from './ai.js'
+import { getFirstTurnPrompt, getPersonalPrompt, setFirstTurnPrompt, setPersonalPrompt } from './ai.js'
 import { S } from './strings.js'
 
 export function PromptSettings() {
