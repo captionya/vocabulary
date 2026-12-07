@@ -101,6 +101,8 @@ export function Chat({entryId,prefs,onOpenEntry,onOpenSettings}) {
   const firstAssistant=messages.find((m)=>m.role==='assistant')
 
   async function load() {
+    setSettingsRequired(false)
+    setNotice('')
     if(!entryId) {
       setEntry(null); setMessages([]); setLive(null); setError(null)
       setSentence(''); setPage(''); setEditingBack(false); setOverwritePrompt(null)
