@@ -72,7 +72,8 @@ export async function submitFirstTurn({word,sentence='',pageNumber='',bookId=nul
     const oldMessages=await getMessages(updated.id)
     const oldAssistant=oldMessages.find((m)=>m.role==='assistant')
     if(oldAssistant) await deleteMessagesFrom(updated.id,oldAssistant.id)
-    await runFirstTurn(updated.id,{serviceId})
+    const prompt=await getFirstTurnPrompt()
+    await runFirstTurn(updated.id,{serviceId,firstTurnPrompt:prompt})
     return {kind:'regenerating',entry:updated}
   }
   const blocked=await precheck(serviceId); if(blocked) return blocked
