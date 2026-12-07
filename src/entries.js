@@ -105,7 +105,8 @@ export async function regenerate(entryId,{serviceId,overwriteBack=false}={}) {
   const messages=await getMessages(entryId)
   const firstUser=messages.find((m)=>m.role==='user')
   if(!firstUser) return {kind:'missing',entry}
-  const firstAssistant=messages.find((m)=>m.role==='assistant')\n  if(firstAssistant) await deleteMessagesFrom(entryId,firstAssistant.id)
+  const firstAssistant=messages.find((m)=>m.role==='assistant')
+  if(firstAssistant) await deleteMessagesFrom(entryId,firstAssistant.id)
   await putEntry({...entry,status:'pending'})
   const prompt=await getFirstTurnPrompt()
   runFirstTurn(entryId,{serviceId,firstTurnPrompt:prompt,overwriteBack})
