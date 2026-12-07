@@ -120,6 +120,8 @@ export const S = {
   entryAlreadyRunning: '这段对话正在生成中',
   send: '发送',
   morePlus: '更多选项',
+  copy: '复制',
+  copied: '已复制',
   fieldContext: '原句（选填）',
   fieldSource: '来源（选填）',
   fieldPage: '页码（选填）',

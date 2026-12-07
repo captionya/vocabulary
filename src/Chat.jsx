@@ -9,7 +9,41 @@ import { ErrorLine } from './Dialog.jsx'
 import { toUiError } from './uiError.js'
 import './chat.css'
 
+function CopyIcon() {
+  return <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <rect x="8" y="8" width="12" height="12" rx="2" />
+    <path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3" />
+  </svg>
+}
+
+function BookIcon() {
+  return <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <path d="M12 7v14" />
+    <path d="M3 5.5A2.5 2.5 0 0 1 5.5 3H12v18H5.5A2.5 2.5 0 0 0 3 23z" />
+    <path d="M21 5.5A2.5 2.5 0 0 0 18.5 3H12v18h6.5a2.5 2.5 0 0 1 2.5 2z" />
+  </svg>
+}
+
+function MoreIcon() {
+  return <svg viewBox="0 0 24 24" width="19" height="19" fill="currentColor" aria-hidden="true">
+    <circle cx="12" cy="5" r="1.7" />
+    <circle cx="12" cy="12" r="1.7" />
+    <circle cx="12" cy="19" r="1.7" />
+  </svg>
+}
+
 function Message({message,onRegenerate,onEditBack,firstAssistant,disabled}) {
+  const [menuOpen,setMenuOpen]=useState(false)
+  const [copied,setCopied]=useState(false)
+
+  async function copyMessage() {
+    try {
+      await navigator.clipboard.writeText(message.content)
+      setCopied(true)
+      window.setTimeout(()=>setCopied(false),1400)
+    } catch(_) {}
+  }
+
   if(message.role==='user') {
     return <div class="message message--user"><div class="bubble">{message.content}</div></div>
   }
@@ -17,9 +51,25 @@ function Message({message,onRegenerate,onEditBack,firstAssistant,disabled}) {
     <div class="message message--assistant">
       <Markdown value={message.content} />
       <div class="message__actions">
-        {message.model && <span class="message__model">{message.model}</span>}
-        <button type="button" disabled={disabled} onClick={()=>onRegenerate(message)}>{S.regenerate}</button>
-        {firstAssistant && !message.failed && <button type="button" disabled={disabled} onClick={onEditBack}>{S.editBack}</button>}
+        <button type="button" class="message__icon-btn" aria-label={copied?S.copied:S.copy} title={copied?S.copied:S.copy}
+          disabled={disabled} onClick={copyMessage}><CopyIcon /></button>
+        {firstAssistant && !message.failed && (
+          <button type="button" class="message__icon-btn" aria-label={S.editBack} title={S.editBack}
+            disabled={disabled} onClick={onEditBack}><BookIcon /></button>
+        )}
+        <div class="message__menu-wrap">
+          <button type="button" class="message__icon-btn" aria-label={S.morePlus} title={S.morePlus}
+            aria-expanded={menuOpen} disabled={disabled} onClick={()=>setMenuOpen((v)=>!v)}><MoreIcon /></button>
+          {menuOpen && (
+            <>
+              <button type="button" class="message__menu-dismiss" aria-label={S.close} onClick={()=>setMenuOpen(false)} />
+              <div class="message__menu">
+                {message.model && <div class="message__menu-model">{S.modelForChat}：{message.model}</div>}
+                <button type="button" disabled={disabled} onClick={()=>{setMenuOpen(false);onRegenerate(message)}}>{S.regenerate}</button>
+              </div>
+            </>
+          )}
+        </div>
       </div>
     </div>
   )
@@ -190,6 +240,8 @@ export function Chat({entryId,prefs,onOpenEntry,onOpenSettings}) {
       {overwritePrompt && (
         <div class="dialog-mask">
           <div class="dialog">
+            <button type="button" class="dialog__close" aria-label={S.close} title={S.close}
+              onClick={()=>setOverwritePrompt(null)}>×</button>
             <h2 class="dialog__title">{S.backOverwriteTitle}</h2>
             <div class="dialog__line">{S.backOverwriteLine}</div>
             <div class="dialog__actions">

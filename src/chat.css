@@ -446,3 +446,77 @@
 .back-editor__actions { display: flex; justify-content: flex-end; gap: var(--sp-2); margin-top: var(--sp-2); }
 .back-editor__actions button { padding: var(--sp-2) var(--sp-3); border: 1px solid var(--color-line); border-radius: var(--radius); background: none; color: var(--color-text); }
 @media (prefers-reduced-motion: reduce) { .skeleton span { animation: none; } }
+
+
+/* M1 对话操作精简：复制、背面编辑与更多菜单 */
+.message__actions { position: relative; gap: var(--sp-2); }
+.message__actions .message__icon-btn {
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  display: inline-grid;
+  place-items: center;
+  border: 0;
+  border-radius: var(--radius);
+  background: none;
+  color: var(--color-text-soft);
+}
+.message__actions .message__icon-btn:active { background: var(--color-surface); }
+.message__menu-wrap { position: relative; display: inline-flex; }
+.message__menu-dismiss {
+  position: fixed;
+  inset: 0;
+  z-index: 8;
+  border: 0;
+  padding: 0;
+  background: transparent;
+}
+.message__menu {
+  position: absolute;
+  z-index: 9;
+  left: 0;
+  bottom: calc(100% + 6px);
+  min-width: 190px;
+  max-width: min(280px, calc(100vw - 40px));
+  padding: var(--sp-2);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius);
+  background: var(--color-bg);
+  box-shadow: 0 6px 24px rgba(0,0,0,.14);
+}
+.message__menu-model {
+  padding: var(--sp-2);
+  color: var(--color-text-soft);
+  font-size: var(--fs-xs);
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.message__menu button {
+  width: 100%;
+  min-height: 36px;
+  padding: var(--sp-2);
+  border: 0;
+  border-radius: var(--radius);
+  background: none;
+  color: var(--color-text);
+  text-align: left;
+  font-size: var(--fs-sm);
+}
+.message__menu button:active { background: var(--color-surface); }
+.dialog { position: relative; }
+.dialog__close {
+  position: absolute;
+  top: var(--sp-2);
+  right: var(--sp-2);
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: var(--radius);
+  background: none;
+  color: var(--color-text-soft);
+  font-size: 24px;
+  line-height: 1;
+}
+.dialog__title { padding-right: 36px; }
