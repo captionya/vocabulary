@@ -1,12 +1,15 @@
 import { useState } from 'preact/hooks'
 import { Markdown } from './Markdown.jsx'
-import { getEntriesDue, newId, todayLocal } from './storage.js'
-import { recordDueAnswer, resetReviewProgress } from './review.js'
+import { getAllEntries, getEntriesDue, newId, todayLocal } from './storage.js'
+import { recordDueAnswer, recordFreeAnswer, resetReviewProgress } from './review.js'
 import { S } from './strings.js'
 import './review.css'
 
-export function Review({ dueCount, onClose, onOpenChat, onChanged }) {
+export function Review({ dueCount, currentBookId = null, books = [], onClose, onOpenChat, onChanged }) {
   const [phase, setPhase] = useState('intro')
+  const [mode, setMode] = useState('due')
+  const [allSelected, setAllSelected] = useState(true)
+  const [selectedBooks, setSelectedBooks] = useState([])
   const [queue, setQueue] = useState([])
   const [current, setCurrent] = useState(null)
   const [attempts, setAttempts] = useState({})
@@ -15,30 +18,57 @@ export function Review({ dueCount, onClose, onOpenChat, onChanged }) {
   const [total, setTotal] = useState(dueCount)
   const [resetNotice, setResetNotice] = useState('')
   const [remaining, setRemaining] = useState(0)
+  const [emptyNotice, setEmptyNotice] = useState('')
 
-  async function start() {
-    const rows = await getEntriesDue(todayLocal())
-    const ordered = rows.sort((a, b) => (a.review?.nextDue || '').localeCompare(b.review?.nextDue || '') || (a.createdAt || 0) - (b.createdAt || 0))
+  function begin(rows, nextMode) {
+    const ordered = rows.sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0))
+    setMode(nextMode)
     setTotal(ordered.length)
     setPassed(0)
     setAttempts({})
     setSessionId(newId())
     setQueue(ordered.slice(1))
     setCurrent(ordered[0] || null)
+    setEmptyNotice(ordered.length ? '' : S.reviewFreeEmpty)
     setPhase(ordered.length ? 'front' : 'finish')
+  }
+
+  async function startDue() {
+    const rows = await getEntriesDue(todayLocal(), currentBookId ? { bookId: currentBookId } : {})
+    begin(rows, 'due')
+  }
+
+  async function startFree() {
+    const all = await getAllEntries()
+    const explained = all.filter((entry) => entry.status === 'explained')
+    const rows = allSelected
+      ? explained
+      : explained.filter((entry) => selectedBooks.includes(entry.bookId))
+    begin(rows, 'free')
   }
 
   async function choose(result) {
     if (!current) return
     const previous = attempts[current.id] || { hadUnknown: false, consecutiveKnown: 0 }
-    const outcome = await recordDueAnswer(current.id, sessionId, result, previous)
+    const outcome = mode === 'due'
+      ? await recordDueAnswer(current.id, sessionId, result, previous)
+      : await recordFreeAnswer(current.id, sessionId, result)
     if (outcome.missing) return
-    if (outcome.passed) {
+
+    const nextAttempt = result === 'unknown'
+      ? { hadUnknown: true, consecutiveKnown: 0 }
+      : {
+          hadUnknown: Boolean(previous.hadUnknown),
+          consecutiveKnown: previous.hadUnknown ? (previous.consecutiveKnown || 0) + 1 : 1,
+        }
+    const passedNow = mode === 'due' ? outcome.passed : result === 'known' && (!nextAttempt.hadUnknown || nextAttempt.consecutiveKnown >= 2)
+
+    if (passedNow) {
       setPassed((n) => n + 1)
       setAttempts((all) => { const next = { ...all }; delete next[current.id]; return next })
     } else {
-      setAttempts((all) => ({ ...all, [current.id]: outcome.attempt }))
-      if (result === 'unknown' || outcome.attempt?.hadUnknown) {
+      setAttempts((all) => ({ ...all, [current.id]: nextAttempt }))
+      if (result === 'unknown' || nextAttempt.hadUnknown) {
         setQueue((items) => {
           const rest = items.filter((item) => item.id !== current.id)
           const onlyUnknownLeft = rest.length > 0 && rest.every((item) => attempts[item.id]?.hadUnknown)
@@ -71,8 +101,12 @@ export function Review({ dueCount, onClose, onOpenChat, onChanged }) {
       setResetNotice('')
       return
     }
-    const rows = await getEntriesDue(todayLocal())
-    setRemaining(rows.length)
+    if (mode === 'due') {
+      const rows = await getEntriesDue(todayLocal(), currentBookId ? { bookId: currentBookId } : {})
+      setRemaining(rows.length)
+    } else {
+      setRemaining(0)
+    }
     setCurrent(null)
     setPhase('finish')
     onChanged?.()
@@ -84,7 +118,7 @@ export function Review({ dueCount, onClose, onOpenChat, onChanged }) {
     <div class="review-screen">
       <div class="review-header">
         <button type="button" class="review-close" aria-label={S.close} onClick={onClose}>×</button>
-        {phase !== 'intro' && phase !== 'finish' ? (
+        {phase !== 'intro' && phase !== 'scope' && phase !== 'finish' ? (
           <>
             <div class="review-progress"><span style={{ width: progress + '%' }} /></div>
             <div class="review-progress-label">{passed}/{total}</div>
@@ -97,7 +131,31 @@ export function Review({ dueCount, onClose, onOpenChat, onChanged }) {
           <div class="review-intro">
             <h1 class="review-title">{S.reviewTitle}</h1>
             <div class="review-subtitle">{S.reviewDueCount.replace('{n}', String(dueCount))}</div>
-            <button type="button" class="review-primary" disabled={dueCount === 0} onClick={start}>{S.reviewStart}</button>
+            <button type="button" class="review-primary" disabled={dueCount === 0} onClick={startDue}>{S.reviewDueMode}</button>
+            <button type="button" class="review-secondary" onClick={() => setPhase('scope')}>{S.reviewFreeMode}</button>
+          </div>
+        )}
+
+        {phase === 'scope' && (
+          <div class="review-scope">
+            <h1 class="review-title">{S.reviewFreeTitle}</h1>
+            <label class="review-scope__row">
+              <input type="checkbox" checked={allSelected} onChange={(event) => setAllSelected(event.currentTarget.checked)} />
+              <span>{S.bookAll}</span>
+            </label>
+            {books.map((book) => (
+              <label class="review-scope__row" key={book.id}>
+                <input
+                  type="checkbox"
+                  checked={allSelected || selectedBooks.includes(book.id)}
+                  disabled={allSelected}
+                  onChange={(event) => setSelectedBooks((rows) => event.currentTarget.checked ? [...rows, book.id] : rows.filter((id) => id !== book.id))}
+                />
+                <span>{book.name}</span>
+              </label>
+            ))}
+            <button type="button" class="review-primary" disabled={!allSelected && selectedBooks.length === 0} onClick={startFree}>{S.reviewFreeStart}</button>
+            <button type="button" class="review-secondary" onClick={() => setPhase('intro')}>{S.cancel}</button>
           </div>
         )}
 
@@ -131,6 +189,7 @@ export function Review({ dueCount, onClose, onOpenChat, onChanged }) {
         {phase === 'finish' && (
           <div class="review-finish">
             <h1 class="review-title">{S.reviewFinished}</h1>
+            {emptyNotice && <div class="review-subtitle">{emptyNotice}</div>}
             <div class="review-subtitle">{S.reviewFinishSummary.replace('{passed}', String(passed)).replace('{remaining}', String(remaining))}</div>
             <button type="button" class="review-primary" onClick={onClose}>{S.reviewClose}</button>
           </div>
