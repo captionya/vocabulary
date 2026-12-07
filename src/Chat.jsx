@@ -82,12 +82,13 @@ function Message({message,onRegenerate,onEditBack,firstAssistant,disabled}) {
 }
 
 /** 完整自由对话页。 */
-export function Chat({entryId,prefs,onOpenEntry,onOpenSettings}) {
+export function Chat({entryId,prefs,onOpenEntry,onOpenSettings,defaultBookId=null,books=[]}) {
   const [entry,setEntry]=useState(null)
   const [messages,setMessages]=useState([])
   const [serviceId,setServiceId]=useState('gemini')
   const [sentence,setSentence]=useState('')
   const [page,setPage]=useState('')
+  const [selectedBookId,setSelectedBookId]=useState(defaultBookId)
   const [live,setLive]=useState(null)
   const [error,setError]=useState(null)
   const [settingsRequired,setSettingsRequired]=useState(false)
@@ -107,13 +108,14 @@ export function Chat({entryId,prefs,onOpenEntry,onOpenSettings}) {
     noticeOnLoad.current=''
     if(!entryId) {
       setEntry(null); setMessages([]); setLive(null); setError(null)
-      setSentence(''); setPage(''); setEditingBack(false); setOverwritePrompt(null)
+      setSentence(''); setPage(''); setSelectedBookId(defaultBookId); setEditingBack(false); setOverwritePrompt(null)
       setServiceId(await getDefaultService().catch(()=>'gemini'))
       return
     }
     try {
       const [current,rows]=await Promise.all([getEntry(entryId),getMessages(entryId)])
       setEntry(current)
+      setSelectedBookId(current?.bookId || null)
       setMessages(rows)
       const latestAssistant=[...rows].reverse().find((m)=>m.role==='assistant')
       setServiceId(latestAssistant?.service || current?.source?.service || await getDefaultService())
@@ -148,7 +150,7 @@ export function Chat({entryId,prefs,onOpenEntry,onOpenSettings}) {
   async function submit(text) {
     setError(null); setSettingsRequired(false); setNotice('')
     if(!entryId) {
-      const result=await submitFirstTurn({word:text,sentence,pageNumber:page,serviceId})
+      const result=await submitFirstTurn({word:text,sentence,pageNumber:page,serviceId,bookId:selectedBookId})
       if(result.kind==='created'||result.kind==='regenerating') {
         onOpenEntry(result.entry.id)
         return true
@@ -260,7 +262,8 @@ export function Chat({entryId,prefs,onOpenEntry,onOpenSettings}) {
       <Composer key={entryId || 'new'} serviceId={serviceId}
         onServiceChange={selectService} sentence={sentence} page={page}
         onSentenceChange={setSentence} onPageChange={setPage}
-        onSubmit={submit} disabled={running} />
+        onSubmit={submit} disabled={running} books={books} bookId={selectedBookId}
+        onBookChange={setSelectedBookId} showBookSelect={!entryId} />
       {overwritePrompt && (
         <div class="dialog-mask">
           <div class="dialog">
