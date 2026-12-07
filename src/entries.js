@@ -27,7 +27,7 @@ async function appendOccurrence(id,occ) {
   const entry=await getEntry(id); if(!entry) return null
   return putEntry({...entry,occurrences:[...(entry.occurrences||[]),occ]})
 }
-async function runFirstTurn(entryId,{serviceId,firstTurnPrompt,overwriteBack=true}={}) {
+async function runFirstTurn(entryId,{serviceId,firstTurnPrompt,overwriteBack=false}={}) {
   const entry=await getEntry(entryId); if(!entry) return
   const controller=new AbortController(), live={content:'',phase:'running',error:null}
   inFlight.set(entryId,{controller,live}); lastErrors.delete(entryId); notify(entryId)
@@ -95,7 +95,7 @@ export async function sendFollowUp(entryId,content,{serviceId}={}) {
     return {kind:'failed',error:e}
   } finally { inFlight.delete(entryId); notify(entryId) }
 }
-export async function regenerate(entryId,{serviceId,overwriteBack=true}={}) {
+export async function regenerate(entryId,{serviceId,overwriteBack=false}={}) {
   const entry=await getEntry(entryId)
   if(!entry) return {kind:'missing'}
   if(isRunning(entryId)) return {kind:'running',entry}
@@ -103,7 +103,7 @@ export async function regenerate(entryId,{serviceId,overwriteBack=true}={}) {
   const messages=await getMessages(entryId)
   const firstUser=messages.find((m)=>m.role==='user')
   if(!firstUser) return {kind:'missing',entry}
-  await deleteMessagesFrom(entryId,messages.find((m)=>m.role==='assistant')?.id || firstUser.id)
+  const firstAssistant=messages.find((m)=>m.role==='assistant')\n  if(firstAssistant) await deleteMessagesFrom(entryId,firstAssistant.id)
   await putEntry({...entry,status:'pending'})
   const prompt=await getFirstTurnPrompt()
   runFirstTurn(entryId,{serviceId,firstTurnPrompt:prompt,overwriteBack})
