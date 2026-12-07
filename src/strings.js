@@ -5,6 +5,7 @@
  */
 export const S = {
   chatEmpty: '录一个词，或一句话。',
+  chatTransition: '第一批数据与模型接口已就绪。完整对话界面将在下一批接入。',
   recordsTitle: '记录',
   recordsEmpty: '还没有记录。',
   switchPanel: '切换页面',
