@@ -1,12 +1,75 @@
-import { addReviewLog, getEntry, newId, putEntry, todayLocal } from './storage.js'
+import { addReviewLog, getEntry, getReviewLogs, newId, putEntry, todayLocal } from './storage.js'
 
 export const REVIEW_INTERVALS = [1, 2, 4, 7, 15, 30, 60, 120]
 
-function addDays(days) {
-  const [year, month, day] = todayLocal().split('-').map(Number)
-  const date = new Date(year, month - 1, day)
+function addDaysFrom(dateValue, days) {
+  const date = new Date(dateValue)
+  if (Number.isNaN(date.getTime())) return todayLocal()
   date.setDate(date.getDate() + days)
   return todayLocal(date)
+}
+
+/** 只根据完整过关记录和 reset 重建复习进度；unknown/单次 known 不推进阶梯。 */
+export async function rebuildReviewProgress(entryId) {
+  const entry = await getEntry(entryId)
+  if (!entry || entry.status !== 'explained') return null
+  const logs = (await getReviewLogs(entryId)).filter((log) => log.mode === 'due')
+  if (!logs.length) return entry.review || null
+
+  let level = 0
+  let graduated = false
+  let nextDue = addDaysFrom(entry.source?.generatedAt || entry.createdAt || Date.now(), REVIEW_INTERVALS[0])
+  let activeSession = null
+  let hadUnknown = false
+  let consecutiveKnown = 0
+  let sessionPassed = false
+
+  for (const log of logs) {
+    if (log.result === 'reset') {
+      level = 0
+      graduated = false
+      nextDue = addDaysFrom(log.time, REVIEW_INTERVALS[0])
+      activeSession = null
+      hadUnknown = false
+      consecutiveKnown = 0
+      sessionPassed = false
+      continue
+    }
+    if (log.sessionId !== activeSession) {
+      activeSession = log.sessionId
+      hadUnknown = false
+      consecutiveKnown = 0
+      sessionPassed = false
+    }
+    if (sessionPassed) continue
+    if (log.result === 'unknown') {
+      hadUnknown = true
+      consecutiveKnown = 0
+      continue
+    }
+    if (log.result !== 'known') continue
+    consecutiveKnown = hadUnknown ? consecutiveKnown + 1 : 1
+    const passed = !hadUnknown || consecutiveKnown >= 2
+    if (!passed) continue
+
+    sessionPassed = true
+    if (hadUnknown) {
+      level = 0
+      graduated = false
+      nextDue = addDaysFrom(log.time, REVIEW_INTERVALS[0])
+    } else if (level >= REVIEW_INTERVALS.length - 1) {
+      graduated = true
+      nextDue = null
+    } else {
+      level += 1
+      graduated = false
+      nextDue = addDaysFrom(log.time, REVIEW_INTERVALS[level])
+    }
+  }
+
+  const review = { level, nextDue, graduated }
+  await putEntry({ ...entry, review })
+  return review
 }
 
 /** 记录一次到期复习作答；只有完整过关才推进阶梯。 */
@@ -15,30 +78,15 @@ export async function recordDueAnswer(entryId, sessionId, result, attempt) {
   if (!entry || entry.status !== 'explained') return { passed: false, missing: true }
 
   await addReviewLog({ entryId, mode: 'due', result, sessionId })
-
-  if (result === 'unknown') {
-    return { passed: false, attempt: { hadUnknown: true, consecutiveKnown: 0 } }
-  }
-
-  const nextAttempt = {
-    hadUnknown: Boolean(attempt?.hadUnknown),
-    consecutiveKnown: attempt?.hadUnknown ? (attempt.consecutiveKnown || 0) + 1 : 1,
-  }
-  const passed = !nextAttempt.hadUnknown || nextAttempt.consecutiveKnown >= 2
-  if (!passed) return { passed: false, attempt: nextAttempt }
-
-  const currentLevel = Number.isInteger(entry.review?.level) ? entry.review.level : 0
-  let review
-  if (nextAttempt.hadUnknown) {
-    review = { level: 0, nextDue: addDays(REVIEW_INTERVALS[0]), graduated: false }
-  } else if (currentLevel >= REVIEW_INTERVALS.length - 1) {
-    review = { level: currentLevel, nextDue: null, graduated: true }
-  } else {
-    const level = currentLevel + 1
-    review = { level, nextDue: addDays(REVIEW_INTERVALS[level]), graduated: false }
-  }
-  await putEntry({ ...entry, review })
-  return { passed: true, attempt: null, graduated: review.graduated }
+  const nextAttempt = result === 'unknown'
+    ? { hadUnknown: true, consecutiveKnown: 0 }
+    : {
+        hadUnknown: Boolean(attempt?.hadUnknown),
+        consecutiveKnown: attempt?.hadUnknown ? (attempt.consecutiveKnown || 0) + 1 : 1,
+      }
+  const passed = result === 'known' && (!nextAttempt.hadUnknown || nextAttempt.consecutiveKnown >= 2)
+  await rebuildReviewProgress(entryId)
+  return { passed, attempt: passed ? null : nextAttempt }
 }
 
 /** 手动标记不认识：立即退回第一级，明天到期。 */
@@ -46,9 +94,6 @@ export async function resetReviewProgress(entryId) {
   const entry = await getEntry(entryId)
   if (!entry || entry.status !== 'explained') return false
   await addReviewLog({ entryId, mode: 'due', result: 'reset', sessionId: newId() })
-  await putEntry({
-    ...entry,
-    review: { level: 0, nextDue: addDays(REVIEW_INTERVALS[0]), graduated: false },
-  })
+  await rebuildReviewProgress(entryId)
   return true
 }
