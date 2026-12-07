@@ -30,7 +30,7 @@ function preview(entry) {
   return value || S.recordExplained
 }
 
-export function Records({ onOpenEntry, dueCount = 0, onStartReview, onDueChanged }) {
+export function Records({ onOpenEntry, dueCount = 0, onStartReview, onDueChanged, activeBookId = null, onOpenBooks }) {
   const [entries, setEntries] = useState([])
   const [query, setQuery] = useState('')
   const [target, setTarget] = useState(null)
@@ -53,11 +53,13 @@ export function Records({ onOpenEntry, dueCount = 0, onStartReview, onDueChanged
     return subscribe('*', refresh)
   }, [])
 
+  const scopedEntries = useMemo(() => activeBookId ? entries.filter((entry) => entry.bookId === activeBookId) : entries, [entries, activeBookId])
+
   const visible = useMemo(() => {
     const key = query.trim().toLocaleLowerCase()
-    if (!key) return entries
-    return entries.filter((entry) => searchableText(entry).includes(key))
-  }, [entries, query])
+    if (!key) return scopedEntries
+    return scopedEntries.filter((entry) => searchableText(entry).includes(key))
+  }, [scopedEntries, query])
 
   async function askDelete(entry) {
     try {
@@ -112,6 +114,8 @@ export function Records({ onOpenEntry, dueCount = 0, onStartReview, onDueChanged
           onInput={(event) => setQuery(event.currentTarget.value)}
         />
       </div>
+
+      <button type="button" class="records__bookshelf" onClick={onOpenBooks}>{S.booksShelfRow}</button>
 
       <button type="button" class="records__review" disabled={dueCount === 0} onClick={onStartReview}>
         {dueCount > 0 ? fmt(S.reviewButtonDue, { n: dueCount }) : S.reviewButtonDone}
