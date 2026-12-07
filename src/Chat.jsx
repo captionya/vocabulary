@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'preact/hooks'
 import { S } from './strings.js'
-import { getDefaultService, getReadiness } from './ai.js'
+import { getDefaultService } from './ai.js'
 import { getEntry, getMessages } from './storage.js'
 import { getFailure, getLive, isRunning, regenerateMessage, saveBack, sendFollowUp, submitFirstTurn, subscribe } from './entries.js'
 import { Composer } from './Composer.jsx'
@@ -90,6 +90,7 @@ export function Chat({entryId,prefs,onOpenEntry,onOpenSettings}) {
   const [page,setPage]=useState('')
   const [live,setLive]=useState(null)
   const [error,setError]=useState(null)
+  const [settingsRequired,setSettingsRequired]=useState(false)
   const [notice,setNotice]=useState('')
   const [editingBack,setEditingBack]=useState(false)
   const [closeEditConfirm,setCloseEditConfirm]=useState(false)
@@ -133,19 +134,15 @@ export function Chat({entryId,prefs,onOpenEntry,onOpenSettings}) {
   },[entryId])
 
   async function selectService(id) {
-    const blocked=await getReadiness(id)
-    if(blocked) {
-      setError(toUiError(blocked,S.testFailed))
-      onOpenSettings()
-      return false
-    }
+    // 允许先选模型；缺少密钥时在发送阶段提示，不打断当前对话。
     setServiceId(id)
     setError(null)
+    setSettingsRequired(false)
     return true
   }
 
   async function submit(text) {
-    setError(null); setNotice('')
+    setError(null); setSettingsRequired(false); setNotice('')
     if(!entryId) {
       const result=await submitFirstTurn({word:text,sentence,pageNumber:page,serviceId})
       if(result.kind==='created'||result.kind==='regenerating') {
@@ -158,7 +155,7 @@ export function Chat({entryId,prefs,onOpenEntry,onOpenSettings}) {
         return true
       }
       if(result.kind==='notReady') {
-        setError(toUiError(result.error,S.submitFailed)); onOpenSettings(); return false
+        setError(toUiError(result.error,S.submitFailed)); setSettingsRequired(true); return false
       }
       if(result.kind==='offline') { setError({text:S.needNetwork,detail:''}); return false }
       setError({text:S.submitFailed,detail:result.error?.detail||''})
@@ -166,7 +163,7 @@ export function Chat({entryId,prefs,onOpenEntry,onOpenSettings}) {
     }
     const result=await sendFollowUp(entryId,text,{serviceId})
     if(result.kind==='sent') return true
-    if(result.kind==='notReady') { setError(toUiError(result.error,S.submitFailed)); onOpenSettings(); return false }
+    if(result.kind==='notReady') { setError(toUiError(result.error,S.submitFailed)); setSettingsRequired(true); return false }
     if(result.kind==='offline') { setError({text:S.needNetwork,detail:''}); return false }
     if(result.kind==='failed') { setError(toUiError(result.error,S.generateFailed)); return false }
     if(result.kind==='running') { setError({text:S.entryAlreadyRunning,detail:''}); return false }
@@ -175,9 +172,9 @@ export function Chat({entryId,prefs,onOpenEntry,onOpenSettings}) {
   }
 
   async function doRegenerate(message,overwriteBack=false) {
-    setOverwritePrompt(null); setError(null)
+    setOverwritePrompt(null); setError(null); setSettingsRequired(false)
     const result=await regenerateMessage(entryId,message.id,{serviceId,overwriteBack})
-    if(result.kind==='notReady') { setError(toUiError(result.error,S.generateFailed)); onOpenSettings() }
+    if(result.kind==='notReady') { setError(toUiError(result.error,S.generateFailed)); setSettingsRequired(true) }
     else if(result.kind==='offline') setError({text:S.needNetwork,detail:''})
     else if(result.kind==='failed') setError(toUiError(result.error,S.generateFailed))
     else if(result.kind==='missing') setError({text:S.regenerateFailed,detail:''})
@@ -230,7 +227,7 @@ export function Chat({entryId,prefs,onOpenEntry,onOpenSettings}) {
             </div>
           )}
           {notice && <div class="chat__notice">{notice}</div>}
-          {error && <ErrorLine error={error} />}
+          {error && <div class="chat__error"><ErrorLine error={error} />{settingsRequired && <button type="button" class="icon-btn icon-btn--text chat__settings-link" onClick={onOpenSettings}>{S.openSettings}</button>}</div>}
         </div>
       </div>
       {editingBack && (
