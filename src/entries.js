@@ -32,18 +32,20 @@ async function runFirstTurn(entryId,{serviceId,firstTurnPrompt,overwriteBack=fal
   const controller=new AbortController(), live={content:'',phase:'running',error:null}
   inFlight.set(entryId,{controller,live}); lastErrors.delete(entryId); notify(entryId)
   try {
+    const firstTurnSentence=[...(entry.occurrences||[])].sort((a,b)=>b.createdAt-a.createdAt).find((o)=>o.sentence)?.sentence||''
     const result=await sendFirstTurn({
       word:entry.word,
-      sentence:[...(entry.occurrences||[])].sort((a,b)=>b.createdAt-a.createdAt).find((o)=>o.sentence)?.sentence||'',
+      sentence:firstTurnSentence,
       serviceId:serviceId||await getDefaultService(),
       firstTurnPrompt,
       signal:controller.signal,
       onDelta:(piece)=>{live.content+=piece;notify(entryId)},
     })
-    await addMessage({entryId,role:'assistant',content:result.content,model:result.source.model})
+    const source={...result.source,firstTurnSentence}
+    await addMessage({entryId,role:'assistant',content:result.content,model:source.model})
     const fresh=await getEntry(entryId)
     if(fresh) {
-      const patch={...fresh,status:'explained',source:result.source,review:fresh.review||{level:0,nextDue:tomorrow(),graduated:false}}
+      const patch={...fresh,status:'explained',source,review:fresh.review||{level:0,nextDue:tomorrow(),graduated:false}}
       if(overwriteBack || !fresh.backEdited) patch.back=result.content
       await putEntry(patch)
     }
@@ -65,6 +67,9 @@ export async function submitFirstTurn({word,sentence='',pageNumber='',bookId=nul
     const updated=await appendOccurrence(existing.id,occ)||existing
     if(existing.status==='explained') return {kind:'exists',entry:updated,addedDetails:Boolean(occ.sentence||occ.pageNumber)}
     const blocked=await precheck(serviceId); if(blocked) return {...blocked,entry:updated}
+    const oldMessages=await getMessages(updated.id)
+    const oldAssistant=oldMessages.find((m)=>m.role==='assistant')
+    if(oldAssistant) await deleteMessagesFrom(updated.id,oldAssistant.id)
     await runFirstTurn(updated.id,{serviceId})
     return {kind:'regenerating',entry:updated}
   }
@@ -88,7 +93,7 @@ export async function sendFollowUp(entryId,content,{serviceId}={}) {
     const history=await getMessages(entryId)
     const latest=await getEntry(entryId)
     const context=[...(latest?.occurrences||[])].sort((a,b)=>b.createdAt-a.createdAt).find((o)=>o.sentence)?.sentence||''
-    const result=await sendConversation({messages:history.map(({role,content})=>({role,content})),firstTurnContext:{word:latest.word,sentence:context,firstTurnPrompt:latest.source?.firstTurnPrompt||''},serviceId,signal:controller.signal,onDelta:(piece)=>{live.content+=piece;notify(entryId)}})
+    const result=await sendConversation({messages:history.map(({role,content})=>({role,content})),firstTurnContext:{word:latest.word,sentence:latest.source?.firstTurnSentence ?? context,firstTurnPrompt:latest.source?.firstTurnPrompt||''},serviceId,signal:controller.signal,onDelta:(piece)=>{live.content+=piece;notify(entryId)}})
     await addMessage({entryId,role:'assistant',content:result.content,model:result.model})
     live.phase='done'
     return {kind:'sent'}
