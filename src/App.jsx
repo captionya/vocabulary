@@ -93,7 +93,7 @@ export function App() {
     const recover = () => recoverInterrupted().catch(() => {})
     recover()
     const onVisible = () => {
-      if (document.visibilityState === 'visible') recover()
+      if (document.visibilityState === 'visible') { recover(); refreshReviewDue() }
     }
     document.addEventListener('visibilitychange', onVisible)
     return () => {
