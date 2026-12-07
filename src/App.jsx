@@ -5,7 +5,7 @@ import { Chat } from './Chat.jsx'
 import { Records } from './Records.jsx'
 import { getBackupReminder } from './backup.js'
 import { recoverInterrupted, subscribe } from './entries.js'
-import { getBooks, getEntriesDue, todayLocal } from './storage.js'
+import { getBooks, getEntry, getEntriesDue, todayLocal } from './storage.js'
 import { Review } from './Review.jsx'
 import { Books } from './Books.jsx'
 import { PREF_DEFAULTS, loadPrefs, savePref } from './prefs.js'
@@ -93,7 +93,6 @@ export function App() {
     refreshReminder()
     refreshBooks()
     refreshReviewDue()
-    const unsubscribeReview = subscribe('*', refreshReviewDue)
     loadPrefs()
       .then(setPrefs)
       .catch(() => {})
@@ -107,11 +106,13 @@ export function App() {
     document.addEventListener('visibilitychange', onVisible)
     return () => {
       document.removeEventListener('visibilitychange', onVisible)
-      unsubscribeReview()
     }
   }, [])
 
-  useEffect(() => { refreshReviewDue() }, [activeBookId])
+  useEffect(() => {
+    refreshReviewDue()
+    return subscribe('*', refreshReviewDue)
+  }, [activeBookId])
 
   function onPref(name, value) {
     setPrefs((p) => ({ ...p, [name]: value }))
@@ -230,7 +231,7 @@ export function App() {
       </div>
 
       {settingsOpen && <Settings onClose={closeSettings} prefs={prefs} onPref={onPref} />}
-      {reviewOpen && <Review dueCount={reviewDue} currentBookId={activeBookId} books={books} onClose={() => { setReviewOpen(false); refreshReviewDue() }} onChanged={refreshReviewDue} onOpenChat={(id) => { setReviewOpen(false); setEntryId(id); setPane(0); refreshReviewDue() }} />}
+      {reviewOpen && <Review dueCount={reviewDue} currentBookId={activeBookId} books={books} onClose={() => { setReviewOpen(false); refreshReviewDue() }} onChanged={refreshReviewDue} onOpenChat={async (id) => { const entry = await getEntry(id); setActiveBookId(entry?.bookId || null); setReviewOpen(false); setEntryId(id); setPane(0); refreshReviewDue() }} />}
     </div>
   )
 }
