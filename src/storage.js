@@ -172,8 +172,13 @@ export function deleteEntry(id) {
   })
 }
 export function addMessage(message) {
-  const record = { ...message, id: message.id || newId(), createdAt: message.createdAt || Date.now() }
-  return runTransaction(['messages'], 'readwrite', async (tx) => { await idbRequest(tx.objectStore('messages').put(record)); return record })
+  return runTransaction(['messages'], 'readwrite', async (tx) => {
+    const store=tx.objectStore('messages')
+    const rows=message.entryId ? await idbRequest(store.index('entryId').getAll(message.entryId)) : []
+    const latest=rows.reduce((max,m)=>Math.max(max,m.createdAt||0),0)
+    const record={...message,id:message.id||newId(),createdAt:Math.max(Date.now(),latest+1)}
+    await idbRequest(store.put(record)); return record
+  })
 }
 export function getMessages(entryId) {
   return runTransaction(['messages'], 'readonly', async (tx) => {
@@ -187,7 +192,9 @@ export function deleteMessagesFrom(entryId, messageId) {
     const rows = await idbRequest(store.index('entryId').getAll(entryId))
     const target = rows.find((m) => m.id === messageId)
     if (!target) return 0
-    const remove = rows.filter((m) => m.createdAt > target.createdAt || (m.createdAt === target.createdAt && m.id >= target.id))
+    const ordered = rows.sort((a,b) => a.createdAt-b.createdAt || a.id.localeCompare(b.id))
+    const index = ordered.findIndex((m) => m.id === messageId)
+    const remove = index < 0 ? [] : ordered.slice(index)
     await Promise.all(remove.map((m) => idbRequest(store.delete(m.id))))
     return remove.length
   })
