@@ -223,6 +223,17 @@ export function deleteBook(id) {
     return ids.length
   })
 }
+/** 将一本书中的条目释放回未分类，书籍本身保留。 */
+export function releaseBookEntries(id) {
+  return runTransaction(['entries'], 'readwrite', async (tx) => {
+    const store = tx.objectStore('entries')
+    const rows = await idbRequest(store.index('bookId').getAll(id))
+    const now = Date.now()
+    for (const entry of rows) await idbRequest(store.put({ ...entry, bookId: null, updatedAt: now, schemaVersion: DB_VERSION }))
+    return rows.length
+  })
+}
+
 export async function getSetting(key, fallback = undefined) {
   const row = await runTransaction(['settings'], 'readonly', (tx) => idbRequest(tx.objectStore('settings').get(key)))
   return row ? row.value : fallback
