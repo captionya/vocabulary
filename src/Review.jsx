@@ -21,7 +21,9 @@ export function Review({ dueCount, currentBookId = null, books = [], onClose, on
   const [emptyNotice, setEmptyNotice] = useState('')
 
   function begin(rows, nextMode) {
-    const ordered = rows.sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0))
+    const ordered = rows.sort((a, b) => nextMode === 'due'
+      ? (a.review?.nextDue || '').localeCompare(b.review?.nextDue || '') || (a.createdAt || 0) - (b.createdAt || 0)
+      : (a.createdAt || 0) - (b.createdAt || 0))
     setMode(nextMode)
     setTotal(ordered.length)
     setPassed(0)
