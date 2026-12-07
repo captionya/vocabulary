@@ -49,7 +49,7 @@ function describe(e) {
 
 /**
  * 备份升级函数表：键是目标版本号，函数把 data 就地改成该版本的结构。
- * 每次升 DB_VERSION，必须在这里补对应的函数（目前只有版本 1，所以是空的）。
+ * 每次升 DB_VERSION，必须在这里补对应的备份迁移函数。
  * @type {Record<number, (data: any) => void>}
  */
 const BACKUP_MIGRATIONS = {
@@ -160,11 +160,8 @@ export function parseBackup(text) {
   }
 
   data.entries.forEach((e, i) => {
-    if (!isObject(e) || typeof e.id !== 'string' || (e.type !== 'word' && e.type !== 'sentence')) {
-      throw new BackupError('invalid', `entries[${i}] 缺少 id 或 type 不对`)
-    }
-    if (e.type === 'word' && typeof e.word !== 'string') {
-      throw new BackupError('invalid', `entries[${i}] 是单词但没有 word`)
+    if (!isObject(e) || typeof e.id !== 'string' || typeof e.word !== 'string') {
+      throw new BackupError('invalid', `entries[${i}] 缺少 id 或 word`)
     }
   })
   for (const name of ['messages', 'reviewLog']) {
@@ -186,7 +183,7 @@ export function parseBackup(text) {
 /**
  * 对照本地数据，算出合并计划（不写入）。
  * 规则：同编号取更新时间较新的；重复词（小写去空格后相同、编号不同）整张跳过，
- * 连同它的消息和复习日志；句子不去重；书籍按编号合并（本地有就保留本地）；
+ * 连同它的消息和复习日志；书籍按编号合并（本地有就保留本地）；
  * 备份里的墓碑一律忽略。
  */
 export async function planImport(data) {
@@ -197,7 +194,7 @@ export async function planImport(data) {
 
   const localById = new Map(local.entries.map((e) => [e.id, e]))
   const takenWords = new Set(
-    local.entries.filter((e) => e.type === 'word').map((e) => normalizeWord(e.word))
+    local.entries.map((e) => normalizeWord(e.word))
   )
 
   const sorted = [...data.entries].sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0))
@@ -216,14 +213,12 @@ export async function planImport(data) {
       }
       continue
     }
-    if (e.type === 'word') {
-      const key = normalizeWord(e.word)
-      if (takenWords.has(key)) {
-        skipped++
-        continue
-      }
-      takenWords.add(key)
+    const key = normalizeWord(e.word)
+    if (takenWords.has(key)) {
+      skipped++
+      continue
     }
+    takenWords.add(key)
     accepted.set(e.id, e)
     added++
   }
