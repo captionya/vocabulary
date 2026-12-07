@@ -10,7 +10,7 @@ function SendIcon() {
 }
 
 /** @param {{serviceId:string, onServiceChange:(id:string)=>Promise<boolean>, sentence:string, page:string, onSentenceChange:(v:string)=>void, onPageChange:(v:string)=>void, onSubmit:(v:string)=>Promise<boolean>, disabled?:boolean}} p */
-export function Composer({serviceId,onServiceChange,sentence,page,onSentenceChange,onPageChange,onSubmit,disabled=false}) {
+export function Composer({serviceId,onServiceChange,sentence,page,onSentenceChange,onPageChange,onSubmit,disabled=false,books=[],bookId=null,onBookChange,showBookSelect=false}) {
   const [text,setText]=useState('')
   const [open,setOpen]=useState(false)
   const [pickerOpen,setPickerOpen]=useState(false)
@@ -39,6 +39,10 @@ export function Composer({serviceId,onServiceChange,sentence,page,onSentenceChan
       </button>
       <input class="composer__field" value={sentence} placeholder={S.fieldContext} onInput={e=>onSentenceChange(e.currentTarget.value)} />
       <input class="composer__field" value={page} placeholder={S.fieldPage} onInput={e=>onPageChange(e.currentTarget.value)} />
+      {showBookSelect && <select class="composer__field" value={bookId || ''} aria-label={S.bookSelect} onChange={e=>onBookChange(e.currentTarget.value || null)}>
+        <option value="">{S.bookUncategorized}</option>
+        {books.map(book=><option key={book.id} value={book.id}>{book.name}</option>)}
+      </select>}
     </div>}
     <div class="composer__bar">
       <button class="bar-btn" type="button" aria-label={S.morePlus} aria-expanded={open} onClick={()=>setOpen(!open)}><PlusIcon /></button>
