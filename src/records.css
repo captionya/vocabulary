@@ -94,18 +94,22 @@
 .record-row__delete:disabled { opacity: .35; }
 .records-delete-mask {
   position: fixed;
-  inset: 0 auto 0 0;
-  width: var(--drawer-w);
+  inset: 0;
+  width: 100%;
+  min-height: 100%;
+  box-sizing: border-box;
   display: flex;
   align-items: center;
   justify-content: center;
+  padding: 20px;
   background: var(--color-scrim);
-  z-index: 100;
+  z-index: 1000;
 }
 .records-delete-dialog {
   position: relative;
-  width: calc(100% - 28px);
+  width: 100%;
   max-width: 392px;
+  margin: auto;
 }
 @media (prefers-reduced-motion: no-preference) {
   .record-row__delete { transition: background var(--motion) ease; }
