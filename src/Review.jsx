@@ -107,7 +107,8 @@ export function Review({ dueCount, currentBookId = null, books = [], onClose, on
       const rows = await getEntriesDue(todayLocal(), currentBookId ? { bookId: currentBookId } : {})
       setRemaining(rows.length)
     } else {
-      setRemaining(0)
+      const dueRows = await getEntriesDue(todayLocal())
+      setRemaining(dueRows.filter((entry) => allSelected || selectedBooks.includes(entry.bookId)).length)
     }
     setCurrent(null)
     setPhase('finish')
