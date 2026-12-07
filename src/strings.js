@@ -15,6 +15,7 @@ export const S = {
   bookRelease: '释放',
   bookDelete: '删除',
   bookOpen: '打开',
+  bookMoveOut: '移出书籍',
   bookBack: '返回记录',
   bookCount: '{n} 个词',
   bookReleaseTitle: '释放这本书？',
