@@ -10,7 +10,7 @@ import { toUiError } from './uiError.js'
 import './chat.css'
 
 function CopyIcon() {
-  return <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+  return <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2.35" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
     <rect x="8" y="8" width="12" height="12" rx="2" />
     <path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3" />
   </svg>
@@ -34,7 +34,7 @@ function MoreIcon() {
 
 function Message({message,onRegenerate,onEditBack,firstAssistant,disabled}) {
   const [menuOpen,setMenuOpen]=useState(false)
-  const [copied,setCopied]=useState(false)
+  const [copied,setCopied]=useState(false)\n  const [copyFailed,setCopyFailed]=useState(false)
 
   async function copyMessage() {
     try {
@@ -52,7 +52,7 @@ function Message({message,onRegenerate,onEditBack,firstAssistant,disabled}) {
       <Markdown value={message.content} />
       <div class="message__actions">
         <button type="button" class="message__icon-btn" aria-label={copied?S.copied:S.copy} title={copied?S.copied:S.copy}
-          disabled={disabled} onClick={copyMessage}><CopyIcon /></button>
+          disabled={disabled} onClick={copyMessage}><CopyIcon />{(copied||copyFailed)&&<span class="message__copy-feedback">{copied?S.copied:S.copyFailed}</span>}</button>
         {firstAssistant && !message.failed && (
           <button type="button" class="message__icon-btn" aria-label={S.editBack} title={S.editBack}
             disabled={disabled} onClick={onEditBack}><BookIcon /></button>
@@ -86,7 +86,7 @@ export function Chat({entryId,prefs,onOpenEntry,onOpenSettings}) {
   const [live,setLive]=useState(null)
   const [error,setError]=useState(null)
   const [notice,setNotice]=useState('')
-  const [editingBack,setEditingBack]=useState(false)
+  const [editingBack,setEditingBack]=useState(false)\n  const [closeEditConfirm,setCloseEditConfirm]=useState(false)\n  const [backOriginal,setBackOriginal]=useState('')
   const [backDraft,setBackDraft]=useState('')
   const [overwritePrompt,setOverwritePrompt]=useState(null)
   const running=entryId ? isRunning(entryId) : false
@@ -187,7 +187,7 @@ export function Chat({entryId,prefs,onOpenEntry,onOpenSettings}) {
   }
   async function saveEditedBack() {
     const result=await saveBack(entryId,backDraft)
-    if(result.kind==='saved') { setEditingBack(false); setEntry(await getEntry(entryId)) }
+    if(result.kind==='saved') { setEditingBack(false); setCloseEditConfirm(false); setEntry(await getEntry(entryId)) }
     else setError({text:S.saveBackFailed,detail:''})
   }
   function startEditBack() {
@@ -233,7 +233,7 @@ export function Chat({entryId,prefs,onOpenEntry,onOpenSettings}) {
           )}
         </div>
       </div>
-      <Composer key={entryId || 'new'} serviceId={serviceId} services={defaultServices}
+      {editingBack && (\n        <div class="dialog-mask back-editor-mask" onClick={(e)=>{if(e.target===e.currentTarget)setCloseEditConfirm(backDraft!==backOriginal)}}>\n          <section class="dialog back-editor" role="dialog" aria-modal="true" aria-labelledby="back-editor-title">\n            <button type="button" class="dialog__close" aria-label={S.close} title={S.close} onClick={()=>setCloseEditConfirm(backDraft!==backOriginal)}>×</button>\n            <div class="back-editor__eyebrow">{S.backEditorEyebrow}</div>\n            <h2 class="dialog__title" id="back-editor-title">{S.editBackTitle}</h2>\n            <textarea class="back-editor__input" rows={14} value={backDraft} onInput={(e)=>setBackDraft(e.currentTarget.value)} />\n            <div class="back-editor__footer">\n              <button type="button" class="icon-btn icon-btn--text" onClick={()=>setCloseEditConfirm(backDraft!==backOriginal)}>{S.cancel}</button>\n              <button type="button" class="icon-btn icon-btn--primary" disabled={running} onClick={saveEditedBack}>{S.save}</button>\n            </div>\n          </section>\n        </div>\n      )}\n      {closeEditConfirm && (\n        <div class="dialog-mask" onClick={(e)=>{if(e.target===e.currentTarget)setCloseEditConfirm(false)}}>\n          <div class="dialog">\n            <button type="button" class="dialog__close" aria-label={S.close} title={S.close} onClick={()=>setCloseEditConfirm(false)}>×</button>\n            <h2 class="dialog__title">{S.unsavedTitle}</h2><div class="dialog__line">{S.unsavedLine}</div>\n            <div class="dialog__actions"><button class="icon-btn icon-btn--text" onClick={()=>setCloseEditConfirm(false)}>{S.cancel}</button><button class="icon-btn icon-btn--primary" onClick={()=>{setCloseEditConfirm(false);setEditingBack(false)}}>{S.discard}</button></div>\n          </div>\n        </div>\n      )}\n      <Composer key={entryId || 'new'} serviceId={serviceId} services={defaultServices}
         onServiceChange={selectService} sentence={sentence} page={page}
         onSentenceChange={setSentence} onPageChange={setPage}
         onSubmit={submit} disabled={running} />
