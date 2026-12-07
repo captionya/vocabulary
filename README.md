@@ -1,4 +1,4 @@
-# 规格说明 v1.4（草稿，待确认）
+# 规格说明 v1.4（已确认）
 
 https://github.com/captionya/vocabulary
 
@@ -196,13 +196,13 @@ https://github.com/captionya/vocabulary
 **模型预设**（出厂四项，每项含服务、写死的上游地址、可编辑的型号名）：
 
 - GLM 免费：`glm-4.7-flash`。免费，限 1 个并发，是混合思考模型。
-- Gemini 免费：轻量型号，预填 `gemini-3.5-flash-lite`（确切名字待核实，写代码前以用户在 AI Studio 看到的为准）。
-- DeepSeek：预填 `deepseek-v4-flash`，付费，价格近期调整过，型号名待核实。
-- 豆包 Lite：预填 `doubao-seed-2-0-lite`，走火山方舟，付费，需先在火山方舟开通，型号名待核实。
+- Gemini 轻量：`gemini-3.5-flash-lite`（已按官方模型文档核实）。
+- DeepSeek：`deepseek-flash`（官方当前推荐的 V4.1 Flash API 型号名；旧 `deepseek-v4-flash` 已退役，仅暂时兼容路由）。
+- 豆包 Lite：`doubao-seed-2-0-lite-260428`（官方模型 ID，走火山方舟，需先开通）。
 
 出厂默认模型暂定 Gemini 轻量型号，M1 实测速度后再定。
 
-**思考开关**：代理请求体新增一个可选字段表示"关闭思考"，由代理按各家接口翻译成对应参数。各家参数的写法在 M1 实测，每个预设带一个默认值，GLM 默认关。
+**思考开关**：代理请求体使用 `disable_thinking` 布尔字段。代理按各家接口翻译：GLM、DeepSeek、豆包使用 `thinking.type=disabled`；Gemini OpenAI 兼容层使用 `reasoning_effort=minimal`（最低思考级别，不承诺完全无思考）。各家参数仍需在 M1 验收时实测，每个预设有默认值，GLM 默认关。
 
 **设置页的"模型"区**：每个预设一项：可编辑型号名、key 状态（点击跳到 key 窗口）、"测试连接"。选中一项作为默认。选了没填 key 的预设不报错，引导去填 key。切换后新的回复用新模型，已有消息保留各自的模型名。
 
