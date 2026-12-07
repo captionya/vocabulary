@@ -41,8 +41,13 @@ function Message({message,onRegenerate,onEditBack,firstAssistant,disabled}) {
     try {
       await navigator.clipboard.writeText(message.content)
       setCopied(true)
+      setCopyFailed(false)
       window.setTimeout(()=>setCopied(false),1400)
-    } catch(_) {}
+    } catch(_) {
+      setCopied(false)
+      setCopyFailed(true)
+      window.setTimeout(()=>setCopyFailed(false),1800)
+    }
   }
 
   if(message.role==='user') {
@@ -231,12 +236,12 @@ export function Chat({entryId,prefs,onOpenEntry,onOpenSettings}) {
       {editingBack && (
         <div class="dialog-mask back-editor-mask" onClick={(e)=>{if(e.target===e.currentTarget)requestCloseBack()}}>
           <section class="dialog back-editor" role="dialog" aria-modal="true" aria-labelledby="back-editor-title">
-            <button type="button" class="dialog__close" aria-label={S.close} title={S.close} onClick={()=>setCloseEditConfirm(backDraft!==backOriginal)}>×</button>
+            <button type="button" class="dialog__close" aria-label={S.close} title={S.close} onClick={requestCloseBack}>×</button>
             <div class="back-editor__eyebrow">{S.backEditorEyebrow}</div>
             <h2 class="dialog__title" id="back-editor-title">{S.editBackTitle}</h2>
             <textarea class="back-editor__input" rows={14} value={backDraft} onInput={(e)=>setBackDraft(e.currentTarget.value)} />
             <div class="back-editor__footer">
-              <button type="button" class="icon-btn icon-btn--text" onClick={()=>setCloseEditConfirm(backDraft!==backOriginal)}>{S.cancel}</button>
+              <button type="button" class="icon-btn icon-btn--text" onClick={requestCloseBack}>{S.cancel}</button>
               <button type="button" class="icon-btn icon-btn--primary" disabled={running} onClick={saveEditedBack}>{S.save}</button>
             </div>
           </section>
