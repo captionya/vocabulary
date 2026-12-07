@@ -24,7 +24,7 @@ export function ModelSettings() {
     <div class="section-title">{S.sectionModel}</div>
     <div class="model-current">
       <div class="model-current__info">
-        <div class="model-current__provider">{selected==='glm'?'GLM':selected==='gemini'?'Gemini':selected==='deepseek'?'DeepSeek':'豆包'}</div>
+        <div class="model-current__provider">{S.modelSelected} · {selected==='glm'?'GLM':selected==='gemini'?'Gemini':selected==='deepseek'?'DeepSeek':'豆包'}</div>
         <div class="model-current__name">{name}</div>
       </div>
       <button type="button" class="icon-btn icon-btn--text" onClick={()=>setPickerOpen(true)}>{S.modelChange}</button>
