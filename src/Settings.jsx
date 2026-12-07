@@ -223,6 +223,7 @@ export function Settings({ onClose, prefs, onPref }) {
       {pending && (
         <div class="dialog-mask">
           <div class="dialog">
+            <button type="button" class="dialog__close" aria-label={S.close} title={S.close} onClick={() => setPending(null)}>×</button>
             <h2 class="dialog__title">{S.importConfirmTitle}</h2>
             <div class="dialog__line">
               {fmt(S.importSummary, { added: pending.added, skipped: pending.skipped })}
