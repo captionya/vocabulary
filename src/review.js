@@ -89,6 +89,14 @@ export async function recordDueAnswer(entryId, sessionId, result, attempt) {
   return { passed, attempt: passed ? null : nextAttempt }
 }
 
+/** 自由复习只记录作答，不推进或重建到期复习进度。 */
+export async function recordFreeAnswer(entryId, sessionId, result) {
+  const entry = await getEntry(entryId)
+  if (!entry || entry.status !== 'explained') return { missing: true }
+  await addReviewLog({ entryId, mode: 'free', result, sessionId })
+  return { missing: false }
+}
+
 /** 手动标记不认识：立即退回第一级，明天到期。 */
 export async function resetReviewProgress(entryId) {
   const entry = await getEntry(entryId)
