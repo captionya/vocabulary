@@ -248,7 +248,7 @@ export function Chat({entryId,prefs,onOpenEntry,onOpenSettings}) {
         </div>
       )}
       {closeEditConfirm && (
-        <div class="dialog-mask" onClick={(e)=>{if(e.target===e.currentTarget)setCloseEditConfirm(false)}}>
+        <div class="dialog-mask back-editor-confirm-mask" onClick={(e)=>{if(e.target===e.currentTarget)setCloseEditConfirm(false)}}>
           <div class="dialog">
             <button type="button" class="dialog__close" aria-label={S.close} title={S.close} onClick={()=>setCloseEditConfirm(false)}>×</button>
             <h2 class="dialog__title">{S.unsavedTitle}</h2><div class="dialog__line">{S.unsavedLine}</div>
