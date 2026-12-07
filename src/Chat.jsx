@@ -10,17 +10,17 @@ import { toUiError } from './uiError.js'
 import './chat.css'
 
 function CopyIcon() {
-  return <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2.35" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-    <rect x="8" y="8" width="12" height="12" rx="2" />
-    <path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3" />
+  return <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <path d="M9 4.5h8.5a2 2 0 0 1 2 2V15" />
+    <rect x="4.5" y="8" width="12" height="12" rx="2" />
   </svg>
 }
 
-function BookIcon() {
-  return <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2.25" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-    <path d="M12 6.2v13.9" />
-    <path d="M3.5 5.2h5.8c1.1 0 2.1.4 2.7 1.1v13.2c-.7-.6-1.7-.9-2.7-.9H3.5z" />
-    <path d="M20.5 5.2h-5.8c-1.1 0-2.1.4-2.7 1.1v13.2c.7-.6 1.7-.9 2.7-.9h5.8z" />
+function IdeaIcon() {
+  return <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <path d="M9 18h6M10 21h4" />
+    <path d="M8.2 14.8a7 7 0 1 1 7.6 0c-.9.7-1.3 1.5-1.3 2.2h-5c0-.7-.4-1.5-1.3-2.2z" />
+    <path d="M12 1.8v1.5M4.7 4.7l1.1 1.1M19.3 4.7l-1.1 1.1" />
   </svg>
 }
 
@@ -61,7 +61,7 @@ function Message({message,onRegenerate,onEditBack,firstAssistant,disabled}) {
           disabled={disabled} onClick={copyMessage}><CopyIcon />{(copied||copyFailed)&&<span class="message__copy-feedback">{copied?S.copied:S.copyFailed}</span>}</button>
         {firstAssistant && !message.failed && (
           <button type="button" class="message__icon-btn" aria-label={S.editBack} title={S.editBack}
-            disabled={disabled} onClick={onEditBack}><BookIcon /></button>
+            disabled={disabled} onClick={onEditBack}><IdeaIcon /></button>
         )}
         <div class="message__menu-wrap">
           <button type="button" class="message__icon-btn" aria-label={S.morePlus} title={S.morePlus}
