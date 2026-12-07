@@ -101,7 +101,7 @@ export function App() {
     const recover = () => recoverInterrupted().catch(() => {})
     recover()
     const onVisible = () => {
-      if (document.visibilityState === 'visible') { recover(); refreshReviewDue() }
+      if (document.visibilityState === 'visible') recover()
     }
     document.addEventListener('visibilitychange', onVisible)
     return () => {
@@ -111,7 +111,13 @@ export function App() {
 
   useEffect(() => {
     refreshReviewDue()
-    return subscribe('*', refreshReviewDue)
+    const unsubscribe = subscribe('*', refreshReviewDue)
+    const onVisible = () => { if (document.visibilityState === 'visible') refreshReviewDue() }
+    document.addEventListener('visibilitychange', onVisible)
+    return () => {
+      unsubscribe()
+      document.removeEventListener('visibilitychange', onVisible)
+    }
   }, [activeBookId])
 
   function onPref(name, value) {
