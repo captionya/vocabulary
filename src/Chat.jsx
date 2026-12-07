@@ -129,6 +129,7 @@ export function Chat({entryId,prefs,onOpenEntry,onOpenSettings,defaultBookId=nul
   }
 
   useEffect(()=>{ load() },[entryId])
+  useEffect(()=>{ if(!entryId) setSelectedBookId(defaultBookId) },[defaultBookId,entryId])
   useEffect(()=>{
     if(!entryId) return
     const refresh=async()=>{
