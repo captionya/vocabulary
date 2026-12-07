@@ -129,7 +129,7 @@ export function App() {
   function onTouchEnd(e) {
     const s = start.current
     start.current = null
-    if (!s || settingsOpen) return
+    if (!s || settingsOpen || reviewOpen) return
     const t = e.changedTouches[0]
     const dx = t.clientX - s.x
     const dy = t.clientY - s.y
@@ -205,7 +205,7 @@ export function App() {
       </div>
 
       {settingsOpen && <Settings onClose={closeSettings} prefs={prefs} onPref={onPref} />}
-      {reviewOpen && <Review dueCount={reviewDue} onClose={() => { setReviewOpen(false); refreshReviewDue() }} onChanged={refreshReviewDue} onOpenChat={(id) => { setReviewOpen(false); setEntryId(id); setPane(0); refreshReviewDue() }} />
+      {reviewOpen && <Review dueCount={reviewDue} onClose={() => { setReviewOpen(false); refreshReviewDue() }} onChanged={refreshReviewDue} onOpenChat={(id) => { setReviewOpen(false); setEntryId(id); setPane(0); refreshReviewDue() }} />}
     </div>
   )
 }
