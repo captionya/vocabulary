@@ -4,7 +4,9 @@ import { Settings } from './Settings.jsx'
 import { Chat } from './Chat.jsx'
 import { Records } from './Records.jsx'
 import { getBackupReminder } from './backup.js'
-import { recoverInterrupted } from './entries.js'
+import { recoverInterrupted, subscribe } from './entries.js'
+import { getEntriesDue, todayLocal } from './storage.js'
+import { Review } from './Review.jsx'
 import { PREF_DEFAULTS, loadPrefs, savePref } from './prefs.js'
 import './backup.css'
 
@@ -61,8 +63,15 @@ export function App() {
   /** 点新建时加 1，让对话页（含输入栏）整个重来 */
   const [chatKey, setChatKey] = useState(0)
   const [prefs, setPrefs] = useState(PREF_DEFAULTS)
+  const [reviewOpen, setReviewOpen] = useState(false)
+  const [reviewDue, setReviewDue] = useState(0)
   /** @type {{current: {x:number,y:number,time:number} | null}} */
   const start = useRef(null)
+
+  async function refreshReviewDue() {
+    try { setReviewDue((await getEntriesDue(todayLocal())).length) }
+    catch (_) { setReviewDue(0) }
+  }
 
   async function refreshReminder() {
     try {
@@ -74,6 +83,8 @@ export function App() {
 
   useEffect(() => {
     refreshReminder()
+    refreshReviewDue()
+    const unsubscribeReview = subscribe('*', refreshReviewDue)
     loadPrefs()
       .then(setPrefs)
       .catch(() => {})
@@ -85,7 +96,10 @@ export function App() {
       if (document.visibilityState === 'visible') recover()
     }
     document.addEventListener('visibilitychange', onVisible)
-    return () => document.removeEventListener('visibilitychange', onVisible)
+    return () => {
+      document.removeEventListener('visibilitychange', onVisible)
+      unsubscribeReview()
+    }
   }, [])
 
   function onPref(name, value) {
@@ -131,8 +145,6 @@ export function App() {
     start.current = null
   }
 
-  const reviewDue = 0 // 先固定为 0，M3 再接真实数据
-
   return (
     <div
       class="viewport"
@@ -176,7 +188,12 @@ export function App() {
             <span class="header__title">{S.recordsTitle}</span>
           </div>
           <div class="content">
-            <Records onOpenEntry={(id) => { setEntryId(id); setPane(0) }} />
+            <Records
+              dueCount={reviewDue}
+              onStartReview={() => setReviewOpen(true)}
+              onDueChanged={refreshReviewDue}
+              onOpenEntry={(id) => { setEntryId(id); setPane(0) }}
+            />
           </div>
           <div class="footer">
             <button class="icon-btn" aria-label={S.openSettings}
@@ -188,6 +205,7 @@ export function App() {
       </div>
 
       {settingsOpen && <Settings onClose={closeSettings} prefs={prefs} onPref={onPref} />}
+      {reviewOpen && <Review dueCount={reviewDue} onClose={() => { setReviewOpen(false); refreshReviewDue() }} onChanged={refreshReviewDue} onOpenChat={(id) => { setReviewOpen(false); setEntryId(id); setPane(0); refreshReviewDue() }} />
     </div>
   )
 }
