@@ -13,6 +13,7 @@ import { clearAllData } from './clearData.js'
 import { ConfirmDialog, ErrorLine } from './Dialog.jsx'
 import { ModelSettings } from './ModelSettings.jsx'
 import { PrefsSettings } from './PrefsSettings.jsx'
+import { PromptSettings } from './PromptSettings.jsx'
 import { toUiError } from './uiError.js'
 import './backup.css'
 import './settings.css'
@@ -169,6 +170,8 @@ export function Settings({ onClose, prefs, onPref }) {
         <PrefsSettings prefs={prefs} onPref={onPref} />
 
         <ModelSettings />
+
+        <PromptSettings />
 
         <div class="section-title">{S.sectionData}</div>
         <div class="row">
