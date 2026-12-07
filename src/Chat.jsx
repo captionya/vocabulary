@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'preact/hooks'
 import { S } from './strings.js'
-import { SERVICES, getDefaultService, getReadiness, keySecretName } from './ai.js'
-import { getEntry, getMessages, getSecret } from './storage.js'
+import { getDefaultService, getReadiness } from './ai.js'
+import { getEntry, getMessages } from './storage.js'
 import { getFailure, getLive, isRunning, regenerateMessage, saveBack, sendFollowUp, submitFirstTurn, subscribe } from './entries.js'
 import { Composer } from './Composer.jsx'
 import { Markdown } from './Markdown.jsx'
@@ -132,7 +132,7 @@ export function Chat({entryId,prefs,onOpenEntry,onOpenSettings}) {
     if(blocked) {
       setError(toUiError(blocked,S.testFailed))
       onOpenSettings()
-      return
+      return false
     }
     setServiceId(id)
     setError(null)
