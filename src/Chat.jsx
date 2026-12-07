@@ -10,17 +10,17 @@ import { toUiError } from './uiError.js'
 import './chat.css'
 
 function CopyIcon() {
-  return <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2.35" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+  return <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2.35" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
     <rect x="8" y="8" width="12" height="12" rx="2" />
     <path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3" />
   </svg>
 }
 
 function BookIcon() {
-  return <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-    <path d="M12 7v14" />
-    <path d="M3 5.5A2.5 2.5 0 0 1 5.5 3H12v18H5.5A2.5 2.5 0 0 0 3 23z" />
-    <path d="M21 5.5A2.5 2.5 0 0 0 18.5 3H12v18h6.5a2.5 2.5 0 0 1 2.5 2z" />
+  return <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2.25" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <path d="M12 6.2v13.9" />
+    <path d="M3.5 5.2h5.8c1.1 0 2.1.4 2.7 1.1v13.2c-.7-.6-1.7-.9-2.7-.9H3.5z" />
+    <path d="M20.5 5.2h-5.8c-1.1 0-2.1.4-2.7 1.1v13.2c.7-.6 1.7-.9 2.7-.9h5.8z" />
   </svg>
 }
 
