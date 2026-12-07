@@ -12,7 +12,7 @@ function statusLabel(status) {
 
 function searchableText(entry) {
   const word = String(entry.word || '')
-  if (entry.status !== 'explained') return word
+  if (entry.status !== 'explained') return word.toLocaleLowerCase()
   return [
     word,
     entry.back || '',
