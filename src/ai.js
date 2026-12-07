@@ -102,11 +102,6 @@ export async function requestProxy(serviceId,payload,signal) {
   if (!res.ok) throw await errorFromResponse(res)
   return res
 }
-function thinkingPayload(serviceId,off) {
-  if (!off) return {}
-  if (serviceId==='gemini') return { reasoning_effort:'minimal' }
-  return { thinking:{type:'disabled'} }
-}
 export async function testConnection(serviceId) {
   const controller=new AbortController(), timer=setTimeout(()=>controller.abort(),TEST_TIMEOUT_MS)
   try {
