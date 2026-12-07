@@ -184,10 +184,14 @@ export async function sendFirstTurn({word,sentence='',serviceId,firstTurnPrompt,
   const content=await streamText(id,messages,{signal,onDelta})
   return {content,source:{service:id,model:await getModelName(id),generatedAt:Date.now(),firstTurnPrompt:prompt}}
 }
-export async function sendConversation({messages,serviceId,signal,onDelta}={}) {
+export async function sendConversation({messages,firstTurnContext,serviceId,signal,onDelta}={}) {
   const id=serviceId || await getDefaultService()
   const clean=(messages || []).map((m)=>({role:m.role,content:String(m.content ?? '')}))
   if(!clean.length) throw new AIError('badKey','对话消息不能为空')
+  if(firstTurnContext) {
+    const index=clean.findIndex((m)=>m.role==='user')
+    if(index>=0) clean[index]={...clean[index],content:makeFirstTurnMessage(firstTurnContext.word,firstTurnContext.sentence,firstTurnContext.firstTurnPrompt)}
+  }
   const content=await streamText(id,await addPersonalPrompt(clean),{signal,onDelta})
   return {content,model:await getModelName(id),service:id,generatedAt:Date.now()}
 }
