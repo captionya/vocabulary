@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'preact/hooks'
 import { S, fmt } from './strings.js'
 import { Settings } from './Settings.jsx'
 import { Chat } from './Chat.jsx'
+import { Records } from './Records.jsx'
 import { getBackupReminder } from './backup.js'
 import { recoverInterrupted } from './entries.js'
 import { PREF_DEFAULTS, loadPrefs, savePref } from './prefs.js'
@@ -175,7 +176,7 @@ export function App() {
             <span class="header__title">{S.recordsTitle}</span>
           </div>
           <div class="content">
-            <div class="empty">{S.recordsEmpty}</div>
+            <Records onOpenEntry={(id) => { setEntryId(id); setPane(0) }} />
           </div>
           <div class="footer">
             <button class="icon-btn" aria-label={S.openSettings}
