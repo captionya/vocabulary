@@ -8,6 +8,7 @@ export const S = {
   chatEmptyNote: '解释、追问和补充语境，都在同一段对话里。',
   booksTitle: '书架',
   booksOpen: '书架与书籍',
+  booksShelfRow: '书架与书籍',
   booksEmpty: '书架还是空的。',
   bookNamePlaceholder: '输入书名',
   bookCreate: '创建书籍',
