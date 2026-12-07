@@ -111,7 +111,7 @@ export async function testConnection(serviceId) {
   const controller=new AbortController(), timer=setTimeout(()=>controller.abort(),TEST_TIMEOUT_MS)
   try {
     const off=await getThinkingOff(serviceId)
-    const res=await requestProxy(serviceId,{messages:[{role:'user',content:'ping'}],stream:false,max_tokens:16,...thinkingPayload(serviceId,off)},controller.signal)
+    const res=await requestProxy(serviceId,{messages:[{role:'user',content:'ping'}],stream:false,max_tokens:16,disable_thinking:off},controller.signal)
     const body=await res.text()
     try { JSON.parse(body) } catch (_) { throw new AIError('server',`HTTP ${res.status}（返回的不是 JSON）\n${body.slice(0,500)}`) }
   } catch(e) { if(e instanceof AIError) throw e; throw new AIError('network',describeFetchError(e)) }
@@ -133,7 +133,7 @@ async function streamText(serviceId,messages,{signal,onDelta=()=>{}}={}) {
   let response
   try {
     arm()
-    response=await requestProxy(serviceId,{messages,stream:true,max_tokens:8192,...thinkingPayload(serviceId,off)},controller.signal)
+    response=await requestProxy(serviceId,{messages,stream:true,max_tokens:8192,disable_thinking:off},controller.signal)
   } catch(e) { clearTimeout(idleTimer); if(timedOut) throw new AIError('network',`流式回复超过 ${STREAM_IDLE_MS/1000} 秒没有数据`); throw e }
   if(!response.body) { clearTimeout(idleTimer); throw new AIError('server','代理没有返回数据流') }
   const reader=response.body.getReader(), decoder=new TextDecoder()
