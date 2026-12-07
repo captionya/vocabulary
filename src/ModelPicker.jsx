@@ -38,7 +38,7 @@ export function ModelPicker({ selectedId, onSelect, onClose }) {
     catch(e) { setTest({state:'fail'}); setError(toUiError(e,S.testFailed)) }
     setBusy(false)
   }
-  return <div class="dialog-mask model-picker-mask" onClick={(e)=>{if(e.target===e.currentTarget)onClose()}}>
+  return <div class="dialog-mask model-picker-mask">
     <section class="dialog model-picker" role="dialog" aria-modal="true" aria-labelledby="model-picker-title">
       <button type="button" class="dialog__close" aria-label={S.close} title={S.close} onClick={onClose}>×</button>
       <div class="model-picker__eyebrow">{S.modelSettingsEyebrow}</div>
