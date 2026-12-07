@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'preact/hooks'
 import { createPortal } from 'preact/compat'
 import { S, fmt } from './strings.js'
-import { getAllEntries, getMessages, getReviewLogs } from './storage.js'
+import { getAllEntries, getEntry, getMessages, getReviewLogs, putEntry } from './storage.js'
 import { isRunning, removeEntry, subscribe } from './entries.js'
 import { resetReviewProgress } from './review.js'
 import './records.css'
@@ -60,6 +60,17 @@ export function Records({ onOpenEntry, dueCount = 0, onStartReview, onDueChanged
     if (!key) return scopedEntries
     return scopedEntries.filter((entry) => searchableText(entry).includes(key))
   }, [scopedEntries, query])
+
+  async function moveOut(entry) {
+    try {
+      const current = await getEntry(entry.id)
+      if (!current || current.bookId !== activeBookId) return
+      await putEntry({ ...current, bookId: null })
+      setNotice(S.bookReleased)
+      await refresh()
+      onDueChanged?.()
+    } catch (_) { setNotice(S.bookOperationFailed) }
+  }
 
   async function askDelete(entry) {
     try {
@@ -138,6 +149,7 @@ export function Records({ onOpenEntry, dueCount = 0, onStartReview, onDueChanged
                 </span>
                 <span class="record-row__preview">{preview(entry)}</span>
               </button>
+              {activeBookId && <button type="button" class="record-row__move" onClick={() => moveOut(entry)}>{S.bookMoveOut}</button>}
               {entry.status === 'explained' && <button type="button" class="record-row__unknown" onClick={async () => {
                 const ok = await resetReviewProgress(entry.id)
                 if (ok) { setNotice(S.reviewResetNotice); onDueChanged?.() }
