@@ -144,6 +144,7 @@ export async function regenerateMessage(entryId,messageId,{serviceId,overwriteBa
     return {kind:'started',entry,firstTurn:false}
   } catch(e) {
     live.phase='failed'; live.error=e; lastErrors.set(entryId,e)
+    await addMessage({entryId,role:'assistant',content:'生成没有完成',failed:true,service:serviceId||''}).catch(()=>{})
     return {kind:'failed',error:e}
   } finally { inFlight.delete(entryId); notify(entryId) }
 }

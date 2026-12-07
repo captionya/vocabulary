@@ -49,7 +49,7 @@ export function Composer({serviceId,services,onServiceChange,sentence,page,onSen
                 class={serviceId===service.id?'model-chip model-chip--active':'model-chip'}
                 aria-pressed={serviceId===service.id}
                 onClick={()=>onServiceChange(service.id)}>
-                {service.name}{service.keyFilled?'':' · '+S.keyMissing}{service.keyFilled?'':' · '+S.keyMissing}
+                {service.name}{service.keyFilled?'':' · '+S.keyMissing}
               </button>
             ))}
           </div>
