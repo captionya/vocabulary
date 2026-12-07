@@ -5,7 +5,7 @@ import { Chat } from './Chat.jsx'
 import { Records } from './Records.jsx'
 import { getBackupReminder } from './backup.js'
 import { recoverInterrupted, subscribe } from './entries.js'
-import { getEntriesDue, todayLocal } from './storage.js'
+import { getBooks, getEntriesDue, todayLocal } from './storage.js'
 import { Review } from './Review.jsx'
 import { Books } from './Books.jsx'
 import { PREF_DEFAULTS, loadPrefs, savePref } from './prefs.js'
@@ -73,7 +73,7 @@ export function App() {
   const start = useRef(null)
 
   async function refreshBooks() {
-    try { setBooks(await (await import('./storage.js')).getBooks()) } catch (_) { setBooks([]) }
+    try { setBooks(await getBooks()) } catch (_) { setBooks([]) }
   }
 
   async function refreshReviewDue() {
