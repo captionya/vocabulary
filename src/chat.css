@@ -561,3 +561,9 @@
 }
 
 .back-editor-confirm-mask { z-index: 72; }
+
+
+/* 缺少模型凭据时，在对话内提示，不强制跳转设置页 */
+.chat__error { margin: var(--sp-3) 0; }
+.chat__error .block { border-bottom: 0; padding: var(--sp-2) 0; }
+.chat__settings-link { min-height: 36px; padding: 0 var(--sp-2); color: var(--color-primary); }
