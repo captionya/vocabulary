@@ -86,7 +86,9 @@ export async function sendFollowUp(entryId,content,{serviceId}={}) {
   inFlight.set(entryId,{controller,live}); notify(entryId)
   try {
     const history=await getMessages(entryId)
-    const result=await sendConversation({messages:history.map(({role,content})=>({role,content})),serviceId,signal:controller.signal,onDelta:(piece)=>{live.content+=piece;notify(entryId)}})
+    const latest=await getEntry(entryId)
+    const context=[...(latest?.occurrences||[])].sort((a,b)=>b.createdAt-a.createdAt).find((o)=>o.sentence)?.sentence||''
+    const result=await sendConversation({messages:history.map(({role,content})=>({role,content})),firstTurnContext:{word:latest.word,sentence:context,firstTurnPrompt:latest.source?.firstTurnPrompt||''},serviceId,signal:controller.signal,onDelta:(piece)=>{live.content+=piece;notify(entryId)}})
     await addMessage({entryId,role:'assistant',content:result.content,model:result.model})
     live.phase='done'
     return {kind:'sent'}
