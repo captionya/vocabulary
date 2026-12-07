@@ -52,7 +52,14 @@ function describe(e) {
  * 每次升 DB_VERSION，必须在这里补对应的函数（目前只有版本 1，所以是空的）。
  * @type {Record<number, (data: any) => void>}
  */
-const BACKUP_MIGRATIONS = {}
+const BACKUP_MIGRATIONS = {
+  2(data) {
+    // V1 备份中的条目、对话和复习日志均为测试数据；保留书籍与删除墓碑。
+    data.entries = []
+    data.messages = []
+    data.reviewLog = []
+  },
+}
 
 // ───────────────────────── 导出 ─────────────────────────
 
