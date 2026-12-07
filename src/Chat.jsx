@@ -153,7 +153,7 @@ export function Chat({entryId,prefs,onOpenEntry,onOpenSettings}) {
       }
       if(result.kind==='exists'||result.kind==='running') {
         onOpenEntry(result.entry.id)
-        setNotice(result.kind==='exists'?S.existsHere:S.entryAlreadyRunning)
+        setNotice(result.kind==='exists' ? (result.addedDetails ? `${S.existsHere}。${S.existsDetailsAdded}` : S.existsHere) : S.entryAlreadyRunning)
         return true
       }
       if(result.kind==='notReady') {
