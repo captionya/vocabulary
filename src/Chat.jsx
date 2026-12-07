@@ -248,7 +248,7 @@ export function Chat({entryId,prefs,onOpenEntry,onOpenSettings}) {
           </div>
         </div>
       )}
-      <Composer key={entryId || 'new'} serviceId={serviceId} services={defaultServices}
+      <Composer key={entryId || 'new'} serviceId={serviceId}
         onServiceChange={selectService} sentence={sentence} page={page}
         onSentenceChange={setSentence} onPageChange={setPage}
         onSubmit={submit} disabled={running} />
