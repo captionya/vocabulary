@@ -47,6 +47,7 @@ export function ConfirmDialog({ steps, onConfirm, onCancel }) {
   return (
     <div class="dialog-mask">
       <div class="dialog">
+        <button type="button" class="dialog__close" aria-label={S.close} title={S.close} onClick={onCancel} disabled={busy}>×</button>
         <h2 class="dialog__title">{step.title}</h2>
         {step.lines.map((t) => (
           <div class="dialog__line" key={t}>
