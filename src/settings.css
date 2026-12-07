@@ -61,3 +61,13 @@
 .para:last-child {
   margin-bottom: 0;
 }
+
+
+/* 首轮与个人提示词 */
+.prompt-settings { padding-bottom: var(--sp-4); }
+.prompt-settings__label { display: block; margin: var(--sp-3) 0 var(--sp-1); font-size: var(--fs-sm); color: var(--color-text); }
+.prompt-settings__note { margin-bottom: var(--sp-2); color: var(--color-text-soft); font-size: var(--fs-xs); line-height: 1.5; }
+.prompt-settings__field { display: block; width: 100%; min-height: 100px; padding: var(--sp-3); border: 1px solid var(--color-outline); border-radius: var(--radius); background: var(--color-surface); color: var(--color-text); font: inherit; font-size: var(--fs-sm); line-height: 1.5; resize: vertical; }
+.prompt-settings__field:focus { outline: none; border-color: var(--color-primary); }
+.prompt-settings__footer { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-2); margin-top: var(--sp-2); }
+.prompt-settings__message { color: var(--color-text-soft); font-size: var(--fs-xs); }
