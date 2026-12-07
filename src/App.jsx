@@ -7,6 +7,7 @@ import { getBackupReminder } from './backup.js'
 import { recoverInterrupted, subscribe } from './entries.js'
 import { getEntriesDue, todayLocal } from './storage.js'
 import { Review } from './Review.jsx'
+import { Books } from './Books.jsx'
 import { PREF_DEFAULTS, loadPrefs, savePref } from './prefs.js'
 import './backup.css'
 
@@ -65,11 +66,18 @@ export function App() {
   const [prefs, setPrefs] = useState(PREF_DEFAULTS)
   const [reviewOpen, setReviewOpen] = useState(false)
   const [reviewDue, setReviewDue] = useState(0)
+  const [books, setBooks] = useState([])
+  const [activeBookId, setActiveBookId] = useState(null)
+  const [booksOpen, setBooksOpen] = useState(false)
   /** @type {{current: {x:number,y:number,time:number} | null}} */
   const start = useRef(null)
 
+  async function refreshBooks() {
+    try { setBooks(await (await import('./storage.js')).getBooks()) } catch (_) { setBooks([]) }
+  }
+
   async function refreshReviewDue() {
-    try { setReviewDue((await getEntriesDue(todayLocal())).length) }
+    try { setReviewDue((await getEntriesDue(todayLocal(), activeBookId ? { bookId: activeBookId } : {})).length) }
     catch (_) { setReviewDue(0) }
   }
 
@@ -83,6 +91,7 @@ export function App() {
 
   useEffect(() => {
     refreshReminder()
+    refreshBooks()
     refreshReviewDue()
     const unsubscribeReview = subscribe('*', refreshReviewDue)
     loadPrefs()
@@ -101,6 +110,8 @@ export function App() {
       unsubscribeReview()
     }
   }, [])
+
+  useEffect(() => { refreshReviewDue() }, [activeBookId])
 
   function onPref(name, value) {
     setPrefs((p) => ({ ...p, [name]: value }))
@@ -129,7 +140,7 @@ export function App() {
   function onTouchEnd(e) {
     const s = start.current
     start.current = null
-    if (!s || settingsOpen || reviewOpen) return
+    if (!s || settingsOpen || reviewOpen || booksOpen) return
     const t = e.changedTouches[0]
     const dx = t.clientX - s.x
     const dy = t.clientY - s.y
@@ -144,6 +155,8 @@ export function App() {
   function onTouchCancel() {
     start.current = null
   }
+
+  const activeBook = books.find((book) => book.id === activeBookId) || null
 
   return (
     <div
@@ -176,6 +189,8 @@ export function App() {
             key={chatKey}
             entryId={entryId}
             prefs={prefs}
+            defaultBookId={activeBookId}
+            books={books}
             onOpenEntry={setEntryId}
             onOpenSettings={() => setSettingsOpen(true)}
           />
@@ -185,15 +200,25 @@ export function App() {
         {/* 第二格：记录页（抽屉） */}
         <section class="pane pane--records">
           <div class="header header--plain">
-            <span class="header__title">{S.recordsTitle}</span>
+            <span class="header__title">{booksOpen ? S.booksTitle : activeBook?.name || S.recordsTitle}</span>
           </div>
           <div class="content">
-            <Records
-              dueCount={reviewDue}
-              onStartReview={() => setReviewOpen(true)}
-              onDueChanged={refreshReviewDue}
-              onOpenEntry={(id) => { setEntryId(id); setPane(0) }}
-            />
+            {booksOpen ? (
+              <Books
+                onClose={() => setBooksOpen(false)}
+                onOpenBook={(id) => { setActiveBookId(id); setBooksOpen(false); setEntryId(null) }}
+                onChanged={() => { refreshBooks(); refreshReviewDue() }}
+              />
+            ) : (
+              <Records
+                dueCount={reviewDue}
+                activeBookId={activeBookId}
+                onOpenBooks={() => { setActiveBookId(null); setBooksOpen(true) }}
+                onStartReview={() => setReviewOpen(true)}
+                onDueChanged={refreshReviewDue}
+                onOpenEntry={(id) => { setEntryId(id); setPane(0) }}
+              />
+            )}
           </div>
           <div class="footer">
             <button class="icon-btn" aria-label={S.openSettings}
@@ -205,7 +230,7 @@ export function App() {
       </div>
 
       {settingsOpen && <Settings onClose={closeSettings} prefs={prefs} onPref={onPref} />}
-      {reviewOpen && <Review dueCount={reviewDue} onClose={() => { setReviewOpen(false); refreshReviewDue() }} onChanged={refreshReviewDue} onOpenChat={(id) => { setReviewOpen(false); setEntryId(id); setPane(0); refreshReviewDue() }} />}
+      {reviewOpen && <Review dueCount={reviewDue} currentBookId={activeBookId} books={books} onClose={() => { setReviewOpen(false); refreshReviewDue() }} onChanged={refreshReviewDue} onOpenChat={(id) => { setReviewOpen(false); setEntryId(id); setPane(0); refreshReviewDue() }} />}
     </div>
   )
 }
