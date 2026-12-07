@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'preact/hooks'
+import { useEffect, useRef, useState } from 'preact/hooks'
 import { S } from './strings.js'
 import { getDefaultService } from './ai.js'
 import { getEntry, getMessages } from './storage.js'
@@ -92,6 +92,7 @@ export function Chat({entryId,prefs,onOpenEntry,onOpenSettings}) {
   const [error,setError]=useState(null)
   const [settingsRequired,setSettingsRequired]=useState(false)
   const [notice,setNotice]=useState('')
+  const noticeOnLoad=useRef('')
   const [editingBack,setEditingBack]=useState(false)
   const [closeEditConfirm,setCloseEditConfirm]=useState(false)
   const [backOriginal,setBackOriginal]=useState('')
@@ -102,7 +103,8 @@ export function Chat({entryId,prefs,onOpenEntry,onOpenSettings}) {
 
   async function load() {
     setSettingsRequired(false)
-    setNotice('')
+    setNotice(noticeOnLoad.current)
+    noticeOnLoad.current=''
     if(!entryId) {
       setEntry(null); setMessages([]); setLive(null); setError(null)
       setSentence(''); setPage(''); setEditingBack(false); setOverwritePrompt(null)
@@ -152,8 +154,8 @@ export function Chat({entryId,prefs,onOpenEntry,onOpenSettings}) {
         return true
       }
       if(result.kind==='exists'||result.kind==='running') {
+        noticeOnLoad.current=result.kind==='exists' ? (result.addedDetails ? `${S.existsHere}。${S.existsDetailsAdded}` : S.existsHere) : S.entryAlreadyRunning
         onOpenEntry(result.entry.id)
-        setNotice(result.kind==='exists' ? (result.addedDetails ? `${S.existsHere}。${S.existsDetailsAdded}` : S.existsHere) : S.entryAlreadyRunning)
         return true
       }
       if(result.kind==='notReady') {
