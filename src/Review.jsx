@@ -1,6 +1,6 @@
 import { useState } from 'preact/hooks'
 import { Markdown } from './Markdown.jsx'
-import { getEntriesDue, todayLocal } from './storage.js'
+import { getEntriesDue, newId, todayLocal } from './storage.js'
 import { recordDueAnswer, resetReviewProgress } from './review.js'
 import { S } from './strings.js'
 import './review.css'
@@ -22,7 +22,7 @@ export function Review({ dueCount, onClose, onOpenChat, onChanged }) {
     setTotal(ordered.length)
     setPassed(0)
     setAttempts({})
-    setSessionId(crypto.randomUUID ? crypto.randomUUID() : String(Date.now()))
+    setSessionId(newId())
     setQueue(ordered.slice(1))
     setCurrent(ordered[0] || null)
     setPhase(ordered.length ? 'front' : 'finish')
