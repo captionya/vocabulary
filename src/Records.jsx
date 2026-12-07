@@ -123,7 +123,7 @@ export function Records({ onOpenEntry, dueCount = 0, onStartReview, onDueChanged
 
       {notice && <div class="records__notice" role="status">{notice}</div>}
 
-      {entries.length === 0 ? (
+      {scopedEntries.length === 0 ? (
         <div class="records__empty">{S.recordsEmpty}</div>
       ) : visible.length === 0 ? (
         <div class="records__empty">{S.recordsNoMatch}</div>
