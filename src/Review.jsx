@@ -41,7 +41,8 @@ export function Review({ dueCount, onClose, onOpenChat, onChanged }) {
       if (result === 'unknown' || outcome.attempt?.hadUnknown) {
         setQueue((items) => {
           const rest = items.filter((item) => item.id !== current.id)
-          const insertAt = Math.min(3, rest.length)
+          const onlyUnknownLeft = rest.length > 0 && rest.every((item) => attempts[item.id]?.hadUnknown)
+          const insertAt = onlyUnknownLeft ? 0 : Math.min(3, rest.length)
           rest.splice(insertAt, 0, current)
           return rest
         })
