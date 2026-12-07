@@ -220,17 +220,6 @@ export function Chat({entryId,prefs,onOpenEntry,onOpenSettings}) {
           )}
           {notice && <div class="chat__notice">{notice}</div>}
           {error && <ErrorLine error={error} />}
-          {editingBack && (
-            <div class="back-editor">
-              <div class="back-editor__title">{S.editBackTitle}</div>
-              <textarea class="back-editor__input" rows={10} value={backDraft}
-                onInput={(e)=>setBackDraft(e.currentTarget.value)} />
-              <div class="back-editor__actions">
-                <button type="button" onClick={()=>setEditingBack(false)}>{S.cancel}</button>
-                <button type="button" onClick={saveEditedBack}>{S.save}</button>
-              </div>
-            </div>
-          )}
         </div>
       </div>
       {editingBack && (\n        <div class="dialog-mask back-editor-mask" onClick={(e)=>{if(e.target===e.currentTarget)setCloseEditConfirm(backDraft!==backOriginal)}}>\n          <section class="dialog back-editor" role="dialog" aria-modal="true" aria-labelledby="back-editor-title">\n            <button type="button" class="dialog__close" aria-label={S.close} title={S.close} onClick={()=>setCloseEditConfirm(backDraft!==backOriginal)}>×</button>\n            <div class="back-editor__eyebrow">{S.backEditorEyebrow}</div>\n            <h2 class="dialog__title" id="back-editor-title">{S.editBackTitle}</h2>\n            <textarea class="back-editor__input" rows={14} value={backDraft} onInput={(e)=>setBackDraft(e.currentTarget.value)} />\n            <div class="back-editor__footer">\n              <button type="button" class="icon-btn icon-btn--text" onClick={()=>setCloseEditConfirm(backDraft!==backOriginal)}>{S.cancel}</button>\n              <button type="button" class="icon-btn icon-btn--primary" disabled={running} onClick={saveEditedBack}>{S.save}</button>\n            </div>\n          </section>\n        </div>\n      )}\n      {closeEditConfirm && (\n        <div class="dialog-mask" onClick={(e)=>{if(e.target===e.currentTarget)setCloseEditConfirm(false)}}>\n          <div class="dialog">\n            <button type="button" class="dialog__close" aria-label={S.close} title={S.close} onClick={()=>setCloseEditConfirm(false)}>×</button>\n            <h2 class="dialog__title">{S.unsavedTitle}</h2><div class="dialog__line">{S.unsavedLine}</div>\n            <div class="dialog__actions"><button class="icon-btn icon-btn--text" onClick={()=>setCloseEditConfirm(false)}>{S.cancel}</button><button class="icon-btn icon-btn--primary" onClick={()=>{setCloseEditConfirm(false);setEditingBack(false)}}>{S.discard}</button></div>\n          </div>\n        </div>\n      )}\n      <Composer key={entryId || 'new'} serviceId={serviceId} services={defaultServices}
