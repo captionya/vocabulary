@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'preact/hooks'
+import { createPortal } from 'preact/compat'
 import { S, fmt } from './strings.js'
 import { getAllEntries, getMessages, getReviewLogs } from './storage.js'
 import { isRunning, removeEntry, subscribe } from './entries.js'
@@ -141,7 +142,7 @@ export function Records({ onOpenEntry }) {
         </div>
       )}
 
-      {target && dialogStep > 0 && (
+      {target && dialogStep > 0 && createPortal(
         <div class="dialog-mask records-delete-mask" onClick={(event) => { if (event.target === event.currentTarget) closeDelete() }}>
           <section class="dialog records-delete-dialog" role="dialog" aria-modal="true" aria-labelledby="records-delete-title">
             <button type="button" class="dialog__close" aria-label={S.close} title={S.close} onClick={closeDelete}>×</button>
@@ -160,7 +161,8 @@ export function Records({ onOpenEntry }) {
               </button>
             </div>
           </section>
-        </div>
+        </div>,
+        document.body
       )}
     </div>
   )
