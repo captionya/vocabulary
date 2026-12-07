@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'preact/hooks'
 import { S, fmt } from './strings.js'
-import { SERVICES, getModelName, setModelName, setDefaultService, keySecretName, ACCESS_TOKEN_SECRET, testConnection, getService } from './ai.js'
+import { SERVICES, getModelName, setModelName, setDefaultService, keySecretName, testConnection, getService } from './ai.js'
 import { getSecret } from './storage.js'
 import { SecretDialog } from './SecretDialog.jsx'
 import { ErrorLine } from './Dialog.jsx'
@@ -10,7 +10,6 @@ export function ModelPicker({ selectedId, onSelect, onClose }) {
   const [id,setId]=useState(selectedId || 'gemini')
   const [name,setName]=useState('')
   const [filled,setFilled]=useState(false)
-  const [tokenFilled,setTokenFilled]=useState(false)
   const [secret,setSecret]=useState(null)
   const [test,setTest]=useState(null)
   const [error,setError]=useState(null)
@@ -19,7 +18,6 @@ export function ModelPicker({ selectedId, onSelect, onClose }) {
     try {
       setName(await getModelName(next))
       setFilled(Boolean(await getSecret(keySecretName(next))))
-      setTokenFilled(Boolean(await getSecret(ACCESS_TOKEN_SECRET)))
     } catch(e) { setError(toUiError(e,S.secretFailed)) }
   }
   useEffect(()=>{load(id)},[id])
@@ -27,8 +25,9 @@ export function ModelPicker({ selectedId, onSelect, onClose }) {
     setBusy(true); setError(null)
     try {
       await setModelName(id,name)
+      const accepted=await onSelect(id)
+      if(accepted===false) { setBusy(false); return }
       await setDefaultService(id)
-      await onSelect(id)
       onClose()
     } catch(e) { setError(toUiError(e,S.testFailed)) }
     setBusy(false)
@@ -52,9 +51,6 @@ export function ModelPicker({ selectedId, onSelect, onClose }) {
       <button type="button" class="model-picker__key" onClick={()=>setSecret({kind:'key',id})}>
         <span>{S.keyRow}</span><span>{filled?S.keyFilled:S.keyEmpty}　›</span>
       </button>
-      <div class="model-picker__key">
-        <span>{S.tokenRow}</span><span>{tokenFilled?S.keyFilled:S.keyEmpty}</span>
-      </div>
       {test?.state==='ok' && <div class="model-picker__success">{S.testOk}</div>}
       <ErrorLine error={error}/>
       <div class="model-picker__footer">
