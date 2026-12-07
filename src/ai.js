@@ -5,10 +5,10 @@
 import { getSecret, getSetting, setSetting } from './storage.js'
 
 export const SERVICES = [
-  { id:'glm', name:'GLM 免费', defaultModel:'glm-4.7-flash', baseUrl:'https://open.bigmodel.cn/api/paas/v4/chat/completions', defaultThinkingOff:true },
-  { id:'gemini', name:'Gemini 轻量', defaultModel:'gemini-3.5-flash-lite', baseUrl:'https://generativelanguage.googleapis.com/v1beta/openai/chat/completions', defaultThinkingOff:true },
+  { id:'glm', name:'GLM', defaultModel:'glm-4.7-flash', baseUrl:'https://open.bigmodel.cn/api/paas/v4/chat/completions', defaultThinkingOff:true },
+  { id:'gemini', name:'Gemini', defaultModel:'gemini-3.5-flash-lite', baseUrl:'https://generativelanguage.googleapis.com/v1beta/openai/chat/completions', defaultThinkingOff:true },
   { id:'deepseek', name:'DeepSeek', defaultModel:'deepseek-flash', baseUrl:'https://api.deepseek.com/chat/completions', defaultThinkingOff:true },
-  { id:'doubao', name:'豆包 Lite', defaultModel:'doubao-seed-2-0-lite-260428', baseUrl:'https://ark.cn-beijing.volces.com/api/v3/chat/completions', defaultThinkingOff:true },
+  { id:'doubao', name:'豆包', defaultModel:'doubao-seed-2-0-lite-260428', baseUrl:'https://ark.cn-beijing.volces.com/api/v3/chat/completions', defaultThinkingOff:true },
 ]
 export const ACCESS_TOKEN_SECRET = 'accessToken'
 export const keySecretName = (id) => `key.${id}`

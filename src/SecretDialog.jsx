@@ -121,6 +121,7 @@ export function SecretDialog({ label, secretName, testServiceId, onChanged, onCl
     <>
       <div class="dialog-mask">
         <div class="dialog">
+          <button type="button" class="dialog__close" aria-label={S.close} title={S.close} onClick={onClose}>×</button>
           <h2 class="dialog__title">{label}</h2>
 
           {current !== undefined && mode === 'view' && (

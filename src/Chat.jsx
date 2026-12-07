@@ -1,7 +1,7 @@
-import { useEffect, useMemo, useState } from 'preact/hooks'
+import { useEffect, useState } from 'preact/hooks'
 import { S } from './strings.js'
-import { SERVICES, getDefaultService, getReadiness, keySecretName } from './ai.js'
-import { getEntry, getMessages, getSecret } from './storage.js'
+import { getDefaultService } from './ai.js'
+import { getEntry, getMessages } from './storage.js'
 import { getFailure, getLive, isRunning, regenerateMessage, saveBack, sendFollowUp, submitFirstTurn, subscribe } from './entries.js'
 import { Composer } from './Composer.jsx'
 import { Markdown } from './Markdown.jsx'
@@ -9,7 +9,47 @@ import { ErrorLine } from './Dialog.jsx'
 import { toUiError } from './uiError.js'
 import './chat.css'
 
+function CopyIcon() {
+  return <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <path d="M9 4.5h8.5a2 2 0 0 1 2 2V15" />
+    <rect x="4.5" y="8" width="12" height="12" rx="2" />
+  </svg>
+}
+
+function IdeaIcon() {
+  return <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <path d="M9 18h6M10 21h4" />
+    <path d="M8.2 14.8a7 7 0 1 1 7.6 0c-.9.7-1.3 1.5-1.3 2.2h-5c0-.7-.4-1.5-1.3-2.2z" />
+    <path d="M12 1.8v1.5M4.7 4.7l1.1 1.1M19.3 4.7l-1.1 1.1" />
+  </svg>
+}
+
+function MoreIcon() {
+  return <svg viewBox="0 0 24 24" width="19" height="19" fill="currentColor" aria-hidden="true">
+    <circle cx="12" cy="5" r="1.7" />
+    <circle cx="12" cy="12" r="1.7" />
+    <circle cx="12" cy="19" r="1.7" />
+  </svg>
+}
+
 function Message({message,onRegenerate,onEditBack,firstAssistant,disabled}) {
+  const [menuOpen,setMenuOpen]=useState(false)
+  const [copied,setCopied]=useState(false)
+  const [copyFailed,setCopyFailed]=useState(false)
+
+  async function copyMessage() {
+    try {
+      await navigator.clipboard.writeText(message.content)
+      setCopied(true)
+      setCopyFailed(false)
+      window.setTimeout(()=>setCopied(false),1400)
+    } catch(_) {
+      setCopied(false)
+      setCopyFailed(true)
+      window.setTimeout(()=>setCopyFailed(false),1800)
+    }
+  }
+
   if(message.role==='user') {
     return <div class="message message--user"><div class="bubble">{message.content}</div></div>
   }
@@ -17,9 +57,25 @@ function Message({message,onRegenerate,onEditBack,firstAssistant,disabled}) {
     <div class="message message--assistant">
       <Markdown value={message.content} />
       <div class="message__actions">
-        {message.model && <span class="message__model">{message.model}</span>}
-        <button type="button" disabled={disabled} onClick={()=>onRegenerate(message)}>{S.regenerate}</button>
-        {firstAssistant && !message.failed && <button type="button" disabled={disabled} onClick={onEditBack}>{S.editBack}</button>}
+        <button type="button" class="message__icon-btn" aria-label={copied?S.copied:S.copy} title={copied?S.copied:S.copy}
+          disabled={disabled} onClick={copyMessage}><CopyIcon />{(copied||copyFailed)&&<span class="message__copy-feedback">{copied?S.copied:S.copyFailed}</span>}</button>
+        {firstAssistant && !message.failed && (
+          <button type="button" class="message__icon-btn" aria-label={S.editBack} title={S.editBack}
+            disabled={disabled} onClick={onEditBack}><IdeaIcon /></button>
+        )}
+        <div class="message__menu-wrap">
+          <button type="button" class="message__icon-btn" aria-label={S.morePlus} title={S.morePlus}
+            aria-expanded={menuOpen} disabled={disabled} onClick={()=>setMenuOpen((v)=>!v)}><MoreIcon /></button>
+          {menuOpen && (
+            <>
+              <button type="button" class="message__menu-dismiss" aria-label={S.close} onClick={()=>setMenuOpen(false)} />
+              <div class="message__menu">
+                {message.model && <div class="message__menu-model">{S.modelForChat}：{message.model}</div>}
+                <button type="button" disabled={disabled} onClick={()=>{setMenuOpen(false);onRegenerate(message)}}>{S.regenerate}</button>
+              </div>
+            </>
+          )}
+        </div>
       </div>
     </div>
   )
@@ -30,23 +86,23 @@ export function Chat({entryId,prefs,onOpenEntry,onOpenSettings}) {
   const [entry,setEntry]=useState(null)
   const [messages,setMessages]=useState([])
   const [serviceId,setServiceId]=useState('gemini')
-  const [keyStatus,setKeyStatus]=useState({})
   const [sentence,setSentence]=useState('')
   const [page,setPage]=useState('')
   const [live,setLive]=useState(null)
   const [error,setError]=useState(null)
+  const [settingsRequired,setSettingsRequired]=useState(false)
   const [notice,setNotice]=useState('')
   const [editingBack,setEditingBack]=useState(false)
+  const [closeEditConfirm,setCloseEditConfirm]=useState(false)
+  const [backOriginal,setBackOriginal]=useState('')
   const [backDraft,setBackDraft]=useState('')
   const [overwritePrompt,setOverwritePrompt]=useState(null)
   const running=entryId ? isRunning(entryId) : false
   const firstAssistant=messages.find((m)=>m.role==='assistant')
-  const defaultServices=useMemo(()=>SERVICES.map((s)=>({...s,keyFilled:Boolean(keyStatus[s.id])})),[keyStatus])
 
   async function load() {
-    const statuses={}
-    for(const service of SERVICES) statuses[service.id]=Boolean(await getSecret(keySecretName(service.id)).catch(()=>false))
-    setKeyStatus(statuses)
+    setSettingsRequired(false)
+    setNotice('')
     if(!entryId) {
       setEntry(null); setMessages([]); setLive(null); setError(null)
       setSentence(''); setPage(''); setEditingBack(false); setOverwritePrompt(null)
@@ -80,18 +136,15 @@ export function Chat({entryId,prefs,onOpenEntry,onOpenSettings}) {
   },[entryId])
 
   async function selectService(id) {
-    const blocked=await getReadiness(id)
-    if(blocked) {
-      setError(toUiError(blocked,S.testFailed))
-      onOpenSettings()
-      return
-    }
+    // 允许先选模型；缺少密钥时在发送阶段提示，不打断当前对话。
     setServiceId(id)
     setError(null)
+    setSettingsRequired(false)
+    return true
   }
 
   async function submit(text) {
-    setError(null); setNotice('')
+    setError(null); setSettingsRequired(false); setNotice('')
     if(!entryId) {
       const result=await submitFirstTurn({word:text,sentence,pageNumber:page,serviceId})
       if(result.kind==='created'||result.kind==='regenerating') {
@@ -104,7 +157,7 @@ export function Chat({entryId,prefs,onOpenEntry,onOpenSettings}) {
         return true
       }
       if(result.kind==='notReady') {
-        setError(toUiError(result.error,S.submitFailed)); onOpenSettings(); return false
+        setError(toUiError(result.error,S.submitFailed)); setSettingsRequired(true); return false
       }
       if(result.kind==='offline') { setError({text:S.needNetwork,detail:''}); return false }
       setError({text:S.submitFailed,detail:result.error?.detail||''})
@@ -112,7 +165,7 @@ export function Chat({entryId,prefs,onOpenEntry,onOpenSettings}) {
     }
     const result=await sendFollowUp(entryId,text,{serviceId})
     if(result.kind==='sent') return true
-    if(result.kind==='notReady') { setError(toUiError(result.error,S.submitFailed)); onOpenSettings(); return false }
+    if(result.kind==='notReady') { setError(toUiError(result.error,S.submitFailed)); setSettingsRequired(true); return false }
     if(result.kind==='offline') { setError({text:S.needNetwork,detail:''}); return false }
     if(result.kind==='failed') { setError(toUiError(result.error,S.generateFailed)); return false }
     if(result.kind==='running') { setError({text:S.entryAlreadyRunning,detail:''}); return false }
@@ -121,9 +174,9 @@ export function Chat({entryId,prefs,onOpenEntry,onOpenSettings}) {
   }
 
   async function doRegenerate(message,overwriteBack=false) {
-    setOverwritePrompt(null); setError(null)
+    setOverwritePrompt(null); setError(null); setSettingsRequired(false)
     const result=await regenerateMessage(entryId,message.id,{serviceId,overwriteBack})
-    if(result.kind==='notReady') { setError(toUiError(result.error,S.generateFailed)); onOpenSettings() }
+    if(result.kind==='notReady') { setError(toUiError(result.error,S.generateFailed)); setSettingsRequired(true) }
     else if(result.kind==='offline') setError({text:S.needNetwork,detail:''})
     else if(result.kind==='failed') setError(toUiError(result.error,S.generateFailed))
     else if(result.kind==='missing') setError({text:S.regenerateFailed,detail:''})
@@ -137,12 +190,19 @@ export function Chat({entryId,prefs,onOpenEntry,onOpenSettings}) {
   }
   async function saveEditedBack() {
     const result=await saveBack(entryId,backDraft)
-    if(result.kind==='saved') { setEditingBack(false); setEntry(await getEntry(entryId)) }
+    if(result.kind==='saved') { setBackOriginal(backDraft); setEditingBack(false); setCloseEditConfirm(false); setEntry(await getEntry(entryId)) }
     else setError({text:S.saveBackFailed,detail:''})
   }
   function startEditBack() {
-    setBackDraft(entry?.back || firstAssistant?.content || '')
+    const value=entry?.back || firstAssistant?.content || ''
+    setBackDraft(value)
+    setBackOriginal(value)
+    setCloseEditConfirm(false)
     setEditingBack(true)
+  }
+  function requestCloseBack() {
+    if(backDraft!==backOriginal) setCloseEditConfirm(true)
+    else setEditingBack(false)
   }
 
   const visibleMessages=messages
@@ -169,27 +229,41 @@ export function Chat({entryId,prefs,onOpenEntry,onOpenSettings}) {
             </div>
           )}
           {notice && <div class="chat__notice">{notice}</div>}
-          {error && <ErrorLine error={error} />}
-          {editingBack && (
-            <div class="back-editor">
-              <div class="back-editor__title">{S.editBackTitle}</div>
-              <textarea class="back-editor__input" rows={10} value={backDraft}
-                onInput={(e)=>setBackDraft(e.currentTarget.value)} />
-              <div class="back-editor__actions">
-                <button type="button" onClick={()=>setEditingBack(false)}>{S.cancel}</button>
-                <button type="button" onClick={saveEditedBack}>{S.save}</button>
-              </div>
-            </div>
-          )}
+          {error && <div class="chat__error"><ErrorLine error={error} />{settingsRequired && <button type="button" class="icon-btn icon-btn--text chat__settings-link" onClick={onOpenSettings}>{S.openSettings}</button>}</div>}
         </div>
       </div>
-      <Composer key={entryId || 'new'} serviceId={serviceId} services={defaultServices}
+      {editingBack && (
+        <div class="dialog-mask back-editor-mask" onClick={(e)=>{if(e.target===e.currentTarget)requestCloseBack()}}>
+          <section class="dialog back-editor" role="dialog" aria-modal="true" aria-labelledby="back-editor-title">
+            <button type="button" class="dialog__close" aria-label={S.close} title={S.close} onClick={requestCloseBack}>×</button>
+            <div class="back-editor__eyebrow">{S.backEditorEyebrow}</div>
+            <h2 class="dialog__title" id="back-editor-title">{S.editBackTitle}</h2>
+            <textarea class="back-editor__input" rows={14} value={backDraft} onInput={(e)=>setBackDraft(e.currentTarget.value)} />
+            <div class="back-editor__footer">
+              <button type="button" class="icon-btn icon-btn--text" onClick={requestCloseBack}>{S.cancel}</button>
+              <button type="button" class="icon-btn icon-btn--primary" disabled={running} onClick={saveEditedBack}>{S.save}</button>
+            </div>
+          </section>
+        </div>
+      )}
+      {closeEditConfirm && (
+        <div class="dialog-mask back-editor-confirm-mask" onClick={(e)=>{if(e.target===e.currentTarget)setCloseEditConfirm(false)}}>
+          <div class="dialog">
+            <button type="button" class="dialog__close" aria-label={S.close} title={S.close} onClick={()=>setCloseEditConfirm(false)}>×</button>
+            <h2 class="dialog__title">{S.unsavedTitle}</h2><div class="dialog__line">{S.unsavedLine}</div>
+            <div class="dialog__actions"><button class="icon-btn icon-btn--text" onClick={()=>setCloseEditConfirm(false)}>{S.cancel}</button><button class="icon-btn icon-btn--primary" onClick={()=>{setCloseEditConfirm(false);setEditingBack(false)}}>{S.discard}</button></div>
+          </div>
+        </div>
+      )}
+      <Composer key={entryId || 'new'} serviceId={serviceId}
         onServiceChange={selectService} sentence={sentence} page={page}
         onSentenceChange={setSentence} onPageChange={setPage}
         onSubmit={submit} disabled={running} />
       {overwritePrompt && (
         <div class="dialog-mask">
           <div class="dialog">
+            <button type="button" class="dialog__close" aria-label={S.close} title={S.close}
+              onClick={()=>setOverwritePrompt(null)}>×</button>
             <h2 class="dialog__title">{S.backOverwriteTitle}</h2>
             <div class="dialog__line">{S.backOverwriteLine}</div>
             <div class="dialog__actions">
