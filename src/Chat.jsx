@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'preact/hooks'
+import { useEffect, useState } from 'preact/hooks'
 import { S } from './strings.js'
 import { SERVICES, getDefaultService, getReadiness, keySecretName } from './ai.js'
 import { getEntry, getMessages, getSecret } from './storage.js'
@@ -81,7 +81,6 @@ export function Chat({entryId,prefs,onOpenEntry,onOpenSettings}) {
   const [entry,setEntry]=useState(null)
   const [messages,setMessages]=useState([])
   const [serviceId,setServiceId]=useState('gemini')
-  const [keyStatus,setKeyStatus]=useState({})
   const [sentence,setSentence]=useState('')
   const [page,setPage]=useState('')
   const [live,setLive]=useState(null)
@@ -94,12 +93,8 @@ export function Chat({entryId,prefs,onOpenEntry,onOpenSettings}) {
   const [overwritePrompt,setOverwritePrompt]=useState(null)
   const running=entryId ? isRunning(entryId) : false
   const firstAssistant=messages.find((m)=>m.role==='assistant')
-  const defaultServices=useMemo(()=>SERVICES.map((s)=>({...s,keyFilled:Boolean(keyStatus[s.id])})),[keyStatus])
 
   async function load() {
-    const statuses={}
-    for(const service of SERVICES) statuses[service.id]=Boolean(await getSecret(keySecretName(service.id)).catch(()=>false))
-    setKeyStatus(statuses)
     if(!entryId) {
       setEntry(null); setMessages([]); setLive(null); setError(null)
       setSentence(''); setPage(''); setEditingBack(false); setOverwritePrompt(null)
@@ -141,6 +136,7 @@ export function Chat({entryId,prefs,onOpenEntry,onOpenSettings}) {
     }
     setServiceId(id)
     setError(null)
+    return true
   }
 
   async function submit(text) {
