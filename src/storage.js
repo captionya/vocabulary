@@ -7,48 +7,62 @@
 
 // ───────────────────────── 数据结构（JSDoc） ─────────────────────────
 /**
- * 时间一律用毫秒时间戳（number）。只有"下次到期日"是本地日期字符串，如 2026-11-28。
+ * 时间一律使用毫秒时间戳（number）；review.nextDue 使用本地日期字符串，如 2026-11-28。
  *
  * @typedef {Object} Occurrence 出处
- * @property {string} [sentence]
- * @property {string|null} bookId
- * @property {string} [pageNumber]
- * @property {number} createdAt
- *
- * @typedef {Object} Sense
- * @property {{en: string, zh: string}} definition
- * @property {{en: string, zh: string}[]} examples
+ * @property {string} [sentence] 原句
+ * @property {string|null} bookId 所属书籍；未分类为 null
+ * @property {string} [pageNumber] 页码
+ * @property {number} createdAt 记录时间
  *
  * @typedef {Object} ReviewState 复习状态
  * @property {number} level 阶梯位置，0 起，对应 1、2、4、7、15、30、60、120 天
- * @property {string|null} nextDue 本地日期字符串；毕业后为 null（这样到期索引自然不含毕业的词）
- * @property {boolean} graduated
+ * @property {string|null} nextDue 本地日期字符串；毕业后为 null
+ * @property {boolean} graduated 是否毕业
  *
- * @typedef {Object} Segment 句子的一段
- * @property {string} original
- * @property {string} simplified
- *
- * @typedef {Object} Entry 条目（单词或句子，字段按 type 区分）
+ * @typedef {Object} Entry 单词条目
  * @property {string} id
- * @property {'word'|'sentence'} type
  * @property {'pending'|'explained'|'failed'} status 待解释 / 已解释 / 失败
  * @property {string|null} bookId
  * @property {number} createdAt
  * @property {number} updatedAt
  * @property {number} schemaVersion
- * @property {{service: string, model: string, generatedAt: number, promptVersion: string}} [source] 解释来源
- * @property {string} [word]
- * @property {string} [lemma]
- * @property {Occurrence[]} [occurrences]
- * @property {string} [note]
- * @property {Sense[]} [senses]
- * @property {string} [phonetic]
- * @property {ReviewState} [review]
- * @property {string} [original]
- * @property {string} [sourceName] 句子的来源
- * @property {string} [pageNumber]
- * @property {Segment[]} [segments]
- * @property {string[]} [linkedWordIds]
+ * @property {string} word 首轮录入的原文（词或词组）
+ * @property {Occurrence[]} occurrences 出处
+ * @property {string} [note] 用户备注
+ * @property {string} [back] 复习时显示的背面 Markdown 内容
+ * @property {boolean} [backEdited] 背面是否被用户手动编辑
+ * @property {{service: string, model: string, generatedAt: number, promptSnapshot: string}} [source] 首轮解释来源及提示词快照
+ * @property {ReviewState} [review] 复习状态
+ *
+ * @typedef {Object} Message 对话消息
+ * @property {string} id
+ * @property {string} entryId
+ * @property {'user'|'assistant'} role
+ * @property {string} content 纯文字内容
+ * @property {string} [model] AI 回复使用的型号
+ * @property {number} createdAt
+ *
+ * @typedef {Object} ReviewLog 复习记录
+ * @property {string} id
+ * @property {string} entryId
+ * @property {'due'|'free'} mode
+ * @property {'known'|'unknown'|'reset'} result
+ * @property {string} sessionId
+ * @property {number} time
+ *
+ * @typedef {Object} Setting 设置记录
+ * @property {string} key
+ * @property {*} value
+ *
+ * @typedef {Object} Secret 密钥记录（不参与导出）
+ * @property {string} key
+ * @property {string} value
+ *
+ * @typedef {Object} Deletion 删除墓碑
+ * @property {string} id
+ * @property {'entry'|'book'} kind
+ * @property {number} deletedAt
  */
 
 // ───────────────────────── 常量与迁移 ─────────────────────────
@@ -57,7 +71,7 @@
 const DB_NAME = 'english-vocab'
 
 /** 数据库版本号：每次改数据结构必须加 1，并在 MIGRATIONS 里补对应的迁移函数 */
-export const DB_VERSION = 1
+export const DB_VERSION = 2
 
 /**
  * 迁移函数表：键是目标版本号。
@@ -76,9 +90,22 @@ const MIGRATIONS = {
     db.createObjectStore('messages', { keyPath: 'id' }).createIndex('entryId', 'entryId')
     db.createObjectStore('reviewLog', { keyPath: 'id' }).createIndex('entryId', 'entryId')
     db.createObjectStore('books', { keyPath: 'id' })
-    db.createObjectStore('deletions', { keyPath: 'id' }) // 墓碑：只写不读（V1）
+    db.createObjectStore('deletions', { keyPath: 'id' })
     db.createObjectStore('settings', { keyPath: 'key' })
-    db.createObjectStore('secrets', { keyPath: 'key' }) // 模型 key 和访问口令，导出时排除
+    db.createObjectStore('secrets', { keyPath: 'key' })
+  },
+
+  2(_db, tx) {
+    // V1 条目、对话和复习日志均为测试数据；整个升级事务会保证清空操作原子完成。
+    tx.objectStore('entries').clear()
+    tx.objectStore('messages').clear()
+    tx.objectStore('reviewLog').clear()
+
+    // 保留其余设置，只移除 V1 中已废弃的选项。
+    const settings = tx.objectStore('settings')
+    settings.delete('autoType')
+    settings.delete('alwaysZh')
+    settings.delete('lastTab')
   },
 }
 
