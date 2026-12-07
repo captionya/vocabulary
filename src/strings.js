@@ -58,7 +58,16 @@ export const S = {
   checkUpdate: '检查更新',
 
   // 模型与密钥
-  modelName: '型号',\n  modelPickerTitle: '选择模型',\n  modelSettingsEyebrow: '模型设置',\n  modelSelect: '设为当前模型',\n  modelChange: '更换模型',\n  backEditorEyebrow: '复习卡片',\n  unsavedTitle: '放弃未保存的修改？',\n  unsavedLine: '关闭后，本次修改不会保存。',\n  discard: '放弃修改',\n  copyFailed: '复制失败',
+  modelName: '型号',
+  modelPickerTitle: '选择模型',
+  modelSettingsEyebrow: '模型设置',
+  modelSelect: '设为当前模型',
+  modelChange: '更换模型',
+  backEditorEyebrow: '复习卡片',
+  unsavedTitle: '放弃未保存的修改？',
+  unsavedLine: '关闭后，本次修改不会保存。',
+  discard: '放弃修改',
+  copyFailed: '复制失败',
   modelDefault: '默认',
   modelSetDefault: '设为默认',
   keyRow: '密钥',
