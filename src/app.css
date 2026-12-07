@@ -84,6 +84,18 @@ button {
   padding: 0 var(--sp-4);
 }
 
+.header__book-title {
+  min-width: 0;
+  max-width: 75%;
+  overflow: hidden;
+  padding: 0 var(--sp-2);
+  border: 0;
+  background: transparent;
+  color: var(--color-text);
+  font-size: var(--fs-sm);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
 .header__title {
   font-size: var(--fs-md);
   color: var(--color-text-soft);
