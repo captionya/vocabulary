@@ -5,5 +5,5 @@
  */
 import { S } from './strings.js'
 export function Chat() {
-  return <div class="chat"><div class="chat__body"><div class="chat__inner chat__inner--empty"><div class="empty">{S.chatTransition}</div></div></div></div>
+  return <div class="chat"><div class="chat__body"><div class="chat__scroll"><div class="chat__inner chat__inner--empty"><div class="empty">{S.chatTransition}</div></div></div></div>
 }
