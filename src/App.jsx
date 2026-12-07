@@ -170,11 +170,14 @@ export function App() {
         {/* 第一格：对话页 */}
         <section class="pane pane--chat">
           <div class="header">
-            <button class="icon-btn" aria-label={S.switchPanel}
-              onClick={() => setPane(1)}>
-              <SwitchIcon />
-              {reviewDue > 0 && <span class="badge">{reviewDue}</span>}
-            </button>
+            {activeBook ? (
+              <button class="header__book-title" onClick={() => setPane(1)}>{activeBook.name}</button>
+            ) : (
+              <button class="icon-btn" aria-label={S.switchPanel} onClick={() => setPane(1)}>
+                <SwitchIcon />
+                {reviewDue > 0 && <span class="badge">{reviewDue}</span>}
+              </button>
+            )}
             <button class="icon-btn" aria-label={S.newEntry} onClick={newEntry}>
               <NewIcon />
             </button>
