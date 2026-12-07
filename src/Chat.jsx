@@ -186,12 +186,19 @@ export function Chat({entryId,prefs,onOpenEntry,onOpenSettings}) {
   }
   async function saveEditedBack() {
     const result=await saveBack(entryId,backDraft)
-    if(result.kind==='saved') { setEditingBack(false); setCloseEditConfirm(false); setEntry(await getEntry(entryId)) }
+    if(result.kind==='saved') { setBackOriginal(backDraft); setEditingBack(false); setCloseEditConfirm(false); setEntry(await getEntry(entryId)) }
     else setError({text:S.saveBackFailed,detail:''})
   }
   function startEditBack() {
-    setBackDraft(entry?.back || firstAssistant?.content || '')
+    const value=entry?.back || firstAssistant?.content || ''
+    setBackDraft(value)
+    setBackOriginal(value)
+    setCloseEditConfirm(false)
     setEditingBack(true)
+  }
+  function requestCloseBack() {
+    if(backDraft!==backOriginal) setCloseEditConfirm(true)
+    else setEditingBack(false)
   }
 
   const visibleMessages=messages
@@ -222,7 +229,7 @@ export function Chat({entryId,prefs,onOpenEntry,onOpenSettings}) {
         </div>
       </div>
       {editingBack && (
-        <div class="dialog-mask back-editor-mask" onClick={(e)=>{if(e.target===e.currentTarget)setCloseEditConfirm(backDraft!==backOriginal)}}>
+        <div class="dialog-mask back-editor-mask" onClick={(e)=>{if(e.target===e.currentTarget)requestCloseBack()}}>
           <section class="dialog back-editor" role="dialog" aria-modal="true" aria-labelledby="back-editor-title">
             <button type="button" class="dialog__close" aria-label={S.close} title={S.close} onClick={()=>setCloseEditConfirm(backDraft!==backOriginal)}>×</button>
             <div class="back-editor__eyebrow">{S.backEditorEyebrow}</div>
