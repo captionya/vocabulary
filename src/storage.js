@@ -409,7 +409,6 @@ export function getEntriesDue(today, { bookId } = {}) {
     )
     return rows.filter(
       (e) =>
-        e.type === 'word' &&
         e.status === 'explained' &&
         e.review &&
         !e.review.graduated &&
@@ -426,7 +425,7 @@ export function findWordEntry(word) {
   const key = normalizeWord(word)
   return runTransaction(['entries'], 'readonly', async (tx) => {
     const rows = await idbRequest(tx.objectStore('entries').getAll())
-    return rows.find((e) => e.type === 'word' && normalizeWord(e.word) === key) || null
+    return rows.find((e) => normalizeWord(e.word) === key) || null
   })
 }
 
@@ -463,7 +462,7 @@ export function deleteEntry(id) {
 // ───────────────────────── 消息 messages ─────────────────────────
 
 /**
- * 追加一条消息（只存追问轮次）。
+ * 追加一条对话消息（首轮和后续轮次统一存储）。
  * @param {{entryId: string, role: 'user'|'assistant', content: string, model?: string}} message
  */
 export function addMessage(message) {
