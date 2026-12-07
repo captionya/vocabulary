@@ -1,0 +1,184 @@
+.review-screen {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  display: flex;
+  flex-direction: column;
+  background: var(--color-bg);
+  padding-top: env(safe-area-inset-top);
+  padding-bottom: env(safe-area-inset-bottom);
+}
+.review-header {
+  flex: none;
+  min-height: var(--header-h);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 var(--sp-3);
+}
+.review-close {
+  width: 44px;
+  height: 44px;
+  border: 0;
+  background: transparent;
+  color: var(--color-text-soft);
+  font-size: 25px;
+}
+.review-progress {
+  height: 3px;
+  flex: 1;
+  margin: 0 var(--sp-3);
+  overflow: hidden;
+  background: var(--color-line);
+  border-radius: 3px;
+}
+.review-progress > span {
+  display: block;
+  height: 100%;
+  background: var(--color-primary);
+  transition: width var(--motion) ease;
+}
+.review-progress-label {
+  min-width: 42px;
+  color: var(--color-text-soft);
+  font-size: var(--fs-xs);
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.review-content {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: var(--sp-6) var(--sp-4);
+}
+.review-intro, .review-finish {
+  width: 100%;
+  max-width: 420px;
+  text-align: center;
+}
+.review-title {
+  margin: 0 0 var(--sp-3);
+  font-family: var(--font-serif);
+  font-size: var(--fs-xl);
+  font-weight: 500;
+}
+.review-subtitle {
+  color: var(--color-text-soft);
+  font-size: var(--fs-sm);
+  line-height: 1.7;
+}
+.review-primary {
+  min-height: 48px;
+  margin-top: var(--sp-6);
+  padding: 0 var(--sp-8);
+  border: 0;
+  border-radius: 14px;
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+}
+.review-primary:disabled { opacity: .4; }
+.review-word {
+  width: 100%;
+  max-width: 520px;
+  text-align: center;
+  font-family: var(--font-serif);
+  font-size: clamp(34px, 9vw, 54px);
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+.review-choices {
+  width: 100%;
+  max-width: 520px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--sp-3);
+  margin-top: var(--sp-8);
+}
+.review-choice {
+  min-height: 68px;
+  border: 1px solid var(--color-outline);
+  border-radius: 14px;
+  background: #f6f1e3;
+  color: #2c2925;
+  font-size: var(--fs-md);
+}
+.review-choice--known { color: #4a6b5d; }
+.review-definition {
+  width: 100%;
+  max-width: 620px;
+  max-height: 100%;
+  overflow-y: auto;
+  padding: var(--sp-4);
+  border: 1px solid var(--color-line);
+  border-radius: 16px;
+  background: var(--color-surface);
+}
+.review-definition__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-3);
+  margin-bottom: var(--sp-4);
+}
+.review-definition__word {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font-family: var(--font-serif);
+  font-size: var(--fs-xl);
+}
+.review-unknown {
+  flex: none;
+  padding: 7px 12px;
+  border: 1px solid var(--color-line);
+  border-radius: 20px;
+  background: transparent;
+  color: var(--color-text-soft);
+  font-size: var(--fs-xs);
+}
+.review-definition__body {
+  font-size: var(--fs-sm);
+  line-height: 1.75;
+  overflow-wrap: anywhere;
+}
+.review-definition__body > :first-child { margin-top: 0; }
+.review-definition__body > :last-child { margin-bottom: 0; }
+.review-actions {
+  width: 100%;
+  max-width: 620px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-3);
+  padding-top: var(--sp-4);
+}
+.review-chat-link {
+  border: 0;
+  background: transparent;
+  color: var(--color-primary);
+  font-size: var(--fs-sm);
+  padding: var(--sp-2) 0;
+}
+.review-next {
+  min-height: 44px;
+  padding: 0 var(--sp-6);
+  border: 0;
+  border-radius: 12px;
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+}
+.review-reset-note {
+  width: 100%;
+  max-width: 620px;
+  margin-top: var(--sp-2);
+  color: var(--color-text-soft);
+  font-size: var(--fs-xs);
+  text-align: right;
+}
+@media (prefers-color-scheme: dark) {
+  .review-choice { background: var(--color-surface); color: var(--color-text); }
+  .review-choice--known { color: var(--color-primary); }
+}
