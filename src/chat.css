@@ -523,7 +523,7 @@
 .model-picker__service.is-active { border: 1.5px solid var(--color-primary); background: color-mix(in srgb, var(--color-primary) 9%, var(--color-surface)); color: var(--color-primary); }
 .model-picker__label { margin-top: 4px; color: var(--color-text-soft); font-size: var(--fs-sm); }
 .model-picker__input { margin: -6px 0 0; text-align: left; }
-.model-picker__key { width: 100%; display: flex; justify-content: space-between; align-items: center; padding: 13px 2px; border: 0; border-bottom: 1px solid var(--color-line); background: none; color: var(--color-text); text-align: left; font: inherit; font-size: var(--fs-sm); }
+.model-picker__key { width: 100%; min-height: var(--icon-hit); display: flex; justify-content: space-between; align-items: center; padding: 13px 2px; border: 0; border-bottom: 1px solid var(--color-line); background: none; color: var(--color-text); text-align: left; font: inherit; font-size: var(--fs-sm); }
 .model-picker__success { color: var(--color-primary); font-size: var(--fs-sm); }
 .model-picker__footer { position: sticky; bottom: 0; display: flex; justify-content: flex-end; align-items: center; gap: 12px; padding: var(--sp-2) 0; background: var(--color-surface); }
 .model-picker__footer button { min-height: var(--icon-hit); }
