@@ -8,7 +8,8 @@
   --color-press: #e7dec8;
   --color-text: #2c2925;
   --color-text-soft: #6a6257;
-  --color-line: color-mix(in srgb, #dfd6c1 55%, transparent);
+  --color-line: rgba(223, 214, 193, 0.55);
+  --color-primary-soft: #ece9db;
   --color-outline: #dfd6c1;
   --color-primary: #4a6b5d;
   --color-on-primary: #ffffff;
@@ -51,12 +52,17 @@
   --detail-max-h: 30vh;
 }
 
+@supports (color: color-mix(in srgb, white 50%, transparent)) {
+  :root { --color-line: color-mix(in srgb, #dfd6c1 55%, transparent); }
+}
+
 :root[data-theme='dark'] {
   color-scheme: dark;
   --color-bg: #151412;
   --color-surface: #24211d;
   --color-surface-2: #24211d;
   --color-press: #2c2926;
+  --color-primary-soft: #2c332e;
   --color-text: #ebe7df;
   --color-text-soft: #8f8a80;
   --color-line: #33302b;

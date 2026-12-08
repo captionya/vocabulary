@@ -423,13 +423,14 @@
 
 /* M1 对话操作精简：复制、背面编辑与更多菜单 */
 .message__actions .message__icon-btn {
-  width: 30px;
-  height: 30px;
+  position: relative;
+  width: 38px;
+  height: 38px;
   padding: 0;
   display: inline-grid;
   place-items: center;
   border: 0;
-  border-radius: var(--radius);
+  border-radius: 10px;
   background: none;
   color: var(--color-text-soft);
 }
@@ -456,7 +457,6 @@
 
 
 /* M1 polish: consistent modal system and stronger, calmer controls */
-.message__actions .message__icon-btn { position: relative; width: 38px; height: 38px; padding: 0; border-radius: 10px; }
 .message__actions .message__icon-btn::after { content: ''; position: absolute; inset: -4px; }
 .message__actions .message__icon-btn svg { width: 21px; height: 21px; stroke-width: 2.35; }
 .message__copy-feedback { position: absolute; top: -25px; left: 0; padding: 3px 8px; border-radius: 6px; background: var(--color-surface); color: var(--color-text); font-size: var(--fs-xs); white-space: nowrap; }

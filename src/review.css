@@ -141,7 +141,7 @@
 .review-choice--known { color: var(--color-primary); }
 .review-choice:active {
   transform: translateY(1px);
-  background: color-mix(in srgb, var(--color-primary) 6%, var(--color-surface));
+  background: var(--color-primary-soft);
 }
 .review-definition {
   width: 100%;

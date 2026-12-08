@@ -52,6 +52,6 @@ export function Composer({serviceId,onServiceChange,sentence,page,onSentenceChan
       <button class="bar-btn bar-btn--send" type="button" aria-label={S.send} disabled={busy||disabled||!text.trim()} onClick={send}><SendIcon /></button>
     </div>
     <div class="composer__hint">{S.enterToSend}</div>
-    {pickerOpen && <ModelPicker selectedId={serviceId} onSelect={onServiceChange} onClose={()=>setPickerOpen(false)} applyDefault={false} />}
+    {pickerOpen && <ModelPicker selectedId={serviceId} onSelect={onServiceChange} onClose={()=>setPickerOpen(false)} applyDefault={false} actionLabel={S.modelUse} />}
   </div>
 }
