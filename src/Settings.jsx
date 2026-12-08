@@ -15,6 +15,7 @@ import { ModelSettings } from './ModelSettings.jsx'
 import { PrefsSettings } from './PrefsSettings.jsx'
 import { PromptSettings } from './PromptSettings.jsx'
 import { toUiError } from './uiError.js'
+import { Modal } from './Modal.jsx'
 import './backup.css'
 import './settings.css'
 
@@ -221,7 +222,7 @@ export function Settings({ onClose, prefs, onPref }) {
       </div>
 
       {pending && (
-        <div class="dialog-mask">
+        <Modal>
           <div class="dialog">
             <button type="button" class="dialog__close" aria-label={S.close} title={S.close} onClick={() => setPending(null)}>×</button>
             <h2 class="dialog__title">{S.importConfirmTitle}</h2>
@@ -244,7 +245,7 @@ export function Settings({ onClose, prefs, onPref }) {
               </button>
             </div>
           </div>
-        </div>
+        </Modal>
       )}
 
       {clearing && (

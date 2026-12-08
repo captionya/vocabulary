@@ -131,25 +131,7 @@
   font-size: 23px;
 }
 .record-row__delete:disabled { opacity: .35; }
-.records-delete-mask {
-  position: fixed;
-  inset: 0;
-  width: 100%;
-  min-height: 100%;
-  box-sizing: border-box;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 20px;
-  background: var(--color-scrim);
-  z-index: 1000;
-}
-.records-delete-dialog {
-  position: relative;
-  width: 100%;
-  max-width: 392px;
-  margin: auto;
-}
+.records-delete-dialog { width: min(100%, 392px); }
 @media (prefers-reduced-motion: no-preference) {
   .record-row__delete { transition: background var(--motion) ease; }
   .record-row__delete:active { background: var(--color-line); }

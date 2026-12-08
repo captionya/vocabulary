@@ -1,9 +1,9 @@
 import { useEffect, useMemo, useState } from 'preact/hooks'
-import { createPortal } from 'preact/compat'
 import { S, fmt } from './strings.js'
 import { getAllEntries, getEntry, getMessages, getReviewLogs, putEntry } from './storage.js'
 import { isRunning, removeEntry, subscribe } from './entries.js'
 import { resetReviewProgress } from './review.js'
+import { Modal } from './Modal.jsx'
 import './records.css'
 
 function statusLabel(status) {
@@ -167,8 +167,8 @@ export function Records({ onOpenEntry, dueCount = 0, onStartReview, onDueChanged
         </div>
       )}
 
-      {target && dialogStep > 0 && createPortal(
-        <div class="dialog-mask records-delete-mask" onClick={(event) => { if (event.target === event.currentTarget) closeDelete() }}>
+      {target && dialogStep > 0 && (
+        <Modal onClose={closeDelete}>
           <section class="dialog records-delete-dialog" role="dialog" aria-modal="true" aria-labelledby="records-delete-title">
             <button type="button" class="dialog__close" aria-label={S.close} title={S.close} onClick={closeDelete}>×</button>
             <h2 class="dialog__title" id="records-delete-title">
@@ -186,8 +186,7 @@ export function Records({ onOpenEntry, dueCount = 0, onStartReview, onDueChanged
               </button>
             </div>
           </section>
-        </div>,
-        document.body
+        </Modal>
       )}
     </div>
   )

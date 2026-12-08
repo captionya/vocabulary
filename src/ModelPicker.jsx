@@ -5,6 +5,7 @@ import { getSecret } from './storage.js'
 import { SecretDialog } from './SecretDialog.jsx'
 import { ErrorLine } from './Dialog.jsx'
 import { toUiError } from './uiError.js'
+import { Modal } from './Modal.jsx'
 
 export function ModelPicker({ selectedId, onSelect, onClose }) {
   const [id,setId]=useState(selectedId || 'gemini')
@@ -38,7 +39,7 @@ export function ModelPicker({ selectedId, onSelect, onClose }) {
     catch(e) { setTest({state:'fail'}); setError(toUiError(e,S.testFailed)) }
     setBusy(false)
   }
-  return <div class="dialog-mask model-picker-mask">
+  return <Modal>
     <section class="dialog model-picker" role="dialog" aria-modal="true" aria-labelledby="model-picker-title">
       <button type="button" class="dialog__close" aria-label={S.close} title={S.close} onClick={onClose}>×</button>
       <div class="model-picker__eyebrow">{S.modelSettingsEyebrow}</div>
@@ -59,5 +60,5 @@ export function ModelPicker({ selectedId, onSelect, onClose }) {
       </div>
       {secret && <SecretDialog key={secret.id} label={fmt(S.keyLabel,{name:getService(secret.id).name})} secretName={keySecretName(secret.id)} testServiceId={secret.id} onChanged={()=>load(id)} onClose={()=>setSecret(null)}/>}
     </section>
-  </div>
+  </Modal>
 }

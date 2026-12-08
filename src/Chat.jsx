@@ -1,12 +1,13 @@
 import { useEffect, useRef, useState } from 'preact/hooks'
 import { S } from './strings.js'
-import { getDefaultService } from './ai.js'
+import { getDefaultService, getReadiness } from './ai.js'
 import { getEntry, getMessages } from './storage.js'
 import { getFailure, getLive, isRunning, regenerateMessage, saveBack, sendFollowUp, submitFirstTurn, subscribe } from './entries.js'
 import { Composer } from './Composer.jsx'
 import { Markdown } from './Markdown.jsx'
 import { ErrorLine } from './Dialog.jsx'
 import { toUiError } from './uiError.js'
+import { Modal } from './Modal.jsx'
 import './chat.css'
 
 function CopyIcon() {
@@ -82,7 +83,7 @@ function Message({message,onRegenerate,onEditBack,firstAssistant,disabled}) {
 }
 
 /** 完整自由对话页。 */
-export function Chat({entryId,prefs,onOpenEntry,onOpenSettings,defaultBookId=null,books=[]}) {
+export function Chat({entryId,prefs,onOpenEntry,onOpenSettings,defaultBookId=null,books=[],readinessKey=0}) {
   const [entry,setEntry]=useState(null)
   const [messages,setMessages]=useState([])
   const [serviceId,setServiceId]=useState('gemini')
@@ -92,6 +93,8 @@ export function Chat({entryId,prefs,onOpenEntry,onOpenSettings,defaultBookId=nul
   const [live,setLive]=useState(null)
   const [error,setError]=useState(null)
   const [settingsRequired,setSettingsRequired]=useState(false)
+  const [readinessError,setReadinessError]=useState(null)
+  const readinessRequest=useRef(0)
   const [notice,setNotice]=useState('')
   const noticeOnLoad=useRef('')
   const [editingBack,setEditingBack]=useState(false)
@@ -129,6 +132,19 @@ export function Chat({entryId,prefs,onOpenEntry,onOpenSettings,defaultBookId=nul
   }
 
   useEffect(()=>{ load() },[entryId])
+  useEffect(()=>{
+    const request=++readinessRequest.current
+    if(entryId) { setReadinessError(null); return }
+    getReadiness(serviceId).then((problem)=>{
+      if(request!==readinessRequest.current) return
+      setReadinessError(problem ? {text:problem.kind==='noKey'?S.errNoKey:S.errNoToken} : null)
+    }).catch((e)=>{
+      if(request!==readinessRequest.current) return
+      setReadinessError(null)
+      setError(toUiError(e,S.submitFailed))
+    })
+    return ()=>{ if(readinessRequest.current===request) readinessRequest.current++ }
+  },[entryId,serviceId,readinessKey])
   useEffect(()=>{ if(!entryId) setSelectedBookId(defaultBookId) },[defaultBookId,entryId])
   useEffect(()=>{
     if(!entryId) return
@@ -162,10 +178,11 @@ export function Chat({entryId,prefs,onOpenEntry,onOpenSettings,defaultBookId=nul
         return true
       }
       if(result.kind==='notReady') {
-        setError(toUiError(result.error,S.submitFailed)); setSettingsRequired(true); return false
+        setReadinessError({text:result.error?.kind==='noKey'?S.errNoKey:S.errNoToken})
+        setError(null); setSettingsRequired(false); return false
       }
-      if(result.kind==='offline') { setError({text:S.needNetwork,detail:''}); return false }
-      setError({text:S.submitFailed,detail:result.error?.detail||''})
+      if(result.kind==='offline') { setReadinessError(null); setError({text:S.needNetwork,detail:''}); return false }
+      setReadinessError(null); setError({text:S.submitFailed,detail:result.error?.detail||''})
       return false
     }
     const result=await sendFollowUp(entryId,text,{serviceId})
@@ -215,7 +232,13 @@ export function Chat({entryId,prefs,onOpenEntry,onOpenSettings,defaultBookId=nul
     <div class="chat">
       <div class="chat__body">
         <div class="chat__scroll">
-          {!entryId && (
+          {!entryId && readinessError && (
+            <div class="chat__guide">
+              <ErrorLine error={readinessError}/>
+              <button type="button" class="icon-btn icon-btn--text chat__settings-link" onClick={onOpenSettings}>{S.openSettings}</button>
+            </div>
+          )}
+          {!entryId && !readinessError && (
             <div class="chat__empty">
               <div class="chat__empty-title">{S.chatEmpty}</div>
               <div class="chat__empty-note">{S.chatEmptyNote}</div>
@@ -233,12 +256,16 @@ export function Chat({entryId,prefs,onOpenEntry,onOpenSettings,defaultBookId=nul
               <div class="message__model">{S.replying}</div>
             </div>
           )}
+        </div>
+      </div>
+      {(notice || error) && (
+        <div class="chat__feedback">
           {notice && <div class="chat__notice">{notice}</div>}
           {error && <div class="chat__error"><ErrorLine error={error} />{settingsRequired && <button type="button" class="icon-btn icon-btn--text chat__settings-link" onClick={onOpenSettings}>{S.openSettings}</button>}</div>}
         </div>
-      </div>
+      )}
       {editingBack && (
-        <div class="dialog-mask back-editor-mask" onClick={(e)=>{if(e.target===e.currentTarget)requestCloseBack()}}>
+        <Modal onClose={requestCloseBack}>
           <section class="dialog back-editor" role="dialog" aria-modal="true" aria-labelledby="back-editor-title">
             <button type="button" class="dialog__close" aria-label={S.close} title={S.close} onClick={requestCloseBack}>×</button>
             <div class="back-editor__eyebrow">{S.backEditorEyebrow}</div>
@@ -249,16 +276,16 @@ export function Chat({entryId,prefs,onOpenEntry,onOpenSettings,defaultBookId=nul
               <button type="button" class="icon-btn icon-btn--primary" disabled={running} onClick={saveEditedBack}>{S.save}</button>
             </div>
           </section>
-        </div>
+        </Modal>
       )}
       {closeEditConfirm && (
-        <div class="dialog-mask back-editor-confirm-mask" onClick={(e)=>{if(e.target===e.currentTarget)setCloseEditConfirm(false)}}>
+        <Modal onClose={()=>setCloseEditConfirm(false)}>
           <div class="dialog">
             <button type="button" class="dialog__close" aria-label={S.close} title={S.close} onClick={()=>setCloseEditConfirm(false)}>×</button>
             <h2 class="dialog__title">{S.unsavedTitle}</h2><div class="dialog__line">{S.unsavedLine}</div>
             <div class="dialog__actions"><button class="icon-btn icon-btn--text" onClick={()=>setCloseEditConfirm(false)}>{S.cancel}</button><button class="icon-btn icon-btn--primary" onClick={()=>{setCloseEditConfirm(false);setEditingBack(false)}}>{S.discard}</button></div>
           </div>
-        </div>
+        </Modal>
       )}
       <Composer key={entryId || 'new'} serviceId={serviceId}
         onServiceChange={selectService} sentence={sentence} page={page}
@@ -266,7 +293,7 @@ export function Chat({entryId,prefs,onOpenEntry,onOpenSettings,defaultBookId=nul
         onSubmit={submit} disabled={running} books={books} bookId={selectedBookId}
         onBookChange={setSelectedBookId} showBookSelect={!entryId} />
       {overwritePrompt && (
-        <div class="dialog-mask">
+        <Modal>
           <div class="dialog">
             <button type="button" class="dialog__close" aria-label={S.close} title={S.close}
               onClick={()=>setOverwritePrompt(null)}>×</button>
@@ -277,7 +304,7 @@ export function Chat({entryId,prefs,onOpenEntry,onOpenSettings,defaultBookId=nul
               <button class="icon-btn icon-btn--primary" onClick={()=>doRegenerate(overwritePrompt,true)}>{S.backOverwriteYes}</button>
             </div>
           </div>
-        </div>
+        </Modal>
       )}
     </div>
   )
