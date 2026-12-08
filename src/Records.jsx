@@ -128,7 +128,7 @@ export function Records({ onOpenEntry, dueCount = 0, onStartReview, onDueChanged
 
       <button type="button" class="records__bookshelf" onClick={onOpenBooks}>{S.booksShelfRow}</button>
 
-      <button type="button" class="records__review" disabled={dueCount === 0} onClick={onStartReview}>
+      <button type="button" class={dueCount === 0 ? "records__review is-done" : "records__review"} onClick={onStartReview}>
         {dueCount > 0 ? fmt(S.reviewButtonDue, { n: dueCount }) : S.reviewButtonDone}
       </button>
 

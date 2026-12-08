@@ -87,10 +87,6 @@ export function Books({ onClose, onOpenBook, onChanged }) {
 
   return (
     <div class="books">
-      <div class="books__top">
-        <button type="button" class="icon-btn icon-btn--text" onClick={onClose}>{S.bookBack}</button>
-        <span class="books__heading">{S.booksTitle}</span>
-      </div>
       <form class="books__create" onSubmit={(event) => { event.preventDefault(); create() }}>
         <input value={name} placeholder={S.bookNamePlaceholder} onInput={(event) => setName(event.currentTarget.value)} />
         <button type="submit" disabled={busy || !name.trim()}>{S.bookCreate}</button>

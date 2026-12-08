@@ -68,7 +68,9 @@ export function App() {
   const [reviewDue, setReviewDue] = useState(0)
   const [books, setBooks] = useState([])
   const [activeBookId, setActiveBookId] = useState(null)
-  const [booksOpen, setBooksOpen] = useState(false)
+  const [recordsView, setRecordsView] = useState('records')
+  const [newEntryBookId, setNewEntryBookId] = useState(null)
+  const [readinessKey, setReadinessKey] = useState(0)
   /** @type {{current: {x:number,y:number,time:number} | null}} */
   const start = useRef(null)
 
@@ -125,14 +127,16 @@ export function App() {
     savePref(name, value).catch(() => {})
   }
 
-  function newEntry() {
+  function newEntry({ bookId = activeBookId } = {}) {
     setEntryId(null)
+    setNewEntryBookId(bookId)
     setChatKey((k) => k + 1)
     setPane(0)
   }
 
   function closeSettings() {
     setSettingsOpen(false)
+    setReadinessKey((key) => key + 1)
     refreshReminder() // 刚导出过的话，提示应当消失
   }
 
@@ -147,7 +151,7 @@ export function App() {
   function onTouchEnd(e) {
     const s = start.current
     start.current = null
-    if (!s || settingsOpen || reviewOpen || booksOpen) return
+    if (!s || settingsOpen || reviewOpen) return
     const t = e.changedTouches[0]
     const dx = t.clientX - s.x
     const dy = t.clientY - s.y
@@ -199,7 +203,8 @@ export function App() {
             key={chatKey}
             entryId={entryId}
             prefs={prefs}
-            defaultBookId={activeBookId}
+            defaultBookId={newEntryBookId}
+            readinessKey={readinessKey}
             books={books}
             onOpenEntry={setEntryId}
             onOpenSettings={() => setSettingsOpen(true)}
@@ -210,20 +215,32 @@ export function App() {
         {/* 第二格：记录页（抽屉） */}
         <section class="pane pane--records">
           <div class="header header--plain">
-            <span class="header__title">{booksOpen ? S.booksTitle : activeBook?.name || S.recordsTitle}</span>
+            <div class="header__record-left">
+              {(recordsView === 'shelf' || activeBook) && (
+                <button type="button" class="header__back" aria-label={recordsView === 'shelf' ? S.bookBack : S.bookShelfBack}
+                  onClick={() => {
+                    if (recordsView === 'shelf') setRecordsView('records')
+                    else { setActiveBookId(null); setRecordsView('shelf') }
+                  }}>‹</button>
+              )}
+              <span class="header__title">{recordsView === 'shelf' ? S.booksTitle : activeBook?.name || S.recordsTitle}</span>
+            </div>
+            <button type="button" class="icon-btn" aria-label={S.newEntry} onClick={() => newEntry({ bookId: null })}>
+              <NewIcon />
+            </button>
           </div>
           <div class="content">
-            {booksOpen ? (
+            {recordsView === 'shelf' ? (
               <Books
-                onClose={() => setBooksOpen(false)}
-                onOpenBook={(id) => { setActiveBookId(id); setBooksOpen(false); setEntryId(null) }}
+                onClose={() => setRecordsView('records')}
+                onOpenBook={(id) => { setActiveBookId(id); setRecordsView('records'); setEntryId(null) }}
                 onChanged={() => { refreshBooks(); refreshReviewDue() }}
               />
             ) : (
               <Records
                 dueCount={reviewDue}
                 activeBookId={activeBookId}
-                onOpenBooks={() => { setActiveBookId(null); setBooksOpen(true) }}
+                onOpenBooks={() => setRecordsView('shelf')}
                 onStartReview={() => setReviewOpen(true)}
                 onDueChanged={refreshReviewDue}
                 onOpenEntry={(id) => { setEntryId(id); setPane(0) }}

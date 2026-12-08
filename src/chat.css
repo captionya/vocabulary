@@ -509,14 +509,14 @@
 .message__actions .message__icon-btn { width: 38px; height: 38px; padding: 0; border-radius: 10px; }
 .message__actions .message__icon-btn svg { width: 21px; height: 21px; stroke-width: 2.35; }
 .message__copy-feedback { position: absolute; top: -25px; left: 0; padding: 3px 8px; border-radius: 6px; background: var(--color-surface); color: var(--color-text); font-size: var(--fs-xs); white-space: nowrap; }
-.dialog.back-editor { width: min(100%, 760px); height: min(86dvh, 820px); max-height: calc(100dvh - 28px); display: flex; flex-direction: column; gap: 12px; padding: 30px 24px 20px; background: var(--color-surface); }
+.dialog.back-editor { width: min(100%, 760px); height: min(86dvh, 820px); display: flex; flex-direction: column; gap: 12px; padding: 30px 24px 20px; background: var(--color-surface); }
 .back-editor__eyebrow,.model-picker__eyebrow { color: var(--color-primary); font-size: var(--fs-xs); letter-spacing: .06em; }
 .dialog.back-editor .dialog__title { margin: 0; }
 .back-editor__input { flex: 1; min-height: 180px; width: 100%; resize: none; padding: 16px; border: 1px solid var(--color-outline); border-radius: 14px; background: var(--color-surface); color: var(--color-text); font: inherit; font-size: var(--fs-md); line-height: 1.7; outline: none; }
 .back-editor__input:focus { border-color: var(--color-primary); box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-primary) 12%, transparent); }
 .back-editor__footer { position: sticky; bottom: 0; flex: none; display: flex; justify-content: flex-end; align-items: center; gap: 10px; padding: var(--sp-2) 0; background: var(--color-surface); }
 .back-editor__footer button { min-height: var(--icon-hit); }
-.dialog.model-picker { width: min(100%, 520px); height: auto; max-height: calc(100dvh - 28px); display: flex; flex-direction: column; gap: 12px; }
+.dialog.model-picker { width: min(100%, 520px); height: auto; display: flex; flex-direction: column; gap: 12px; }
 .model-picker__eyebrow { margin-bottom: -6px; }
 .model-picker__services { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 9px; }
 .model-picker__service { min-height: 46px; padding: 10px 12px; border: 1px solid var(--color-line); border-radius: 12px; background: var(--color-surface); color: var(--color-text); font: inherit; text-align: center; }

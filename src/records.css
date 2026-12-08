@@ -53,7 +53,7 @@
   color: var(--color-primary);
   font-size: var(--fs-sm);
 }
-.records__review:disabled { color: var(--color-text-soft); opacity: .65; }
+.records__review.is-done { color: var(--color-text-soft); opacity: .65; }
 .records__notice {
   color: var(--color-text-soft);
   font-size: var(--fs-xs);

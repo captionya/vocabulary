@@ -96,6 +96,23 @@ button {
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+.header__record-left {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+}
+.header__back {
+  flex: none;
+  width: var(--icon-hit);
+  height: var(--icon-hit);
+  border: 0;
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--color-text-soft);
+  font-size: 28px;
+  line-height: 1;
+}
 .header__title {
   font-size: var(--fs-md);
   color: var(--color-text-soft);

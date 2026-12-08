@@ -1,15 +1,27 @@
 import { useRef, useState } from 'preact/hooks'
 import { Markdown } from './Markdown.jsx'
-import { getAllEntries, getEntriesDue, newId, todayLocal } from './storage.js'
+import { getAllEntries, getBooks, getEntriesDue, newId, todayLocal } from './storage.js'
 import { recordDueAnswer, recordFreeAnswer, resetReviewProgress } from './review.js'
 import { S } from './strings.js'
 import './review.css'
 
-export function Review({ dueCount, currentBookId = null, books = [], onClose, onOpenChat, onChanged }) {
+function shuffleEntries(rows) {
+  const result = [...rows]
+  for (let i = result.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1))
+    ;[result[i], result[j]] = [result[j], result[i]]
+  }
+  return result
+}
+
+export function Review({ dueCount, currentBookId = null, onClose, onOpenChat, onChanged }) {
   const [phase, setPhase] = useState('intro')
   const [mode, setMode] = useState('due')
   const [allSelected, setAllSelected] = useState(true)
   const [selectedBooks, setSelectedBooks] = useState([])
+  const [scopeBooks, setScopeBooks] = useState([])
+  const [scopeCounts, setScopeCounts] = useState({})
+  const [scopeEntries, setScopeEntries] = useState([])
   const [queue, setQueue] = useState([])
   const [current, setCurrent] = useState(null)
   const attemptsRef = useRef({})
@@ -21,12 +33,13 @@ export function Review({ dueCount, currentBookId = null, books = [], onClose, on
   const [emptyNotice, setEmptyNotice] = useState('')
 
   function begin(rows, nextMode) {
-    const ordered = rows.sort((a, b) => nextMode === 'due'
-      ? (a.review?.nextDue || '').localeCompare(b.review?.nextDue || '') || (a.createdAt || 0) - (b.createdAt || 0)
-      : (a.createdAt || 0) - (b.createdAt || 0))
+    const ordered = nextMode === 'due'
+      ? [...rows].sort((a, b) => (a.review?.nextDue || '').localeCompare(b.review?.nextDue || '') || (a.createdAt || 0) - (b.createdAt || 0))
+      : [...rows]
     setMode(nextMode)
     setTotal(ordered.length)
     setPassed(0)
+    setRemaining(0)
     attemptsRef.current = {}
     setSessionId(newId())
     setQueue(ordered.slice(1))
@@ -40,13 +53,29 @@ export function Review({ dueCount, currentBookId = null, books = [], onClose, on
     begin(rows, 'due')
   }
 
-  async function startFree() {
-    const all = await getAllEntries()
-    const explained = all.filter((entry) => entry.status === 'explained')
+  async function openScope() {
+    setPhase('scope')
+    try {
+      const [entries, bookRows] = await Promise.all([getAllEntries(), getBooks()])
+      setScopeEntries(entries)
+      setScopeBooks(bookRows)
+      setScopeCounts(entries.reduce((counts, entry) => {
+        if (entry.status === 'explained' && entry.bookId) counts[entry.bookId] = (counts[entry.bookId] || 0) + 1
+        return counts
+      }, {}))
+    } catch (_) {
+      setScopeEntries([])
+      setScopeBooks([])
+      setScopeCounts({})
+    }
+  }
+
+  function startFree() {
+    const explained = scopeEntries.filter((entry) => entry.status === 'explained')
     const rows = allSelected
       ? explained
       : explained.filter((entry) => selectedBooks.includes(entry.bookId))
-    begin(rows, 'free')
+    begin(shuffleEntries(rows), 'free')
   }
 
   async function choose(result) {
@@ -54,16 +83,11 @@ export function Review({ dueCount, currentBookId = null, books = [], onClose, on
     const previous = attemptsRef.current[current.id] || { hadUnknown: false, consecutiveKnown: 0 }
     const outcome = mode === 'due'
       ? await recordDueAnswer(current.id, sessionId, result, previous)
-      : await recordFreeAnswer(current.id, sessionId, result)
+       : await recordFreeAnswer(current.id, sessionId, result, previous)
     if (outcome.missing) return
 
-    const nextAttempt = result === 'unknown'
-      ? { hadUnknown: true, consecutiveKnown: 0 }
-      : {
-          hadUnknown: Boolean(previous.hadUnknown),
-          consecutiveKnown: previous.hadUnknown ? (previous.consecutiveKnown || 0) + 1 : 1,
-        }
-    const passedNow = mode === 'due' ? outcome.passed : result === 'known' && (!nextAttempt.hadUnknown || nextAttempt.consecutiveKnown >= 2)
+    const nextAttempt = outcome.attempt
+    const passedNow = outcome.passed
 
     if (passedNow) {
       setPassed((n) => n + 1)
@@ -106,9 +130,6 @@ export function Review({ dueCount, currentBookId = null, books = [], onClose, on
     if (mode === 'due') {
       const rows = await getEntriesDue(todayLocal(), currentBookId ? { bookId: currentBookId } : {})
       setRemaining(rows.length)
-    } else {
-      const dueRows = await getEntriesDue(todayLocal())
-      setRemaining(dueRows.filter((entry) => allSelected || selectedBooks.includes(entry.bookId)).length)
     }
     setCurrent(null)
     setPhase('finish')
@@ -133,9 +154,9 @@ export function Review({ dueCount, currentBookId = null, books = [], onClose, on
         {phase === 'intro' && (
           <div class="review-intro">
             <h1 class="review-title">{S.reviewTitle}</h1>
-            <div class="review-subtitle">{S.reviewDueCount.replace('{n}', String(dueCount))}</div>
-            <button type="button" class="review-primary" disabled={dueCount === 0} onClick={startDue}>{S.reviewDueMode}</button>
-            <button type="button" class="review-secondary" onClick={() => setPhase('scope')}>{S.reviewFreeMode}</button>
+            <div class="review-subtitle">{dueCount === 0 ? S.reviewDoneToday : S.reviewDueCount.replace('{n}', String(dueCount))}</div>
+            <button type="button" class="review-primary" disabled={dueCount === 0} onClick={startDue}>{S.reviewStart}</button>
+            <button type="button" class="review-secondary" onClick={openScope}>{S.reviewFreeStart}</button>
           </div>
         )}
 
@@ -144,9 +165,9 @@ export function Review({ dueCount, currentBookId = null, books = [], onClose, on
             <h1 class="review-title">{S.reviewFreeTitle}</h1>
             <label class="review-scope__row">
               <input type="checkbox" checked={allSelected} onChange={(event) => setAllSelected(event.currentTarget.checked)} />
-              <span>{S.bookAll}</span>
+              <span>{S.reviewScopeAll}</span>
             </label>
-            {books.map((book) => (
+            {scopeBooks.map((book) => (
               <label class="review-scope__row" key={book.id}>
                 <input
                   type="checkbox"
@@ -154,10 +175,11 @@ export function Review({ dueCount, currentBookId = null, books = [], onClose, on
                   disabled={allSelected}
                   onChange={(event) => setSelectedBooks((rows) => event.currentTarget.checked ? [...rows, book.id] : rows.filter((id) => id !== book.id))}
                 />
-                <span>{book.name}</span>
+                <span>{book.name} · {S.bookCount.replace('{n}', String(scopeCounts[book.id] || 0))}</span>
+                {allSelected && <span class="review-scope__included">{S.reviewScopeIncluded}</span>}
               </label>
             ))}
-            <button type="button" class="review-primary" disabled={!allSelected && selectedBooks.length === 0} onClick={startFree}>{S.reviewFreeStart}</button>
+            <button type="button" class="review-primary" disabled={!allSelected && selectedBooks.length === 0} onClick={startFree}>{S.reviewStart}</button>
             <button type="button" class="review-secondary" onClick={() => setPhase('intro')}>{S.cancel}</button>
           </div>
         )}
@@ -193,7 +215,9 @@ export function Review({ dueCount, currentBookId = null, books = [], onClose, on
           <div class="review-finish">
             <h1 class="review-title">{S.reviewFinished}</h1>
             {emptyNotice && <div class="review-subtitle">{emptyNotice}</div>}
-            <div class="review-subtitle">{S.reviewFinishSummary.replace('{passed}', String(passed)).replace('{remaining}', String(remaining))}</div>
+            <div class="review-subtitle">{mode === 'free'
+              ? S.reviewFreeSummary.replace('{passed}', String(passed))
+              : S.reviewFinishSummary.replace('{passed}', String(passed)).replace('{remaining}', String(remaining))}</div>
             <button type="button" class="review-primary" onClick={onClose}>{S.reviewClose}</button>
           </div>
         )}

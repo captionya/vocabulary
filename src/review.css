@@ -109,6 +109,8 @@
   accent-color: var(--color-primary);
 }
 .review-scope__row input:disabled { opacity: .5; }
+.review-scope__row > span:first-of-type { flex: 1; min-width: 0; }
+.review-scope__included { flex: none; color: var(--color-text-soft); font-size: var(--fs-xs); }
 .review-word {
   width: 100%;
   max-width: 520px;

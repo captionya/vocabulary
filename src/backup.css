@@ -68,8 +68,8 @@
   top: 12px;
   right: 12px;
   z-index: 2;
-  width: 40px;
-  height: 40px;
+  width: var(--icon-hit);
+  height: var(--icon-hit);
   display: grid;
   place-items: center;
   border: 0;
