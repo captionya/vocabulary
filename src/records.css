@@ -121,6 +121,7 @@
   font-size: var(--fs-xs);
 }
 .record-row__delete {
+  position: relative;
   flex: none;
   width: 36px;
   height: 36px;
@@ -130,6 +131,10 @@
   color: var(--color-text-soft);
   font-size: 23px;
 }
+.record-row__delete::after { content: ''; position: absolute; inset: -4px; }
+.message__menu .record-row__delete { width: 100%; height: auto; border: 0; border-radius: var(--radius); font-size: var(--fs-sm); text-align: left; }
+.record-row__more { flex: none; }
+.record-row .message__menu { left: auto; right: 0; }
 .record-row__delete:disabled { opacity: .35; }
 .dialog.records-delete-dialog { width: min(100%, 392px); }
 @media (prefers-reduced-motion: no-preference) {

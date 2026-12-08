@@ -68,7 +68,7 @@ export async function rebuildReviewProgress(entryId) {
   }
 
   const review = { level, nextDue, graduated }
-  await putEntry({ ...entry, review })
+  await putEntry({ ...entry, review }, { touch: false })
   return review
 }
 

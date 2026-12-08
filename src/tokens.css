@@ -4,9 +4,11 @@
   /* 颜色：一个主色加中性色 */
   --color-bg: #efe7d3;
   --color-surface: #f6f1e3;
+  --color-surface-2: #fbf8ef;
+  --color-press: #e7dec8;
   --color-text: #2c2925;
-  --color-text-soft: #7a7267;
-  --color-line: #dfd6c1;
+  --color-text-soft: #6a6257;
+  --color-line: color-mix(in srgb, #dfd6c1 55%, transparent);
   --color-outline: #dfd6c1;
   --color-primary: #4a6b5d;
   --color-on-primary: #ffffff;
@@ -15,12 +17,13 @@
   /* 字体：系统字体栈，不依赖外部字体 */
   --font-sans: system-ui, -apple-system, 'PingFang SC', 'Noto Sans SC',
     'Microsoft YaHei', sans-serif;
-  --font-serif: 'Iowan Old Style', Georgia, 'Times New Roman', serif;
+  --font-serif: ui-serif, 'New York', Georgia, 'Songti SC', 'Noto Serif SC', serif;
 
   /* 字号 */
   --fs-xs: 12px;
   --fs-sm: 14px;
   --fs-md: 16px;
+  --fs-mdlg: 18px;
   --fs-lg: 20px;
   --fs-xl: 28px;
 
@@ -38,6 +41,7 @@
   --icon-hit: 44px;
   --badge-size: 16px;
   --motion: 240ms;
+  --ease-out: cubic-bezier(.22,.61,.36,1);
 
   /* 第二格（抽屉）拉出来的宽度：屏幕的 80%，平板上最宽 420px */
   --drawer-w: min(80vw, 420px);
@@ -47,20 +51,41 @@
   --detail-max-h: 30vh;
 }
 
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --color-bg: #151412;
+  --color-surface: #24211d;
+  --color-surface-2: #24211d;
+  --color-press: #2c2926;
+  --color-text: #ebe7df;
+  --color-text-soft: #8f8a80;
+  --color-line: #33302b;
+  --color-outline: #33302b;
+  --color-primary: #86ad9c;
+  --color-on-primary: #11221b;
+  --color-scrim: rgba(0, 0, 0, 0.4);
+}
+
 @media (prefers-color-scheme: dark) {
-  :root {
-    --color-bg: #151412;
-    --color-surface: #1f1d1a;
-    --color-text: #ebe7df;
-    --color-text-soft: #8f8a80;
-    --color-line: #2c2a26;
-    --color-outline: #2c2a26;
-    --color-primary: #86ad9c;
-    --color-on-primary: #11221b;
-    --color-scrim: rgba(0, 0, 0, 0.4);
+  :root:not([data-theme='light']) {
+    color-scheme: dark;
+  --color-bg: #151412;
+  --color-surface: #24211d;
+  --color-surface-2: #24211d;
+  --color-press: #2c2926;
+  --color-text: #ebe7df;
+  --color-text-soft: #8f8a80;
+  --color-line: #33302b;
+  --color-outline: #33302b;
+  --color-primary: #86ad9c;
+  --color-on-primary: #11221b;
+  --color-scrim: rgba(0, 0, 0, 0.4);
   }
 }
 
+:root[data-theme='light'] {
+  color-scheme: light;
+}
 @media (prefers-reduced-motion: reduce) {
   :root {
     --motion: 0ms;

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'preact/hooks'
-import { getFirstTurnPrompt, getPersonalPrompt, setFirstTurnPrompt, setPersonalPrompt } from './ai.js'
+import { DEFAULT_FIRST_TURN_PROMPT, getFirstTurnPrompt, getPersonalPrompt, setFirstTurnPrompt, setPersonalPrompt } from './ai.js'
 import { S } from './strings.js'
 
 export function PromptSettings() {
@@ -33,6 +33,7 @@ export function PromptSettings() {
       <textarea id="first-turn-prompt" class="prompt-settings__field" rows={9}
         value={first} disabled={!loaded||busy}
         onInput={(e)=>setFirst(e.currentTarget.value)} />
+      <button type="button" class="icon-btn icon-btn--text" disabled={!loaded||busy} onClick={()=>setFirst(DEFAULT_FIRST_TURN_PROMPT)}>{S.restoreDefault}</button>
       <label class="prompt-settings__label" for="personal-prompt">{S.personalPromptLabel}</label>
       <div class="prompt-settings__note">{S.personalPromptNote}</div>
       <textarea id="personal-prompt" class="prompt-settings__field" rows={6}

@@ -1,3 +1,4 @@
+import { useEffect } from 'preact/hooks'
 import { createPortal } from 'preact/compat'
 
 /**
@@ -5,6 +6,15 @@ import { createPortal } from 'preact/compat'
  * 只有显式传入 onClose 时，点击遮罩本身才会关闭。
  */
 export function Modal({ children, onClose }) {
+  useEffect(() => {
+    if (!onClose) return
+    function onKeyDown(event) {
+      if (event.key === 'Escape') onClose()
+    }
+    document.addEventListener('keydown', onKeyDown)
+    return () => document.removeEventListener('keydown', onKeyDown)
+  }, [onClose])
+
   return createPortal(
     <div
       class="dialog-mask"

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'preact/hooks'
 import { S, fmt } from './strings.js'
-import { getSetting, storageInfo } from './storage.js'
+import { getSetting, setSetting, storageInfo } from './storage.js'
+import { applyTheme } from './theme.js'
 import {
   applyImport,
   daysSince,
@@ -12,7 +13,6 @@ import {
 import { clearAllData } from './clearData.js'
 import { ConfirmDialog, ErrorLine } from './Dialog.jsx'
 import { ModelSettings } from './ModelSettings.jsx'
-import { PrefsSettings } from './PrefsSettings.jsx'
 import { PromptSettings } from './PromptSettings.jsx'
 import { toUiError } from './uiError.js'
 import { Modal } from './Modal.jsx'
@@ -58,8 +58,9 @@ function clearSteps(counts) {
  * @param {import('./prefs.js').Prefs} p.prefs
  * @param {(name: string, value: any) => void} p.onPref
  */
-export function Settings({ onClose, prefs, onPref }) {
+export function Settings({ onClose, prefs, onPref, onDataChanged }) {
   const [lastExportAt, setLastExportAt] = useState(undefined)
+  const [themeMode, setThemeMode] = useState('system')
   const [busy, setBusy] = useState(false)
   const [doneMsg, setDoneMsg] = useState('')
   const [error, setError] = useState(null)
@@ -77,6 +78,7 @@ export function Settings({ onClose, prefs, onPref }) {
 
   useEffect(() => {
     refreshLastExport()
+    getSetting('theme').then((value) => setThemeMode(value || 'system')).catch(() => {})
   }, [])
 
   async function onExport() {
@@ -115,6 +117,7 @@ export function Settings({ onClose, prefs, onPref }) {
     setBusy(true)
     try {
       await applyImport(plan)
+      onDataChanged?.()
       setDoneMsg(fmt(S.importDone, { added: plan.added, skipped: plan.skipped }))
     } catch (err) {
       setError(toUiError(err, S.importFailed))
@@ -138,6 +141,7 @@ export function Settings({ onClose, prefs, onPref }) {
     setBusy(true)
     try {
       await clearAllData()
+      onDataChanged?.()
       setDoneMsg(S.clearDone)
     } catch (e) {
       setError(toUiError(e, S.clearFailed))
@@ -168,7 +172,6 @@ export function Settings({ onClose, prefs, onPref }) {
           <span class="row__value">{PERSIST_LABELS[storageInfo.persisted]}</span>
         </div>
 
-        <PrefsSettings prefs={prefs} onPref={onPref} />
 
         <ModelSettings />
 
@@ -212,6 +215,15 @@ export function Settings({ onClose, prefs, onPref }) {
         </div>
         {doneMsg && <div class="block block--soft">{doneMsg}</div>}
         <ErrorLine error={error} />
+
+        <div class="row">
+          <span>{S.themeTitle}</span>
+          <div class="opt-group" role="group" aria-label={S.themeTitle}>
+            <button type="button" aria-pressed={themeMode === 'system'} onClick={async () => { try { await setSetting('theme', 'system'); applyTheme('system'); setThemeMode('system') } catch (e) { setError(toUiError(e, S.secretFailed)) } }}>{S.themeFollow}</button>
+            <button type="button" aria-pressed={themeMode === 'light'} onClick={async () => { try { await setSetting('theme', 'light'); applyTheme('light'); setThemeMode('light') } catch (e) { setError(toUiError(e, S.secretFailed)) } }}>{S.themeLight}</button>
+            <button type="button" aria-pressed={themeMode === 'dark'} onClick={async () => { try { await setSetting('theme', 'dark'); applyTheme('dark'); setThemeMode('dark') } catch (e) { setError(toUiError(e, S.secretFailed)) } }}>{S.themeDark}</button>
+          </div>
+        </div>
 
         <div class="section-title">{S.sectionNotes}</div>
         <div class="block block--soft">

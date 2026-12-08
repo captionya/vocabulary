@@ -106,7 +106,6 @@ export function Review({ dueCount, currentBookId = null, onClose, onOpenChat, on
     }
     setResetNotice('')
     setPhase('definition')
-    onChanged?.()
   }
 
   async function markUnknown() {
