@@ -30,9 +30,8 @@ function preview(entry) {
   return value || S.recordExplained
 }
 
-export function Records({ onOpenEntry, dueCount = 0, onStartReview, onDueChanged, activeBookId = null, onOpenBooks, refreshKey = 0 }) {
+export function Records({ onOpenEntry, activeBookId = null, onDueChanged, refreshKey = 0, query = '' }) {
   const [entries, setEntries] = useState([])
-  const [query, setQuery] = useState('')
   const [target, setTarget] = useState(null)
   const [dialogStep, setDialogStep] = useState(0)
   const [counts, setCounts] = useState({ messages: 0, reviews: 0 })
@@ -115,28 +114,12 @@ export function Records({ onOpenEntry, dueCount = 0, onStartReview, onDueChanged
 
   return (
     <div class="records">
-      <div class="records__search">
-        <input
-          type="search"
-          value={query}
-          placeholder={S.recordsSearch}
-          aria-label={S.recordsSearch}
-          onInput={(event) => setQuery(event.currentTarget.value)}
-        />
-      </div>
-
-      <button type="button" class="records__bookshelf" onClick={onOpenBooks}>{S.booksShelfRow}</button>
-
-      <button type="button" class={dueCount === 0 ? "records__review is-done" : "records__review"} onClick={onStartReview}>
-        {dueCount > 0 ? fmt(S.reviewButtonDue, { n: dueCount }) : S.reviewButtonDone}
-      </button>
-
       {notice && <div class="records__notice" role="status">{notice}</div>}
 
       {scopedEntries.length === 0 ? (
-        <div class="records__empty">{S.recordsEmpty}</div>
+        <div class="list-empty">{S.recordsEmpty}</div>
       ) : visible.length === 0 ? (
-        <div class="records__empty">{S.recordsNoMatch}</div>
+        <div class="list-empty">{S.listNoMatch}</div>
       ) : (
         <div class="records__list">
           {visible.map((entry) => (
