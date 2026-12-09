@@ -296,6 +296,7 @@ export function App() {
   }
 
   const activeBook = books.find((book) => book.id === activeBookId) || null
+  const drawerWidth = getDrawerWidth()
 
   return (
     <div
@@ -307,7 +308,7 @@ export function App() {
     >
             <div
         class={dragging ? 'track track--dragging' : pane === 1 ? 'track track--open' : 'track'}
-        style={{ transform: 'translateX(clamp(0px, ' + ((pane === 1 ? getDrawerWidth() : 0) + dragX) + 'px, ' + getDrawerWidth() + 'px))' }}
+        style={{ transform: 'translateX(clamp(0px, ' + ((pane === 1 ? drawerWidth : 0) + dragX) + 'px, ' + drawerWidth + 'px))' }}
       >
         {/* 第一格：对话页 */}
         <section class="pane pane--chat">
