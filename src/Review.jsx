@@ -99,6 +99,7 @@ export function Review({ dueCount, currentBookId = null, onClose, onOpenChat, on
       if (result === 'unknown' || nextAttempt.hadUnknown) {
         setQueue((items) => {
           const rest = items.filter((item) => item.id !== current.id)
+          // Space the recheck by up to seven unanswered words; use the shorter gap when fewer remain.
           const insertAt = Math.min(RECHECK_GAP, rest.length)
           rest.splice(insertAt, 0, current)
           return rest
