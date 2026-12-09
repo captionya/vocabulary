@@ -255,9 +255,7 @@ export function Chat({entryId,dueCount=0,onOpenEntry,onOpenSettings,defaultBookI
           )}
           {!entryId && !readinessError && (
             <div class="chat__empty">
-              <div class="chat__empty-title">{S.chatEmpty}</div>
-              <div class="chat__empty-note">{S.chatEmptyNote}</div>
-              {dueCount>0 && <div class="chat__empty-due">{S.chatEmptyDue.replace('{n}',String(dueCount))}</div>}
+              <div class="chat__empty-line">{S.chatEmpty}</div>
             </div>
           )}
           {entryId && visibleMessages.map((message)=>(
@@ -273,7 +271,22 @@ export function Chat({entryId,dueCount=0,onOpenEntry,onOpenSettings,defaultBookI
             </div>
           )}
         </div>
-        {away && <button type="button" class="down-btn" onClick={()=>{const el=scrollRef.current;if(el)el.scrollTo({top:el.scrollHeight,behavior:'smooth'})}}>{running?S.replying:S.scrollDown}</button>}
+        {away && (
+          <button
+            type="button"
+            class={running ? 'down-btn down-btn--live' : 'down-btn'}
+            aria-label={running ? S.replying : S.scrollDown}
+            title={running ? S.replying : S.scrollDown}
+            onClick={() => {
+              const el = scrollRef.current
+              if (el) el.scrollTo({ top: el.scrollHeight, behavior: 'smooth' })
+            }}>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+              stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M6 10l6 6 6-6" />
+            </svg>
+          </button>
+        )}
       </div>
       {(notice || error) && (
         <div class="chat__feedback">
