@@ -253,3 +253,9 @@ button {
   background: var(--color-bg);
   box-shadow: 0 6px 24px rgba(0,0,0,.14);
 }
+
+
+.pane--chat .header,
+.pane--chat .composer { transition: opacity var(--motion) var(--ease-out); }
+.track--open .pane--chat .header,
+.track--open .pane--chat .composer { opacity: 0; }
