@@ -535,6 +535,8 @@
   .down-btn--live { animation: none; }
 }
 
+.bar-btn::after { content: ''; position: absolute; inset: calc(-1 * var(--sp-1)); }
+
 .bar-btn--send:disabled {
   opacity: 1;
   background: var(--color-press);
