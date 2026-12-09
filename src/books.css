@@ -19,6 +19,7 @@
 }
 .books__create input {
   min-width: 0;
+  min-height: var(--icon-hit);
   flex: 1;
   min-height: 42px;
   padding: 0 12px;
