@@ -61,6 +61,8 @@ export const S = {
   reviewFinishSummary: '本轮过关 {passed} 个，当前仍有 {remaining} 个到期',
   reviewLeft: '剩余 {n}',
   reviewClose: '结束复习',
+  reviewReadFailed: '没能读出复习数据，请再试一次',
+  reviewSaveFailed: '这次没有保存上，请再试一次',
   recordsEmpty: '还没有记录。',
   recordsSearch: '搜索单词、释义、原句或备注',
   recordsNoMatch: '没有找到匹配的记录。',

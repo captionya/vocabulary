@@ -45,6 +45,28 @@
   text-align: right;
   font-variant-numeric: tabular-nums;
 }
+
+/* 读取或保存失败时的一句话提示，成功时不出现 */
+.review-error {
+  flex: none;
+  margin: 0 var(--sp-4) var(--sp-2);
+  padding: var(--sp-2) var(--sp-3);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius);
+  background: var(--color-surface);
+  font-size: var(--fs-sm);
+  line-height: 1.6;
+}
+.review-error p { margin: 0; }
+.review-error details { margin-top: var(--sp-1); color: var(--color-text-soft); font-size: var(--fs-xs); }
+.review-error pre {
+  max-height: var(--detail-max-h);
+  margin: var(--sp-2) 0 0;
+  overflow: auto;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-size: var(--fs-xs);
+}
 .review-content {
   flex: 1;
   min-height: 0;
@@ -53,8 +75,14 @@
   flex-direction: column;
   align-items: center;
   justify-content: flex-start;
-  padding: clamp(20px, 4vh, 32px) var(--sp-4) calc(var(--sp-8) + env(safe-area-inset-bottom));
+  padding: clamp(20px, 4vh, 32px) var(--sp-4) var(--sp-6);
 }
+/* 释义页：正文自己滚，卡片撑满剩下的高度，底部交给固定的操作栏 */
+.review-content--definition {
+  overflow: hidden;
+  padding-bottom: var(--sp-2);
+}
+
 .review-intro, .review-finish {
   width: 100%;
   max-width: 420px;
@@ -167,13 +195,22 @@
   flex: none;
   width: 100%;
   max-width: 620px;
-  padding: 20px 18px 18px;
+  padding: 20px 18px 14px;
   border: 1px solid var(--color-line);
   border-radius: 18px;
   background: var(--color-surface);
-  box-shadow: var(--shadow-1, 0 6px 24px rgba(0,0,0,.14));
+}
+
+/* 卡片变成一整屏：标题行和"不认识"钉在卡片顶部，正文在中间滚 */
+.review-content--definition .review-definition {
+  flex: 0 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
 }
 .review-definition__top {
+  flex: none;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -211,6 +248,12 @@
   text-align: left;
 }
 .review-definition__body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  padding-right: var(--sp-1);
   font-size: var(--fs-md);
   overflow-wrap: anywhere;
 }
@@ -219,6 +262,7 @@
 .review-definition__body > :first-child { margin-top: 0; }
 .review-definition__body > :last-child { margin-bottom: 0; }
 .review-chat-link {
+  flex: none;
   display: block;
   width: 100%;
   border: 0;
@@ -228,21 +272,28 @@
   text-align: left;
   padding: 14px 0 0;
 }
-.review-actions {
-  display: block;
+/* 常驻操作栏：在滚动区之外，正文再长也不用往下翻 */
+.review-footer {
+  flex: none;
+  padding: var(--sp-3) var(--sp-4);
+  background: var(--color-bg);
+}
+.review-footer__inner {
   width: 100%;
   max-width: 620px;
-  padding-top: 16px;
+  margin: 0 auto;
 }
 .review-next {
   width: 100%;
-  min-height: 48px;
+  min-height: 52px;
+  touch-action: manipulation;
   border: 0;
-  border-radius: 14px;
+  border-radius: var(--radius);
   background: var(--color-primary);
   color: var(--color-on-primary);
   font-size: var(--fs-md);
 }
+.review-next:disabled { opacity: .5; }
 .review-finish { padding-top: 6vh; }
 .review-finish .review-title { font-size: var(--fs-lg); }
 .review-finish::before { margin-bottom: 18px; }
