@@ -132,15 +132,15 @@ export function App() {
   const searchAutoFocus = useRef(false)
 
   useEffect(() => {
-    if (pane === 0) { setSearchOpen(false); setQuery('') }
+    if (pane === 0) { searchAutoFocus.current = false; setSearchOpen(false); setQuery('') }
   }, [pane])
 
   useEffect(() => {
-    if (recordsView === 'shelf' || activeBookId) { setSearchOpen(false); setQuery('') }
+    if (recordsView === 'shelf' || activeBookId) { searchAutoFocus.current = false; setSearchOpen(false); setQuery('') }
   }, [recordsView, activeBookId])
 
   function toggleSearch() {
-    if (searchOpen) { setSearchOpen(false); setQuery('') }
+    if (searchOpen) { searchAutoFocus.current = false; setSearchOpen(false); setQuery('') }
     else { searchAutoFocus.current = true; setSearchOpen(true) }
   }
 
@@ -307,7 +307,7 @@ export function App() {
     >
             <div
         class={dragging ? 'track track--dragging' : pane === 1 ? 'track track--open' : 'track'}
-        style={{ transform: 'translateX(max(0%, min(var(--drawer-w), calc(' + (pane === 1 ? 'var(--drawer-w)' : '0%') + ' + ' + dragX + 'px))))' }}
+        style={{ transform: 'translateX(clamp(0px, ' + ((pane === 1 ? getDrawerWidth() : 0) + dragX) + 'px, ' + getDrawerWidth() + 'px))' }}
       >
         {/* 第一格：对话页 */}
         <section class="pane pane--chat">
