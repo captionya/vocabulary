@@ -27,7 +27,7 @@
   background: var(--color-surface);
   color: var(--color-text);
   font: inherit;
-  font-size: var(--fs-sm);
+  font-size: var(--fs-input);
 }
 .books__create button,
 .books__actions button {
@@ -57,9 +57,11 @@
   display: flex;
   align-items: center;
   gap: var(--sp-2);
-  padding: var(--sp-3) 0;
-  border-bottom: 1px solid var(--color-line);
+  padding: var(--sp-1) 0;
+  border: 0;
+  border-radius: var(--row-radius);
 }
+.books__item:active { background: var(--color-press); }
 .books__open {
   min-width: 0;
   flex: 1;
@@ -77,14 +79,24 @@
   overflow: hidden;
   color: var(--color-text);
   font-family: var(--font-serif);
-  font-size: var(--fs-lg);
+  font-size: var(--fs-row-word);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 .books__count {
   color: var(--color-text-soft);
-  font-size: var(--fs-xs);
+  font-size: var(--fs-row-note);
 }
 .books__actions { display: flex; gap: 5px; }
 .books__actions button { min-height: 34px; }
 .books__actions .books__delete { color: var(--color-text-soft); }
+
+.books__actions button {
+  min-height: var(--btn-sm-h);
+  padding: 0 var(--sp-2);
+  border: 0;
+  background: transparent;
+  color: var(--color-text-soft);
+  font-size: var(--fs-xs);
+}
+.books__create button { min-height: var(--search-h); }
