@@ -102,4 +102,6 @@
   color: var(--color-text-soft);
   font-size: var(--fs-xs);
 }
-.books__create button { min-height: var(--search-h); }
+.books__create button { position: relative; min-height: var(--search-h); }
+.books__actions button::after,
+.books__create button::after { content: ''; position: absolute; inset: calc(-1 * var(--sp-2)); }
