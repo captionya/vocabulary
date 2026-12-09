@@ -10,6 +10,7 @@ import { Review } from './Review.jsx'
 import { Books } from './Books.jsx'
 import { PREF_DEFAULTS, loadPrefs, savePref } from './prefs.js'
 import './backup.css'
+import './drawer.css'
 
 // 手势参数
 const EDGE_GUARD = 20 // 从屏幕最左边缘约 20px 内开始的触摸不识别
@@ -53,6 +54,53 @@ function GearIcon() {
   )
 }
 
+
+function SearchIcon() {
+  return (
+    <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1.7" stroke-linecap="round" aria-hidden="true">
+      <circle cx="11" cy="11" r="6.2" />
+      <path d="M15.6 15.6 20 20" />
+    </svg>
+  )
+}
+function NavChatIcon() {
+  return (
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M10.4 4.2h6.2A3.2 3.2 0 0 1 20 7.4v4.2a3.2 3.2 0 0 1-3.2 3.2h-1" />
+      <path d="M4 9.4A3 3 0 0 1 7 6.4h4.6a3 3 0 0 1 3 3v4.2a3 3 0 0 1-3 3H7.9L4 19.6z" />
+    </svg>
+  )
+}
+function NavReviewIcon() {
+  return (
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1.6" stroke-linejoin="round" aria-hidden="true">
+      <rect x="4.2" y="6.6" width="8.4" height="10.6" rx="2" transform="rotate(-14 8.4 11.9)" />
+      <rect x="10.6" y="6.2" width="8.4" height="10.6" rx="2" transform="rotate(10 14.8 11.5)" />
+    </svg>
+  )
+}
+function NavShelfIcon() {
+  return (
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M12 4 20 8.1 12 12.2 4 8.1z" />
+      <path d="M4 12.2 12 16.3 20 12.2" />
+      <path d="M4 16.2 12 20.3 20 16.2" />
+    </svg>
+  )
+}
+function getDrawerWidth() {
+  const probe = document.createElement('div')
+  probe.style.cssText = 'position:fixed;visibility:hidden;width:var(--drawer-w);'
+  document.body.appendChild(probe)
+  const width = probe.getBoundingClientRect().width
+  probe.remove()
+  return width
+}
+
 export function App() {
   /** 0 = 只看第一格（对话页），1 = 第二格（记录页）被拉出来 */
   const [pane, setPane] = useState(0)
@@ -69,6 +117,8 @@ export function App() {
   const [books, setBooks] = useState([])
   const [activeBookId, setActiveBookId] = useState(null)
   const [recordsView, setRecordsView] = useState('records')
+  const [searchOpen, setSearchOpen] = useState(false)
+  const [query, setQuery] = useState('')
   const [newEntryBookId, setNewEntryBookId] = useState(null)
   const [readinessKey, setReadinessKey] = useState(0)
   const [dragX, setDragX] = useState(0)
@@ -78,6 +128,21 @@ export function App() {
   const start = useRef(null)
   const viewportRef = useRef(null)
   const draggingRef = useRef(false)
+  const searchInputRef = useRef(null)
+  const searchAutoFocus = useRef(false)
+
+  useEffect(() => {
+    if (pane === 0) { setSearchOpen(false); setQuery('') }
+  }, [pane])
+
+  useEffect(() => {
+    if (recordsView === 'shelf' || activeBookId) { setSearchOpen(false); setQuery('') }
+  }, [recordsView, activeBookId])
+
+  function toggleSearch() {
+    if (searchOpen) { setSearchOpen(false); setQuery('') }
+    else { searchAutoFocus.current = true; setSearchOpen(true) }
+  }
 
   async function refreshBooks() {
     try { setBooks(await getBooks()) } catch (_) { setBooks([]) }
@@ -204,7 +269,7 @@ export function App() {
     const dx = t.clientX - s.x
     const dy = t.clientY - s.y
     if (wasDragging) {
-      const drawerW = Math.min(window.innerWidth * 0.8, 420)
+      const drawerW = getDrawerWidth()
       const sel = window.getSelection()
       const guarded = Date.now() - s.time > LONG_PRESS_MS || (sel && sel.toString())
       const fast = Math.abs(dx) / Math.max(1, Date.now() - s.time) > 0.35
@@ -242,7 +307,7 @@ export function App() {
     >
             <div
         class={dragging ? 'track track--dragging' : pane === 1 ? 'track track--open' : 'track'}
-        style={{ transform: 'translateX(clamp(0px, ' + ((pane === 1 ? Math.min(window.innerWidth * 0.8, 420) : 0) + dragX) + 'px, ' + Math.min(window.innerWidth * 0.8, 420) + 'px))' }}
+        style={{ transform: 'translateX(max(0%, min(var(--drawer-w), calc(' + (pane === 1 ? 'var(--drawer-w)' : '0%') + ' + ' + dragX + 'px))))' }}
       >
         {/* 第一格：对话页 */}
         <section class="pane pane--chat">
@@ -281,22 +346,54 @@ export function App() {
 
         {/* 第二格：记录页（抽屉） */}
         <section class="pane pane--records">
-          <div class="header header--plain">
-            <div class="header__record-left">
-              {(recordsView === 'shelf' || activeBook) && (
-                <button type="button" class="header__back" aria-label={recordsView === 'shelf' ? S.bookBack : S.bookShelfBack}
-                  onClick={() => {
-                    if (recordsView === 'shelf') setRecordsView('records')
-                    else { setActiveBookId(null); setRecordsView('shelf') }
-                  }}>‹</button>
-              )}
-              <span class="header__title">{recordsView === 'shelf' ? S.booksTitle : activeBook?.name || S.recordsTitle}</span>
+          {recordsView === 'shelf' || activeBookId ? (
+            <div class="drawer-head drawer-head--sub">
+              <button type="button" class="icon-btn"
+                aria-label={recordsView === 'shelf' ? S.bookBack : S.bookShelfBack}
+                onClick={() => {
+                  if (recordsView === 'shelf') setRecordsView('records')
+                  else { setActiveBookId(null); setRecordsView('shelf') }
+                }}>
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                  stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M14.5 5.5 8 12l6.5 6.5" />
+                </svg>
+              </button>
+              <span class="drawer-head__title">
+                {recordsView === 'shelf' ? S.booksTitle : activeBook?.name}
+              </span>
+              <span class="drawer-head__sp" />
             </div>
-            <button type="button" class="icon-btn" aria-label={S.newEntry} onClick={() => newEntry({ bookId: null })}>
-              <NewIcon />
-            </button>
-          </div>
-          <div class="content">
+          ) : (
+            <div class="drawer-head">
+              <span class="drawer-head__brand">{S.appWordmark}</span>
+              <button type="button" class="icon-btn" aria-label={S.searchToggle}
+                aria-expanded={searchOpen} onClick={toggleSearch}>
+                <SearchIcon />
+              </button>
+            </div>
+          )}
+
+          {searchOpen && !activeBookId && recordsView === 'records' && (
+            <div class="drawer-search">
+              <SearchIcon />
+              <input
+                ref={(el) => {
+                  searchInputRef.current = el
+                  if (el && searchAutoFocus.current) {
+                    searchAutoFocus.current = false
+                    el.focus()
+                  }
+                }}
+                type="search"
+                value={query}
+                aria-label={S.recordsSearch}
+                placeholder={S.recordsSearch}
+                onInput={(event) => setQuery(event.currentTarget.value)} />
+            </div>
+          )}
+
+          <div class={recordsView === 'shelf' || activeBookId ? 'content' : 'content content--drawer'}>
             {recordsView === 'shelf' ? (
               <Books
                 onClose={() => setRecordsView('records')}
@@ -304,15 +401,35 @@ export function App() {
                 onChanged={() => { refreshBooks(); refreshReviewDue() }}
               />
             ) : (
-              <Records
-                dueCount={reviewDue}
-                activeBookId={activeBookId}
-                onOpenBooks={() => setRecordsView('shelf')}
-                onStartReview={() => setReviewOpen(true)}
-                onDueChanged={refreshReviewDue}
-                refreshKey={recordsKey}
-                onOpenEntry={(id) => { setEntryId(id); setPane(0) }}
-              />
+              <div class="drawer-main">
+                <nav class="drawer-nav">
+                  <button type="button" class="nav-item"
+                    onClick={() => { setPane(0); newEntry() }}>
+                    <NavChatIcon />
+                    <span class="nav-item__label">{S.navNew}</span>
+                  </button>
+                  <button type="button" class="nav-item"
+                    aria-label={S.navReview}
+                    onClick={() => setReviewOpen(true)}>
+                    <NavReviewIcon />
+                    <span class="nav-item__label">{S.navReview}</span>
+                    {reviewDue > 0 && <span class="nav-item__count">{reviewDue}</span>}
+                  </button>
+                  <button type="button" class="nav-item"
+                    onClick={() => setRecordsView('shelf')}>
+                    <NavShelfIcon />
+                    <span class="nav-item__label">{S.navShelf}</span>
+                  </button>
+                </nav>
+                <div class="drawer-sec">{S.recordsSection}</div>
+                <Records
+                  query={query}
+                  activeBookId={activeBookId}
+                  onDueChanged={refreshReviewDue}
+                  refreshKey={recordsKey}
+                  onOpenEntry={(id) => { setEntryId(id); setPane(0) }}
+                />
+              </div>
             )}
           </div>
           <div class="footer">
