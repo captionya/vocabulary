@@ -3,7 +3,7 @@ import { Markdown } from './Markdown.jsx'
 import { getAllEntries, getBooks, getEntriesDue, newId, todayLocal } from './storage.js'
 import { recordDueAnswer, recordFreeAnswer, resetReviewProgress } from './review.js'
 import { toUiError } from './uiError.js'
-import { S } from './strings.js'
+import { S, fmt } from './strings.js'
 import './review.css'
 
 const RECHECK_GAP = 7
@@ -98,11 +98,7 @@ export function Review({ dueCount, currentBookId = null, onClose, onOpenChat, on
   }
 
   function startFree() {
-    const explained = scopeEntries.filter((entry) => entry.status === 'explained')
-    const rows = allSelected
-      ? explained
-      : explained.filter((entry) => selectedBooks.includes(entry.bookId))
-    begin(shuffleEntries(rows), 'free')
+    begin(shuffleEntries(scopePool), 'free')
   }
 
   async function choose(result) {
@@ -139,7 +135,7 @@ export function Review({ dueCount, currentBookId = null, onClose, onOpenChat, on
           })
         }
       }
-      setResetNotice('')
+      setResetNotice(mode === 'free' && result === 'unknown' ? S.reviewFreeResetNote : '')
       setPhase('definition')
     } catch (e) {
       reportError(e, S.reviewSaveFailed)
@@ -188,11 +184,21 @@ export function Review({ dueCount, currentBookId = null, onClose, onOpenChat, on
   }
 
   const progress = total ? Math.min(100, (passed / total) * 100) : 0
+  const explainedPool = scopeEntries.filter((entry) => entry.status === 'explained')
+  const scopePool = allSelected ? explainedPool : explainedPool.filter((entry) => selectedBooks.includes(entry.bookId))
 
   return (
     <div class="review-screen">
       <div class="review-header">
-        <button type="button" class="review-close" aria-label={S.close} onClick={onClose}>×</button>
+        {phase === 'scope' ? (
+          <button type="button" class="review-back" aria-label={S.reviewBack} onClick={() => setPhase('intro')}>
+            <span class="review-back__arrow" />
+          </button>
+        ) : (
+          <button type="button" class="review-close" aria-label={S.reviewExit} onClick={onClose}>
+            <span class="review-close__x" />
+          </button>
+        )}
         {phase !== 'intro' && phase !== 'scope' && phase !== 'finish' ? (
           <>
             <div class="review-progress"><span style={{ width: progress + '%' }} /></div>
@@ -213,37 +219,64 @@ export function Review({ dueCount, currentBookId = null, onClose, onOpenChat, on
         </div>
       )}
 
-      <div class={phase === 'definition' && current ? 'review-content review-content--definition' : 'review-content'}>
+      <div class={phase === 'definition' && current
+        ? 'review-content review-content--definition'
+        : phase === 'scope'
+          ? 'review-content review-content--scope'
+          : 'review-content'}>
         {phase === 'intro' && (
           <div class="review-intro">
             <h1 class="review-title">{S.reviewTitle}</h1>
             <div class="review-subtitle">{dueCount === 0 ? S.reviewDoneToday : S.reviewDueCount.replace('{n}', String(dueCount))}</div>
-            <button type="button" class="review-primary" disabled={dueCount === 0} onClick={startDue}>{S.reviewStart}</button>
-            <button type="button" class="review-secondary" onClick={openScope}>{S.reviewFreeStart}</button>
+            <div class="review-actions">
+              <button type="button" class="review-primary" disabled={dueCount === 0} onClick={startDue}>{S.reviewStart}</button>
+              <button type="button" class="review-outline" onClick={openScope}>{S.reviewFreeStart}</button>
+            </div>
           </div>
         )}
 
         {phase === 'scope' && (
           <div class="review-scope">
-            <h1 class="review-title">{S.reviewFreeTitle}</h1>
-            <label class="review-scope__row review-scope__row--all">
-              <input type="checkbox" checked={allSelected} onChange={(event) => setAllSelected(event.currentTarget.checked)} />
-              <span>{S.reviewScopeAll}</span>
-            </label>
-            {scopeBooks.map((book) => (
-              <label class="review-scope__row" key={book.id}>
-                <input
-                  type="checkbox"
-                  checked={allSelected || selectedBooks.includes(book.id)}
-                  disabled={allSelected}
-                  onChange={(event) => setSelectedBooks((rows) => event.currentTarget.checked ? [...rows, book.id] : rows.filter((id) => id !== book.id))}
-                />
-                <span>{book.name} · {S.bookCount.replace('{n}', String(scopeCounts[book.id] || 0))}</span>
-                {allSelected && <span class="review-scope__included">{S.reviewScopeIncluded}</span>}
-              </label>
-            ))}
-            <button type="button" class="review-primary" disabled={!allSelected && selectedBooks.length === 0} onClick={startFree}>{S.reviewStart}</button>
-            <button type="button" class="review-secondary" onClick={() => setPhase('intro')}>{S.cancel}</button>
+            <div class="review-scope__head">
+              <h1 class="review-title review-title--left">{S.reviewFreeTitle}</h1>
+              <div class="review-scope__desc">{S.reviewFreeDesc}</div>
+            </div>
+            <div class="review-scope__list">
+              <button
+                type="button"
+                class={allSelected ? 'review-scope__row is-on' : 'review-scope__row'}
+                aria-pressed={allSelected}
+                onClick={() => { setAllSelected(true); setSelectedBooks([]) }}
+              >
+                <span class="review-scope__name">{S.reviewScopeAll}</span>
+                <span class="review-scope__count">{fmt(S.bookCount, { n: String(explainedPool.length) })}</span>
+                <span class="review-scope__check" aria-hidden="true" />
+              </button>
+              {scopeBooks.map((book) => {
+                const selected = !allSelected && selectedBooks.includes(book.id)
+                return (
+                  <button
+                    type="button"
+                    class={selected ? 'review-scope__row is-on' : 'review-scope__row'}
+                    aria-pressed={selected}
+                    onClick={() => {
+                      if (allSelected) {
+                        setAllSelected(false)
+                        setSelectedBooks([book.id])
+                      } else {
+                        setSelectedBooks((rows) => rows.includes(book.id)
+                          ? rows.filter((id) => id !== book.id)
+                          : [...rows, book.id])
+                      }
+                    }}
+                  >
+                    <span class="review-scope__name">{book.name}</span>
+                    <span class="review-scope__count">{fmt(S.bookCount, { n: String(scopeCounts[book.id] || 0) })}</span>
+                    <span class="review-scope__check" aria-hidden="true" />
+                  </button>
+                )
+              })}
+            </div>
           </div>
         )}
 
@@ -286,6 +319,15 @@ export function Review({ dueCount, currentBookId = null, onClose, onOpenChat, on
         <div class="review-footer">
           <div class="review-footer__inner">
             <button type="button" class="review-next" disabled={busy} onClick={next}>{queue.length ? S.reviewNext : S.reviewFinish}</button>
+          </div>
+        </div>
+      )}
+      {phase === 'scope' && (
+        <div class="review-footer">
+          <div class="review-footer__inner">
+            <button type="button" class="review-next" disabled={scopePool.length === 0} onClick={startFree}>
+              {scopePool.length ? fmt(S.reviewStartCount, { n: String(scopePool.length) }) : S.reviewScopeNone}
+            </button>
           </div>
         </div>
       )}
