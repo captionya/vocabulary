@@ -267,7 +267,6 @@ export function Chat({entryId,dueCount=0,onOpenEntry,onOpenSettings,defaultBookI
           {running && (
             <div class="message message--assistant">
               {live?.content ? <Markdown value={live.content} /> : <div class="skeleton"><span /><span /><span /></div>}
-              <div class="message__model">{S.replying}</div>
             </div>
           )}
         </div>
