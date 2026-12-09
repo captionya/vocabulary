@@ -1,10 +1,20 @@
 /**
- * 界面文案：名称 → 中文。
+ * 界面文案：名称 → 文案。
  * 组件里不直接写文字，一律从这里取。
  * 带 {名字} 的文案用 fmt() 填值。
  */
 export const S = {
-  chatEmpty: '从一个词开始，也可以直接提出问题。',
+  chatEmpty: 'Which word are you looking up?',
+  appWordmark: 'vocabulary',
+  searchToggle: '搜索',
+  recordsSection: '词条',
+  navNew: '新对话',
+  navReview: '复习',
+  navShelf: '书架',
+  promptClear: '清空',
+  listNoMatch: '没有找到匹配的词。',
+  userNote: '输入单词或词组，就会得到解释并自动存成卡片；之后到复习里按遗忘曲线回顾。',
+
   chatEmptyNote: '解释、追问和补充语境，都在同一段对话里。',
   chatEmptyDue: '今天有 {n} 个词到期',
   booksTitle: '书架',
@@ -69,7 +79,7 @@ export const S = {
   reviewReadFailed: '没能读出复习数据，请再试一次',
   reviewSaveFailed: '这次没有保存上，请再试一次',
   recordsEmpty: '还没有记录。',
-  recordsSearch: '搜索单词、释义、原句或备注',
+  recordsSearch: '搜索单词、释义或原句',
   recordsNoMatch: '没有找到匹配的记录。',
   recordsLoadFailed: '读取记录失败',
   deleteCountFailed: '无法读取删除数量，请重试',
@@ -113,7 +123,7 @@ export const S = {
   restoreDefault: '恢复默认',
   saving: '保存中…',
   sectionData: '数据',
-  sectionNotes: '说明',
+  sectionNotes: '使用说明',
   themeTitle: '外观',
   themeFollow: '跟随系统',
   themeLight: '浅色',
@@ -204,10 +214,10 @@ export const S = {
   typeWord: '单词',
   typeSentence: '句子',
   typeSwitch: '切换类型',
-  inputPlaceholder: '输入单词、词组，或直接开始聊天',
+  inputPlaceholder: 'Type a word or phrase',
   modelForChat: '本次对话使用的模型',
   keyMissing: '未填 key',
-  composerBusy: '正在回复…',
+  composerBusy: 'Replying…',
   enterToSend: '按 Enter 发送，Shift + Enter 换行',
   entryAlreadyRunning: '这段对话正在生成中',
   send: '发送',
