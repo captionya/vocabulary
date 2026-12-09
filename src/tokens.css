@@ -62,6 +62,8 @@
   --list-empty-min-h: 130px;
   --dialog-max-w: 392px;
   --shadow-float: 0 2px 10px rgba(0, 0, 0, 0.08);
+  --empty-offset-y: 14vh;
+  --down-pulse-duration: 1.8s;
 
   /* 其他 */
   --radius: 12px;
