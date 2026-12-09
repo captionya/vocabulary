@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'preact/hooks'
 import { S } from './strings.js'
-import { StorageError, initStorage, onStorageEvent } from './storage.js'
+import { StorageError, getSetting, initStorage, onStorageEvent } from './storage.js'
+import { applyTheme } from './theme.js'
 import './gate.css'
 
 /** 单页提示：一句话原因 + 可选按钮 + 可展开的详情 */
@@ -57,7 +58,11 @@ export function StorageGate({ children }) {
       else if (event === 'stale') setPhase('stale')
     })
     initStorage()
-      .then(() => setPhase('ready'))
+      .then(() => getSetting('theme'))
+      .then((value) => {
+        applyTheme(value || 'system')
+        setPhase('ready')
+      })
       .catch((e) => {
         setFailure(e)
         setPhase(e instanceof StorageError ? e.kind : 'open')

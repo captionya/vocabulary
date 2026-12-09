@@ -30,7 +30,7 @@ function preview(entry) {
   return value || S.recordExplained
 }
 
-export function Records({ onOpenEntry, dueCount = 0, onStartReview, onDueChanged, activeBookId = null, onOpenBooks }) {
+export function Records({ onOpenEntry, dueCount = 0, onStartReview, onDueChanged, activeBookId = null, onOpenBooks, refreshKey = 0 }) {
   const [entries, setEntries] = useState([])
   const [query, setQuery] = useState('')
   const [target, setTarget] = useState(null)
@@ -38,6 +38,7 @@ export function Records({ onOpenEntry, dueCount = 0, onStartReview, onDueChanged
   const [counts, setCounts] = useState({ messages: 0, reviews: 0 })
   const [deleting, setDeleting] = useState(false)
   const [notice, setNotice] = useState('')
+  const [menuId, setMenuId] = useState(null)
 
   async function refresh() {
     try {
@@ -48,10 +49,8 @@ export function Records({ onOpenEntry, dueCount = 0, onStartReview, onDueChanged
     }
   }
 
-  useEffect(() => {
-    refresh()
-    return subscribe('*', refresh)
-  }, [])
+  useEffect(() => { return subscribe('*', refresh) }, [])
+  useEffect(() => { refresh() }, [refreshKey])
 
   const scopedEntries = useMemo(() => activeBookId ? entries.filter((entry) => entry.bookId === activeBookId) : entries, [entries, activeBookId])
 
@@ -149,19 +148,25 @@ export function Records({ onOpenEntry, dueCount = 0, onStartReview, onDueChanged
                 </span>
                 <span class="record-row__preview">{preview(entry)}</span>
               </button>
-              {activeBookId && <button type="button" class="record-row__move" onClick={() => moveOut(entry)}>{S.bookMoveOut}</button>}
-              {entry.status === 'explained' && <button type="button" class="record-row__unknown" onClick={async () => {
-                const ok = await resetReviewProgress(entry.id)
-                if (ok) { setNotice(S.reviewResetNotice); onDueChanged?.() }
-              }}>{S.reviewManualUnknown}</button>}
-              <button
-                type="button"
-                class="record-row__delete"
-                aria-label={fmt(S.recordDeleteLabel, { word: entry.word })}
-                title={S.recordDelete}
-                disabled={deleting || isRunning(entry.id)}
-                onClick={() => askDelete(entry)}
-              >×</button>
+              <div class="message__menu-wrap">
+                <button type="button" class="icon-btn record-row__more" aria-label={S.morePlus} title={S.morePlus}
+                  aria-expanded={menuId === entry.id} onClick={() => setMenuId(menuId === entry.id ? null : entry.id)}>⋯</button>
+                {menuId === entry.id && (
+                  <>
+                    <button type="button" class="message__menu-dismiss" aria-label={S.close} onClick={() => setMenuId(null)} />
+                    <div class="message__menu">
+                      {activeBookId && <button type="button" aria-label={S.bookMoveOut} title={S.bookMoveOut} onClick={() => { setMenuId(null); moveOut(entry) }}>{S.bookMoveOut}</button>}
+                      {entry.status === 'explained' && <button type="button" aria-label={S.reviewManualUnknown} title={S.reviewManualUnknown} onClick={async () => {
+                        setMenuId(null)
+                        const ok = await resetReviewProgress(entry.id)
+                        if (ok) { setNotice(S.reviewResetNotice); onDueChanged?.() }
+                      }}>{S.reviewManualUnknown}</button>}
+                      <button type="button" class="record-row__delete" aria-label={fmt(S.recordDeleteLabel, { word: entry.word })} title={S.recordDelete}
+                        disabled={deleting || isRunning(entry.id)} onClick={() => { setMenuId(null); askDelete(entry) }}>{S.recordDelete}</button>
+                    </div>
+                  </>
+                )}
+              </div>
             </div>
           ))}
         </div>

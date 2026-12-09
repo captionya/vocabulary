@@ -1,9 +1,12 @@
-import { useRef, useState } from 'preact/hooks'
+import { useEffect, useRef, useState } from 'preact/hooks'
 import { Markdown } from './Markdown.jsx'
 import { getAllEntries, getBooks, getEntriesDue, newId, todayLocal } from './storage.js'
 import { recordDueAnswer, recordFreeAnswer, resetReviewProgress } from './review.js'
+import { toUiError } from './uiError.js'
 import { S } from './strings.js'
 import './review.css'
+
+const RECHECK_GAP = 7
 
 function shuffleEntries(rows) {
   const result = [...rows]
@@ -32,6 +35,22 @@ export function Review({ dueCount, currentBookId = null, onClose, onOpenChat, on
   const [remaining, setRemaining] = useState(0)
   const [emptyNotice, setEmptyNotice] = useState('')
 
+  /** 点击后正在写库：防止连点重复记日志、重复加过关数 */
+  const [busy, setBusy] = useState(false)
+  const busyRef = useRef(false)
+  /** 释义正文的滚动容器，换词时回到顶部 */
+  const bodyRef = useRef(null)
+  /** 读取或保存失败时的提示；null 表示没有错误 */
+  const [error, setError] = useState(null)
+
+  function lock() { busyRef.current = true; setBusy(true) }
+  function unlock() { busyRef.current = false; setBusy(false) }
+  function reportError(e, fallback) { setError(toUiError(e, fallback)) }
+
+  useEffect(() => {
+    if (bodyRef.current) bodyRef.current.scrollTop = 0
+  }, [current?.id, phase])
+
   function begin(rows, nextMode) {
     const ordered = nextMode === 'due'
       ? [...rows].sort((a, b) => (a.review?.nextDue || '').localeCompare(b.review?.nextDue || '') || (a.createdAt || 0) - (b.createdAt || 0))
@@ -49,12 +68,18 @@ export function Review({ dueCount, currentBookId = null, onClose, onOpenChat, on
   }
 
   async function startDue() {
-    const rows = await getEntriesDue(todayLocal(), currentBookId ? { bookId: currentBookId } : {})
-    begin(rows, 'due')
+    setError(null)
+    try {
+      const rows = await getEntriesDue(todayLocal(), currentBookId ? { bookId: currentBookId } : {})
+      begin(rows, 'due')
+    } catch (e) {
+      reportError(e, S.reviewReadFailed)
+    }
   }
 
   async function openScope() {
     setPhase('scope')
+    setError(null)
     try {
       const [entries, bookRows] = await Promise.all([getAllEntries(), getBooks()])
       setScopeEntries(entries)
@@ -63,7 +88,9 @@ export function Review({ dueCount, currentBookId = null, onClose, onOpenChat, on
         if (entry.status === 'explained' && entry.bookId) counts[entry.bookId] = (counts[entry.bookId] || 0) + 1
         return counts
       }, {}))
-    } catch (_) {
+    } catch (e) {
+      // 读不出来就说读不出来，不能显示成"还没有可复习的词"
+      reportError(e, S.reviewReadFailed)
       setScopeEntries([])
       setScopeBooks([])
       setScopeCounts({})
@@ -79,47 +106,64 @@ export function Review({ dueCount, currentBookId = null, onClose, onOpenChat, on
   }
 
   async function choose(result) {
-    if (!current) return
-    const previous = attemptsRef.current[current.id] || { hadUnknown: false, consecutiveKnown: 0 }
-    const outcome = mode === 'due'
-      ? await recordDueAnswer(current.id, sessionId, result, previous)
-       : await recordFreeAnswer(current.id, sessionId, result, previous)
-    if (outcome.missing) return
+    if (!current || busyRef.current) return
+    lock()
+    setError(null)
+    try {
+      const previous = attemptsRef.current[current.id] || { hadUnknown: false, consecutiveKnown: 0 }
+      const outcome = mode === 'due'
+        ? await recordDueAnswer(current.id, sessionId, result, previous)
+        : await recordFreeAnswer(current.id, sessionId, result, previous)
 
-    const nextAttempt = outcome.attempt
-    const passedNow = outcome.passed
-
-    if (passedNow) {
-      setPassed((n) => n + 1)
-      const next = { ...attemptsRef.current }; delete next[current.id]; attemptsRef.current = next
-    } else {
-      attemptsRef.current = { ...attemptsRef.current, [current.id]: nextAttempt }
-      if (result === 'unknown' || nextAttempt.hadUnknown) {
-        setQueue((items) => {
-          const rest = items.filter((item) => item.id !== current.id)
-          const onlyUnknownLeft = rest.length > 0 && rest.every((item) => attemptsRef.current[item.id]?.hadUnknown)
-          const insertAt = onlyUnknownLeft ? 0 : Math.min(3, rest.length)
-          rest.splice(insertAt, 0, current)
-          return rest
-        })
+      if (outcome.missing) {
+        // 这个词在本轮开始后被删掉了：直接跳过，别让按钮点成死键
+        await advance()
+        return
       }
-    }
-    setResetNotice('')
-    setPhase('definition')
-    onChanged?.()
+
+      const nextAttempt = outcome.attempt
+      const passedNow = outcome.passed
+
+      if (passedNow) {
+        setPassed((n) => n + 1)
+        const rest = { ...attemptsRef.current }; delete rest[current.id]; attemptsRef.current = rest
+      } else {
+        attemptsRef.current = { ...attemptsRef.current, [current.id]: nextAttempt }
+        if (result === 'unknown' || nextAttempt.hadUnknown) {
+          setQueue((items) => {
+            const rest = items.filter((item) => item.id !== current.id)
+            // Space the recheck by up to seven unanswered words; use the shorter gap when fewer remain.
+            const insertAt = Math.min(RECHECK_GAP, rest.length)
+            rest.splice(insertAt, 0, current)
+            return rest
+          })
+        }
+      }
+      setResetNotice('')
+      setPhase('definition')
+    } catch (e) {
+      reportError(e, S.reviewSaveFailed)
+    } finally { unlock() }
   }
 
   async function markUnknown() {
-    if (!current) return
-    const ok = await resetReviewProgress(current.id)
-    if (!ok) return
-    const next = { ...attemptsRef.current }; delete next[current.id]; attemptsRef.current = next
-    setQueue((items) => items.filter((item) => item.id !== current.id))
-    setResetNotice(S.reviewResetNotice)
-    onChanged?.()
+    if (!current || busyRef.current) return
+    lock()
+    setError(null)
+    try {
+      const ok = await resetReviewProgress(current.id)
+      if (!ok) return
+      const rest = { ...attemptsRef.current }; delete rest[current.id]; attemptsRef.current = rest
+      setQueue((items) => items.filter((item) => item.id !== current.id))
+      setResetNotice(S.reviewResetNotice)
+      onChanged?.()
+    } catch (e) {
+      reportError(e, S.reviewSaveFailed)
+    } finally { unlock() }
   }
 
-  async function next() {
+  /** 切到队列里的下一个词；队列空了就收尾。调用方负责加锁。 */
+  async function advance() {
     if (queue.length) {
       setCurrent(queue[0])
       setQueue((items) => items.slice(1))
@@ -136,6 +180,13 @@ export function Review({ dueCount, currentBookId = null, onClose, onOpenChat, on
     onChanged?.()
   }
 
+  async function next() {
+    if (busyRef.current) return
+    lock()
+    setError(null)
+    try { await advance() } catch (e) { reportError(e, S.reviewReadFailed) } finally { unlock() }
+  }
+
   const progress = total ? Math.min(100, (passed / total) * 100) : 0
 
   return (
@@ -145,12 +196,24 @@ export function Review({ dueCount, currentBookId = null, onClose, onOpenChat, on
         {phase !== 'intro' && phase !== 'scope' && phase !== 'finish' ? (
           <>
             <div class="review-progress"><span style={{ width: progress + '%' }} /></div>
-            <div class="review-progress-label">{passed}/{total}</div>
+            <div class="review-progress-label">{S.reviewLeft.replace('{n}', String(Math.max(0, total - passed)))}</div>
           </>
         ) : <div class="review-progress-label" />}
       </div>
 
-      <div class="review-content">
+      {error && (
+        <div class="review-error" role="status">
+          <p>{error.text}</p>
+          {error.detail && (
+            <details>
+              <summary>{S.showDetail}</summary>
+              <pre>{error.detail}</pre>
+            </details>
+          )}
+        </div>
+      )}
+
+      <div class={phase === 'definition' && current ? 'review-content review-content--definition' : 'review-content'}>
         {phase === 'intro' && (
           <div class="review-intro">
             <h1 class="review-title">{S.reviewTitle}</h1>
@@ -163,7 +226,7 @@ export function Review({ dueCount, currentBookId = null, onClose, onOpenChat, on
         {phase === 'scope' && (
           <div class="review-scope">
             <h1 class="review-title">{S.reviewFreeTitle}</h1>
-            <label class="review-scope__row">
+            <label class="review-scope__row review-scope__row--all">
               <input type="checkbox" checked={allSelected} onChange={(event) => setAllSelected(event.currentTarget.checked)} />
               <span>{S.reviewScopeAll}</span>
             </label>
@@ -188,27 +251,22 @@ export function Review({ dueCount, currentBookId = null, onClose, onOpenChat, on
           <>
             <div class="review-word">{current.word}</div>
             <div class="review-choices">
-              <button type="button" class="review-choice" onClick={() => choose('unknown')}>{S.reviewUnknown}</button>
-              <button type="button" class="review-choice review-choice--known" onClick={() => choose('known')}>{S.reviewKnown}</button>
+              <button type="button" class="review-choice" disabled={busy} onClick={() => choose('unknown')}>{S.reviewUnknown}</button>
+              <button type="button" class="review-choice review-choice--known" disabled={busy} onClick={() => choose('known')}>{S.reviewKnown}</button>
             </div>
           </>
         )}
 
         {phase === 'definition' && current && (
-          <>
-            <article class="review-definition">
-              <div class="review-definition__top">
-                <div class="review-definition__word">{current.word}</div>
-                <button type="button" class="review-unknown" onClick={markUnknown}>{S.reviewManualUnknown}</button>
-              </div>
-              <div class="review-definition__body"><Markdown value={current.back || ''} /></div>
-            </article>
-            <div class="review-actions">
-              <button type="button" class="review-chat-link" onClick={() => onOpenChat(current.id)}>{S.reviewChat}</button>
-              <button type="button" class="review-next" onClick={next}>{queue.length ? S.reviewNext : S.reviewFinish}</button>
+          <article class="review-definition">
+            <div class="review-definition__top">
+              <div class="review-definition__word">{current.word}</div>
+              <button type="button" class="review-unknown" disabled={busy} onClick={markUnknown}>{S.reviewManualUnknown}</button>
             </div>
             {resetNotice && <div class="review-reset-note">{resetNotice}</div>}
-          </>
+            <div class="review-definition__body" ref={bodyRef}><Markdown value={current.back || ''} /></div>
+            <button type="button" class="review-chat-link" onClick={() => onOpenChat(current.id)}>{S.reviewChat}</button>
+          </article>
         )}
 
         {phase === 'finish' && (
@@ -222,6 +280,15 @@ export function Review({ dueCount, currentBookId = null, onClose, onOpenChat, on
           </div>
         )}
       </div>
+
+      {/* 操作栏在滚动区之外：正文再长，"下一个"也一直贴在底部 */}
+      {phase === 'definition' && current && (
+        <div class="review-footer">
+          <div class="review-footer__inner">
+            <button type="button" class="review-next" disabled={busy} onClick={next}>{queue.length ? S.reviewNext : S.reviewFinish}</button>
+          </div>
+        </div>
+      )}
     </div>
   )
 }

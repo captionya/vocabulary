@@ -83,9 +83,11 @@ function Message({message,onRegenerate,onEditBack,firstAssistant,disabled}) {
 }
 
 /** 完整自由对话页。 */
-export function Chat({entryId,prefs,onOpenEntry,onOpenSettings,defaultBookId=null,books=[],readinessKey=0}) {
+export function Chat({entryId,dueCount=0,onOpenEntry,onOpenSettings,defaultBookId=null,books=[],readinessKey=0}) {
   const [entry,setEntry]=useState(null)
   const [messages,setMessages]=useState([])
+  const scrollRef=useRef(null)
+  const [away,setAway]=useState(false)
   const [serviceId,setServiceId]=useState('gemini')
   const [sentence,setSentence]=useState('')
   const [page,setPage]=useState('')
@@ -105,33 +107,46 @@ export function Chat({entryId,prefs,onOpenEntry,onOpenSettings,defaultBookId=nul
   const running=entryId ? isRunning(entryId) : false
   const firstAssistant=messages.find((m)=>m.role==='assistant')
 
+  const loadReq=useRef(0)
   async function load() {
+    const req=++loadReq.current
     setSettingsRequired(false)
     setNotice(noticeOnLoad.current)
     noticeOnLoad.current=''
     if(!entryId) {
       setEntry(null); setMessages([]); setLive(null); setError(null)
       setSentence(''); setPage(''); setSelectedBookId(defaultBookId); setEditingBack(false); setOverwritePrompt(null)
-      setServiceId(await getDefaultService().catch(()=>'gemini'))
+      const defaultId=await getDefaultService().catch(()=>'gemini')
+      if(req!==loadReq.current) return
+      setServiceId(defaultId)
       return
     }
     try {
       const [current,rows]=await Promise.all([getEntry(entryId),getMessages(entryId)])
+      if(req!==loadReq.current) return
+      const latestAssistant=[...rows].reverse().find((m)=>m.role==='assistant')
+      const service=latestAssistant?.service || current?.source?.service || await getDefaultService()
+      if(req!==loadReq.current) return
       setEntry(current)
       setSelectedBookId(current?.bookId || null)
       setMessages(rows)
-      const latestAssistant=[...rows].reverse().find((m)=>m.role==='assistant')
-      setServiceId(latestAssistant?.service || current?.source?.service || await getDefaultService())
+      setServiceId(service)
       setSentence(current?.source?.firstTurnSentence || '')
       setPage('')
       setLive(getLive(entryId))
       setError(getFailure(entryId) ? toUiError(getFailure(entryId),S.generateFailed) : null)
     } catch(e) {
+      if(req!==loadReq.current) return
       setError(toUiError(e,S.loadChatFailed))
     }
   }
 
   useEffect(()=>{ load() },[entryId])
+  function checkBottom() {
+    const el=scrollRef.current
+    if(el) setAway(el.scrollTop + el.clientHeight < el.scrollHeight - 24)
+  }
+  useEffect(()=>{ checkBottom() },[messages.length,live?.content])
   useEffect(()=>{
     const request=++readinessRequest.current
     if(entryId) { setReadinessError(null); return }
@@ -231,7 +246,7 @@ export function Chat({entryId,prefs,onOpenEntry,onOpenSettings,defaultBookId=nul
   return (
     <div class="chat">
       <div class="chat__body">
-        <div class="chat__scroll">
+        <div class="chat__scroll" ref={scrollRef} onScroll={checkBottom}>
           {!entryId && readinessError && (
             <div class="chat__guide">
               <ErrorLine error={readinessError}/>
@@ -242,6 +257,7 @@ export function Chat({entryId,prefs,onOpenEntry,onOpenSettings,defaultBookId=nul
             <div class="chat__empty">
               <div class="chat__empty-title">{S.chatEmpty}</div>
               <div class="chat__empty-note">{S.chatEmptyNote}</div>
+              {dueCount>0 && <div class="chat__empty-due">{S.chatEmptyDue.replace('{n}',String(dueCount))}</div>}
             </div>
           )}
           {entryId && visibleMessages.map((message)=>(
@@ -257,6 +273,7 @@ export function Chat({entryId,prefs,onOpenEntry,onOpenSettings,defaultBookId=nul
             </div>
           )}
         </div>
+        {away && <button type="button" class="down-btn" onClick={()=>{const el=scrollRef.current;if(el)el.scrollTo({top:el.scrollHeight,behavior:'smooth'})}}>{running?S.replying:S.scrollDown}</button>}
       </div>
       {(notice || error) && (
         <div class="chat__feedback">
@@ -294,7 +311,7 @@ export function Chat({entryId,prefs,onOpenEntry,onOpenSettings,defaultBookId=nul
         onBookChange={setSelectedBookId} showBookSelect={!entryId} />
       {overwritePrompt && (
         <Modal>
-          <div class="dialog">
+          <div class="dialog" role="dialog" aria-modal="true">
             <button type="button" class="dialog__close" aria-label={S.close} title={S.close}
               onClick={()=>setOverwritePrompt(null)}>×</button>
             <h2 class="dialog__title">{S.backOverwriteTitle}</h2>

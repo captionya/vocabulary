@@ -22,6 +22,7 @@ export function Composer({serviceId,onServiceChange,sentence,page,onSentenceChan
     el.style.height='auto'
     el.style.height=Math.min(el.scrollHeight,120)+'px'
   }
+  function canSend() { return !busy && !disabled && !!text.trim() }
   async function send() {
     if(busy||disabled||!text.trim()) return
     setBusy(true)
@@ -30,7 +31,7 @@ export function Composer({serviceId,onServiceChange,sentence,page,onSentenceChan
     if(ok) { setText(''); grow() }
   }
   function onKeyDown(e) {
-    if(e.key==='Enter'&&!e.shiftKey) { e.preventDefault(); send() }
+    if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing&&canSend()) { e.preventDefault(); send() }
   }
   return <div class="composer">
     {open && <div class="composer__options">
@@ -51,6 +52,6 @@ export function Composer({serviceId,onServiceChange,sentence,page,onSentenceChan
       <button class="bar-btn bar-btn--send" type="button" aria-label={S.send} disabled={busy||disabled||!text.trim()} onClick={send}><SendIcon /></button>
     </div>
     <div class="composer__hint">{S.enterToSend}</div>
-    {pickerOpen && <ModelPicker selectedId={serviceId} onSelect={onServiceChange} onClose={()=>setPickerOpen(false)} />}
+    {pickerOpen && <ModelPicker selectedId={serviceId} onSelect={onServiceChange} onClose={()=>setPickerOpen(false)} applyDefault={false} actionLabel={S.modelUse} />}
   </div>
 }
