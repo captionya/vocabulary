@@ -526,6 +526,7 @@
   box-shadow: var(--shadow-float);
   color: var(--color-text);
 }
+.down-btn::after { content: ''; position: absolute; inset: calc(-1 * var(--sp-2)); }
 .down-btn--live { animation: down-pulse var(--down-pulse-duration) ease-in-out infinite; }
 @keyframes down-pulse {
   0%, 100% { opacity: 1; }
