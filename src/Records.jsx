@@ -1,9 +1,9 @@
 import { useEffect, useMemo, useState } from 'preact/hooks'
-import { createPortal } from 'preact/compat'
 import { S, fmt } from './strings.js'
-import { getAllEntries, getMessages, getReviewLogs } from './storage.js'
+import { getAllEntries, getEntry, getMessages, getReviewLogs, putEntry } from './storage.js'
 import { isRunning, removeEntry, subscribe } from './entries.js'
 import { resetReviewProgress } from './review.js'
+import { Modal } from './Modal.jsx'
 import './records.css'
 
 function statusLabel(status) {
@@ -30,7 +30,7 @@ function preview(entry) {
   return value || S.recordExplained
 }
 
-export function Records({ onOpenEntry, dueCount = 0, onStartReview, onDueChanged }) {
+export function Records({ onOpenEntry, dueCount = 0, onStartReview, onDueChanged, activeBookId = null, onOpenBooks, refreshKey = 0 }) {
   const [entries, setEntries] = useState([])
   const [query, setQuery] = useState('')
   const [target, setTarget] = useState(null)
@@ -38,6 +38,7 @@ export function Records({ onOpenEntry, dueCount = 0, onStartReview, onDueChanged
   const [counts, setCounts] = useState({ messages: 0, reviews: 0 })
   const [deleting, setDeleting] = useState(false)
   const [notice, setNotice] = useState('')
+  const [menuId, setMenuId] = useState(null)
 
   async function refresh() {
     try {
@@ -48,16 +49,27 @@ export function Records({ onOpenEntry, dueCount = 0, onStartReview, onDueChanged
     }
   }
 
-  useEffect(() => {
-    refresh()
-    return subscribe('*', refresh)
-  }, [])
+  useEffect(() => { return subscribe('*', refresh) }, [])
+  useEffect(() => { refresh() }, [refreshKey])
+
+  const scopedEntries = useMemo(() => activeBookId ? entries.filter((entry) => entry.bookId === activeBookId) : entries, [entries, activeBookId])
 
   const visible = useMemo(() => {
     const key = query.trim().toLocaleLowerCase()
-    if (!key) return entries
-    return entries.filter((entry) => searchableText(entry).includes(key))
-  }, [entries, query])
+    if (!key) return scopedEntries
+    return scopedEntries.filter((entry) => searchableText(entry).includes(key))
+  }, [scopedEntries, query])
+
+  async function moveOut(entry) {
+    try {
+      const current = await getEntry(entry.id)
+      if (!current || current.bookId !== activeBookId) return
+      await putEntry({ ...current, bookId: null })
+      setNotice(S.bookReleased)
+      await refresh()
+      onDueChanged?.()
+    } catch (_) { setNotice(S.bookOperationFailed) }
+  }
 
   async function askDelete(entry) {
     try {
@@ -113,13 +125,15 @@ export function Records({ onOpenEntry, dueCount = 0, onStartReview, onDueChanged
         />
       </div>
 
-      <button type="button" class="records__review" disabled={dueCount === 0} onClick={onStartReview}>
+      <button type="button" class="records__bookshelf" onClick={onOpenBooks}>{S.booksShelfRow}</button>
+
+      <button type="button" class={dueCount === 0 ? "records__review is-done" : "records__review"} onClick={onStartReview}>
         {dueCount > 0 ? fmt(S.reviewButtonDue, { n: dueCount }) : S.reviewButtonDone}
       </button>
 
       {notice && <div class="records__notice" role="status">{notice}</div>}
 
-      {entries.length === 0 ? (
+      {scopedEntries.length === 0 ? (
         <div class="records__empty">{S.recordsEmpty}</div>
       ) : visible.length === 0 ? (
         <div class="records__empty">{S.recordsNoMatch}</div>
@@ -134,25 +148,32 @@ export function Records({ onOpenEntry, dueCount = 0, onStartReview, onDueChanged
                 </span>
                 <span class="record-row__preview">{preview(entry)}</span>
               </button>
-              {entry.status === 'explained' && <button type="button" class="record-row__unknown" onClick={async () => {
-                const ok = await resetReviewProgress(entry.id)
-                if (ok) { setNotice(S.reviewResetNotice); onDueChanged?.() }
-              }}>{S.reviewManualUnknown}</button>}
-              <button
-                type="button"
-                class="record-row__delete"
-                aria-label={fmt(S.recordDeleteLabel, { word: entry.word })}
-                title={S.recordDelete}
-                disabled={deleting || isRunning(entry.id)}
-                onClick={() => askDelete(entry)}
-              >×</button>
+              <div class="message__menu-wrap">
+                <button type="button" class="icon-btn record-row__more" aria-label={S.morePlus} title={S.morePlus}
+                  aria-expanded={menuId === entry.id} onClick={() => setMenuId(menuId === entry.id ? null : entry.id)}>⋯</button>
+                {menuId === entry.id && (
+                  <>
+                    <button type="button" class="message__menu-dismiss" aria-label={S.close} onClick={() => setMenuId(null)} />
+                    <div class="message__menu">
+                      {activeBookId && <button type="button" aria-label={S.bookMoveOut} title={S.bookMoveOut} onClick={() => { setMenuId(null); moveOut(entry) }}>{S.bookMoveOut}</button>}
+                      {entry.status === 'explained' && <button type="button" aria-label={S.reviewManualUnknown} title={S.reviewManualUnknown} onClick={async () => {
+                        setMenuId(null)
+                        const ok = await resetReviewProgress(entry.id)
+                        if (ok) { setNotice(S.reviewResetNotice); onDueChanged?.() }
+                      }}>{S.reviewManualUnknown}</button>}
+                      <button type="button" class="record-row__delete" aria-label={fmt(S.recordDeleteLabel, { word: entry.word })} title={S.recordDelete}
+                        disabled={deleting || isRunning(entry.id)} onClick={() => { setMenuId(null); askDelete(entry) }}>{S.recordDelete}</button>
+                    </div>
+                  </>
+                )}
+              </div>
             </div>
           ))}
         </div>
       )}
 
-      {target && dialogStep > 0 && createPortal(
-        <div class="dialog-mask records-delete-mask" onClick={(event) => { if (event.target === event.currentTarget) closeDelete() }}>
+      {target && dialogStep > 0 && (
+        <Modal onClose={closeDelete}>
           <section class="dialog records-delete-dialog" role="dialog" aria-modal="true" aria-labelledby="records-delete-title">
             <button type="button" class="dialog__close" aria-label={S.close} title={S.close} onClick={closeDelete}>×</button>
             <h2 class="dialog__title" id="records-delete-title">
@@ -170,8 +191,7 @@ export function Records({ onOpenEntry, dueCount = 0, onStartReview, onDueChanged
               </button>
             </div>
           </section>
-        </div>,
-        document.body
+        </Modal>
       )}
     </div>
   )

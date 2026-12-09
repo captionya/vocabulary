@@ -1,5 +1,6 @@
 import { useState } from 'preact/hooks'
 import { S } from './strings.js'
+import { Modal } from './Modal.jsx'
 
 /**
  * 错误统一显示：一句话点明原因，加可展开的详情（硬规则 8）。
@@ -45,7 +46,7 @@ export function ConfirmDialog({ steps, onConfirm, onCancel }) {
   }
 
   return (
-    <div class="dialog-mask">
+    <Modal>
       <div class="dialog">
         <button type="button" class="dialog__close" aria-label={S.close} title={S.close} onClick={onCancel} disabled={busy}>×</button>
         <h2 class="dialog__title">{step.title}</h2>
@@ -68,6 +69,6 @@ export function ConfirmDialog({ steps, onConfirm, onCancel }) {
           </button>
         </div>
       </div>
-    </div>
+    </Modal>
   )
 }

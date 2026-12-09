@@ -68,25 +68,46 @@ export async function rebuildReviewProgress(entryId) {
   }
 
   const review = { level, nextDue, graduated }
-  await putEntry({ ...entry, review })
+  await putEntry({ ...entry, review }, { touch: false })
   return review
 }
 
-/** 记录一次到期复习作答；只有完整过关才推进阶梯。 */
-export async function recordDueAnswer(entryId, sessionId, result, attempt) {
-  const entry = await getEntry(entryId)
-  if (!entry || entry.status !== 'explained') return { passed: false, missing: true }
-
-  await addReviewLog({ entryId, mode: 'due', result, sessionId })
-  const nextAttempt = result === 'unknown'
+/**
+ * 纯函数：计算一次认识/不认识后的会话状态。
+ * 与原到期复习判断保持一致。
+ */
+export function nextAttempt(result, attempt) {
+  const next = result === 'unknown'
     ? { hadUnknown: true, consecutiveKnown: 0 }
     : {
         hadUnknown: Boolean(attempt?.hadUnknown),
         consecutiveKnown: attempt?.hadUnknown ? (attempt.consecutiveKnown || 0) + 1 : 1,
       }
-  const passed = result === 'known' && (!nextAttempt.hadUnknown || nextAttempt.consecutiveKnown >= 2)
+  const passed = result === 'known' && (!next.hadUnknown || next.consecutiveKnown >= 2)
+  return { passed, attempt: passed ? null : next }
+}
+
+/** 记录一次到期复习作答；只有完整过关才推进阶梯。 */
+export async function recordDueAnswer(entryId, sessionId, result, attempt) {
+  const entry = await getEntry(entryId)
+  if (!entry || entry.status !== 'explained') return { passed: false, attempt: null, missing: true }
+
+  await addReviewLog({ entryId, mode: 'due', result, sessionId })
+  const outcome = nextAttempt(result, attempt)
   await rebuildReviewProgress(entryId)
-  return { passed, attempt: passed ? null : nextAttempt }
+  return outcome
+}
+
+/** 自由复习答认识只写日志不动进度；答不认识同样打回第一级。 */
+export async function recordFreeAnswer(entryId, sessionId, result, attempt) {
+  const entry = await getEntry(entryId)
+  if (!entry || entry.status !== 'explained') return { passed: false, attempt: null, missing: true }
+  await addReviewLog({ entryId, mode: 'free', result, sessionId })
+  if (result === 'unknown') {
+    await addReviewLog({ entryId, mode: 'due', result: 'reset', sessionId: newId() })
+    await rebuildReviewProgress(entryId)
+  }
+  return nextAttempt(result, attempt)
 }
 
 /** 手动标记不认识：立即退回第一级，明天到期。 */

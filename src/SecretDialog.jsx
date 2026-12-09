@@ -4,6 +4,7 @@ import { deleteSecret, getSecret, setSecret } from './storage.js'
 import { testConnection } from './ai.js'
 import { ConfirmDialog, ErrorLine } from './Dialog.jsx'
 import { toUiError } from './uiError.js'
+import { Modal } from './Modal.jsx'
 
 /** 只显示最后 4 位 */
 function maskSecret(value) {
@@ -119,7 +120,7 @@ export function SecretDialog({ label, secretName, testServiceId, onChanged, onCl
 
   return (
     <>
-      <div class="dialog-mask">
+      <Modal>
         <div class="dialog">
           <button type="button" class="dialog__close" aria-label={S.close} title={S.close} onClick={onClose}>×</button>
           <h2 class="dialog__title">{label}</h2>
@@ -193,7 +194,7 @@ export function SecretDialog({ label, secretName, testServiceId, onChanged, onCl
             </>
           )}
         </div>
-      </div>
+      </Modal>
 
       {confirm === 'replace' && (
         <ConfirmDialog

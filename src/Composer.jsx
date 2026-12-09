@@ -10,7 +10,7 @@ function SendIcon() {
 }
 
 /** @param {{serviceId:string, onServiceChange:(id:string)=>Promise<boolean>, sentence:string, page:string, onSentenceChange:(v:string)=>void, onPageChange:(v:string)=>void, onSubmit:(v:string)=>Promise<boolean>, disabled?:boolean}} p */
-export function Composer({serviceId,onServiceChange,sentence,page,onSentenceChange,onPageChange,onSubmit,disabled=false}) {
+export function Composer({serviceId,onServiceChange,sentence,page,onSentenceChange,onPageChange,onSubmit,disabled=false,books=[],bookId=null,onBookChange,showBookSelect=false}) {
   const [text,setText]=useState('')
   const [open,setOpen]=useState(false)
   const [pickerOpen,setPickerOpen]=useState(false)
@@ -22,6 +22,7 @@ export function Composer({serviceId,onServiceChange,sentence,page,onSentenceChan
     el.style.height='auto'
     el.style.height=Math.min(el.scrollHeight,120)+'px'
   }
+  function canSend() { return !busy && !disabled && !!text.trim() }
   async function send() {
     if(busy||disabled||!text.trim()) return
     setBusy(true)
@@ -30,7 +31,7 @@ export function Composer({serviceId,onServiceChange,sentence,page,onSentenceChan
     if(ok) { setText(''); grow() }
   }
   function onKeyDown(e) {
-    if(e.key==='Enter'&&!e.shiftKey) { e.preventDefault(); send() }
+    if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing&&canSend()) { e.preventDefault(); send() }
   }
   return <div class="composer">
     {open && <div class="composer__options">
@@ -39,6 +40,10 @@ export function Composer({serviceId,onServiceChange,sentence,page,onSentenceChan
       </button>
       <input class="composer__field" value={sentence} placeholder={S.fieldContext} onInput={e=>onSentenceChange(e.currentTarget.value)} />
       <input class="composer__field" value={page} placeholder={S.fieldPage} onInput={e=>onPageChange(e.currentTarget.value)} />
+      {showBookSelect && <select class="composer__field" value={bookId || ''} aria-label={S.bookSelect} onChange={e=>onBookChange(e.currentTarget.value || null)}>
+        <option value="">{S.bookUncategorized}</option>
+        {books.map(book=><option key={book.id} value={book.id}>{book.name}</option>)}
+      </select>}
     </div>}
     <div class="composer__bar">
       <button class="bar-btn" type="button" aria-label={S.morePlus} aria-expanded={open} onClick={()=>setOpen(!open)}><PlusIcon /></button>
@@ -47,6 +52,6 @@ export function Composer({serviceId,onServiceChange,sentence,page,onSentenceChan
       <button class="bar-btn bar-btn--send" type="button" aria-label={S.send} disabled={busy||disabled||!text.trim()} onClick={send}><SendIcon /></button>
     </div>
     <div class="composer__hint">{S.enterToSend}</div>
-    {pickerOpen && <ModelPicker selectedId={serviceId} onSelect={onServiceChange} onClose={()=>setPickerOpen(false)} />}
+    {pickerOpen && <ModelPicker selectedId={serviceId} onSelect={onServiceChange} onClose={()=>setPickerOpen(false)} applyDefault={false} actionLabel={S.modelUse} />}
   </div>
 }

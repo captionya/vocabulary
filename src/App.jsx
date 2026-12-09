@@ -5,8 +5,9 @@ import { Chat } from './Chat.jsx'
 import { Records } from './Records.jsx'
 import { getBackupReminder } from './backup.js'
 import { recoverInterrupted, subscribe } from './entries.js'
-import { getEntriesDue, todayLocal } from './storage.js'
+import { getBooks, getEntry, getEntriesDue, todayLocal } from './storage.js'
 import { Review } from './Review.jsx'
+import { Books } from './Books.jsx'
 import { PREF_DEFAULTS, loadPrefs, savePref } from './prefs.js'
 import './backup.css'
 
@@ -65,11 +66,25 @@ export function App() {
   const [prefs, setPrefs] = useState(PREF_DEFAULTS)
   const [reviewOpen, setReviewOpen] = useState(false)
   const [reviewDue, setReviewDue] = useState(0)
+  const [books, setBooks] = useState([])
+  const [activeBookId, setActiveBookId] = useState(null)
+  const [recordsView, setRecordsView] = useState('records')
+  const [newEntryBookId, setNewEntryBookId] = useState(null)
+  const [readinessKey, setReadinessKey] = useState(0)
+  const [dragX, setDragX] = useState(0)
+  const [dragging, setDragging] = useState(false)
+  const [recordsKey, setRecordsKey] = useState(0)
   /** @type {{current: {x:number,y:number,time:number} | null}} */
   const start = useRef(null)
+  const viewportRef = useRef(null)
+  const draggingRef = useRef(false)
+
+  async function refreshBooks() {
+    try { setBooks(await getBooks()) } catch (_) { setBooks([]) }
+  }
 
   async function refreshReviewDue() {
-    try { setReviewDue((await getEntriesDue(todayLocal())).length) }
+    try { setReviewDue((await getEntriesDue(todayLocal(), activeBookId ? { bookId: activeBookId } : {})).length) }
     catch (_) { setReviewDue(0) }
   }
 
@@ -83,8 +98,7 @@ export function App() {
 
   useEffect(() => {
     refreshReminder()
-    refreshReviewDue()
-    const unsubscribeReview = subscribe('*', refreshReviewDue)
+    refreshBooks()
     loadPrefs()
       .then(setPrefs)
       .catch(() => {})
@@ -93,28 +107,78 @@ export function App() {
     const recover = () => recoverInterrupted().catch(() => {})
     recover()
     const onVisible = () => {
-      if (document.visibilityState === 'visible') { recover(); refreshReviewDue() }
+      if (document.visibilityState === 'visible') recover()
     }
     document.addEventListener('visibilitychange', onVisible)
     return () => {
       document.removeEventListener('visibilitychange', onVisible)
-      unsubscribeReview()
     }
   }, [])
 
+  useEffect(() => {
+    refreshReviewDue()
+    const unsubscribe = subscribe('*', refreshReviewDue)
+    const onVisible = () => { if (document.visibilityState === 'visible') refreshReviewDue() }
+    document.addEventListener('visibilitychange', onVisible)
+    return () => {
+      unsubscribe()
+      document.removeEventListener('visibilitychange', onVisible)
+    }
+  }, [activeBookId])
+
+  function onSettingsDataChanged() {
+    refreshBooks()
+    refreshReviewDue()
+    setRecordsKey((k) => k + 1)
+  }
+
+  useEffect(() => {
+    const viewport = viewportRef.current
+    if (!viewport) return
+    function onMove(event) {
+      const point = event.touches[0]
+      const origin = start.current
+      if (!origin || settingsOpen || reviewOpen) return
+      const dx = point.clientX - origin.x
+      const dy = point.clientY - origin.y
+      if (!draggingRef.current) {
+        if (Math.abs(dx) <= 12 || Math.abs(dx) <= 1.2 * Math.abs(dy)) return
+        draggingRef.current = true
+        setDragging(true)
+      }
+      if (event.cancelable) event.preventDefault()
+      setDragX(dx)
+    }
+    viewport.addEventListener('touchmove', onMove, { passive: false })
+    return () => viewport.removeEventListener('touchmove', onMove)
+  }, [settingsOpen, reviewOpen])
+
+  useEffect(() => {
+    const viewport = window.visualViewport
+    if (!viewport) return
+    function updateKeyboardInset() {
+      const inset = window.innerHeight - viewport.height
+      document.documentElement.style.setProperty('--kb-h', inset > 120 ? inset + 'px' : '0px')
+    }
+    updateKeyboardInset()
+    viewport.addEventListener('resize', updateKeyboardInset)
+    return () => viewport.removeEventListener('resize', updateKeyboardInset)
+  }, [])
   function onPref(name, value) {
     setPrefs((p) => ({ ...p, [name]: value }))
     savePref(name, value).catch(() => {})
   }
 
-  function newEntry() {
+  function newEntry({ bookId = activeBookId } = {}) {
     setEntryId(null)
+    setNewEntryBookId(bookId)
     setChatKey((k) => k + 1)
     setPane(0)
   }
 
   function closeSettings() {
     setSettingsOpen(false)
+    setReadinessKey((key) => key + 1)
     refreshReminder() // 刚导出过的话，提示应当消失
   }
 
@@ -129,10 +193,28 @@ export function App() {
   function onTouchEnd(e) {
     const s = start.current
     start.current = null
-    if (!s || settingsOpen || reviewOpen) return
+    const wasDragging = draggingRef.current
+    draggingRef.current = false
+    if (!s || settingsOpen || reviewOpen) {
+      setDragging(false)
+      setDragX(0)
+      return
+    }
     const t = e.changedTouches[0]
     const dx = t.clientX - s.x
     const dy = t.clientY - s.y
+    if (wasDragging) {
+      const drawerW = Math.min(window.innerWidth * 0.8, 420)
+      const sel = window.getSelection()
+      const guarded = Date.now() - s.time > LONG_PRESS_MS || (sel && sel.toString())
+      const fast = Math.abs(dx) / Math.max(1, Date.now() - s.time) > 0.35
+      const passed = Math.abs(dx) > drawerW / 3 || fast
+      const target = !guarded && passed ? (dx > 0 ? 1 : 0) : pane
+      setDragging(false)
+      requestAnimationFrame(() => { setPane(target); setDragX(0) })
+      return
+    }
+    setDragging(false)
     if (Math.abs(dx) < SWIPE_MIN) return
     if (Math.abs(dx) < Math.abs(dy) * SWIPE_RATIO) return
     if (Date.now() - s.time > LONG_PRESS_MS) return
@@ -143,24 +225,36 @@ export function App() {
 
   function onTouchCancel() {
     start.current = null
+    draggingRef.current = false
+    setDragging(false)
+    requestAnimationFrame(() => setDragX(0))
   }
+
+  const activeBook = books.find((book) => book.id === activeBookId) || null
 
   return (
     <div
       class="viewport"
+      ref={viewportRef}
       onTouchStart={onTouchStart}
       onTouchEnd={onTouchEnd}
       onTouchCancel={onTouchCancel}
     >
-      <div class={pane === 1 ? 'track track--open' : 'track'}>
+            <div
+        class={dragging ? 'track track--dragging' : pane === 1 ? 'track track--open' : 'track'}
+        style={{ transform: 'translateX(clamp(0px, ' + ((pane === 1 ? Math.min(window.innerWidth * 0.8, 420) : 0) + dragX) + 'px, ' + Math.min(window.innerWidth * 0.8, 420) + 'px))' }}
+      >
         {/* 第一格：对话页 */}
         <section class="pane pane--chat">
           <div class="header">
-            <button class="icon-btn" aria-label={S.switchPanel}
-              onClick={() => setPane(1)}>
-              <SwitchIcon />
-              {reviewDue > 0 && <span class="badge">{reviewDue}</span>}
-            </button>
+            {activeBook ? (
+              <button class="header__book-title" onClick={() => setPane(1)}>{activeBook.name}</button>
+            ) : (
+              <button class="icon-btn" aria-label={S.switchPanel} onClick={() => setPane(1)}>
+                <SwitchIcon />
+                {reviewDue > 0 && <span class="badge">{reviewDue}</span>}
+              </button>
+            )}
             <button class="icon-btn" aria-label={S.newEntry} onClick={newEntry}>
               <NewIcon />
             </button>
@@ -175,7 +269,10 @@ export function App() {
           <Chat
             key={chatKey}
             entryId={entryId}
-            prefs={prefs}
+            dueCount={reviewDue}
+            defaultBookId={newEntryBookId}
+            readinessKey={readinessKey}
+            books={books}
             onOpenEntry={setEntryId}
             onOpenSettings={() => setSettingsOpen(true)}
           />
@@ -185,15 +282,38 @@ export function App() {
         {/* 第二格：记录页（抽屉） */}
         <section class="pane pane--records">
           <div class="header header--plain">
-            <span class="header__title">{S.recordsTitle}</span>
+            <div class="header__record-left">
+              {(recordsView === 'shelf' || activeBook) && (
+                <button type="button" class="header__back" aria-label={recordsView === 'shelf' ? S.bookBack : S.bookShelfBack}
+                  onClick={() => {
+                    if (recordsView === 'shelf') setRecordsView('records')
+                    else { setActiveBookId(null); setRecordsView('shelf') }
+                  }}>‹</button>
+              )}
+              <span class="header__title">{recordsView === 'shelf' ? S.booksTitle : activeBook?.name || S.recordsTitle}</span>
+            </div>
+            <button type="button" class="icon-btn" aria-label={S.newEntry} onClick={() => newEntry({ bookId: null })}>
+              <NewIcon />
+            </button>
           </div>
           <div class="content">
-            <Records
-              dueCount={reviewDue}
-              onStartReview={() => setReviewOpen(true)}
-              onDueChanged={refreshReviewDue}
-              onOpenEntry={(id) => { setEntryId(id); setPane(0) }}
-            />
+            {recordsView === 'shelf' ? (
+              <Books
+                onClose={() => setRecordsView('records')}
+                onOpenBook={(id) => { setActiveBookId(id); setRecordsView('records'); setEntryId(null) }}
+                onChanged={() => { refreshBooks(); refreshReviewDue() }}
+              />
+            ) : (
+              <Records
+                dueCount={reviewDue}
+                activeBookId={activeBookId}
+                onOpenBooks={() => setRecordsView('shelf')}
+                onStartReview={() => setReviewOpen(true)}
+                onDueChanged={refreshReviewDue}
+                refreshKey={recordsKey}
+                onOpenEntry={(id) => { setEntryId(id); setPane(0) }}
+              />
+            )}
           </div>
           <div class="footer">
             <button class="icon-btn" aria-label={S.openSettings}
@@ -204,8 +324,8 @@ export function App() {
         </section>
       </div>
 
-      {settingsOpen && <Settings onClose={closeSettings} prefs={prefs} onPref={onPref} />}
-      {reviewOpen && <Review dueCount={reviewDue} onClose={() => { setReviewOpen(false); refreshReviewDue() }} onChanged={refreshReviewDue} onOpenChat={(id) => { setReviewOpen(false); setEntryId(id); setPane(0); refreshReviewDue() }} />}
+      {settingsOpen && <Settings onClose={closeSettings} prefs={prefs} onPref={onPref} onDataChanged={onSettingsDataChanged} />}
+      {reviewOpen && <Review dueCount={reviewDue} currentBookId={activeBookId} books={books} onClose={() => { setReviewOpen(false); refreshReviewDue() }} onChanged={refreshReviewDue} onOpenChat={async (id) => { const entry = await getEntry(id); setActiveBookId(entry?.bookId || null); setReviewOpen(false); setEntryId(id); setPane(0); refreshReviewDue() }} />}
     </div>
   )
 }

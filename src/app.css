@@ -33,12 +33,14 @@ button {
 .track {
   position: absolute;
   inset: 0;
-  transition: transform var(--motion) ease;
+  transition: transform var(--motion) var(--ease-out);
 }
 
 .track--open {
   transform: translateX(var(--drawer-w));
 }
+
+.track--dragging { transition: none; }
 
 .pane {
   position: absolute;
@@ -55,6 +57,7 @@ button {
 .pane--chat {
   left: 0;
   width: 100%;
+  padding-bottom: calc(env(safe-area-inset-bottom) + var(--kb-h, 0px));
 }
 
 .pane--records {
@@ -84,6 +87,35 @@ button {
   padding: 0 var(--sp-4);
 }
 
+.header__book-title {
+  min-width: 0;
+  max-width: 75%;
+  overflow: hidden;
+  padding: 0 var(--sp-2);
+  border: 0;
+  background: transparent;
+  color: var(--color-text);
+  font-size: var(--fs-sm);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.header__record-left {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+}
+.header__back {
+  flex: none;
+  width: var(--icon-hit);
+  height: var(--icon-hit);
+  border: 0;
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--color-text-soft);
+  font-size: 28px;
+  line-height: 1;
+}
 .header__title {
   font-size: var(--fs-md);
   color: var(--color-text-soft);
@@ -196,4 +228,28 @@ button {
   padding: var(--sp-2);
   font-size: var(--fs-sm);
   color: var(--color-primary);
+}
+
+/* Shared overflow menu positioning */
+.message__menu-wrap { position: relative; display: inline-flex; }
+.message__menu-dismiss {
+  position: fixed;
+  inset: 0;
+  z-index: 8;
+  border: 0;
+  padding: 0;
+  background: transparent;
+}
+.message__menu {
+  position: absolute;
+  z-index: 9;
+  left: 0;
+  bottom: calc(100% + 6px);
+  min-width: 190px;
+  max-width: min(280px, calc(100vw - 40px));
+  padding: var(--sp-2);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius);
+  background: var(--color-bg);
+  box-shadow: 0 6px 24px rgba(0,0,0,.14);
 }

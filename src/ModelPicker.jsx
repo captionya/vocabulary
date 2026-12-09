@@ -1,12 +1,13 @@
 import { useEffect, useState } from 'preact/hooks'
 import { S, fmt } from './strings.js'
-import { SERVICES, getModelName, setModelName, setDefaultService, keySecretName, testConnection, getService } from './ai.js'
+import { SERVICES, getModelName, setModelName, keySecretName, testConnection, getService } from './ai.js'
 import { getSecret } from './storage.js'
 import { SecretDialog } from './SecretDialog.jsx'
 import { ErrorLine } from './Dialog.jsx'
 import { toUiError } from './uiError.js'
+import { Modal } from './Modal.jsx'
 
-export function ModelPicker({ selectedId, onSelect, onClose }) {
+export function ModelPicker({ selectedId, onSelect, onClose, applyDefault = false, actionLabel = S.save }) {
   const [id,setId]=useState(selectedId || 'gemini')
   const [name,setName]=useState('')
   const [filled,setFilled]=useState(false)
@@ -27,7 +28,6 @@ export function ModelPicker({ selectedId, onSelect, onClose }) {
       await setModelName(id,name)
       const accepted=await onSelect(id)
       if(accepted===false) { setBusy(false); return }
-      await setDefaultService(id)
       onClose()
     } catch(e) { setError(toUiError(e,S.testFailed)) }
     setBusy(false)
@@ -38,7 +38,7 @@ export function ModelPicker({ selectedId, onSelect, onClose }) {
     catch(e) { setTest({state:'fail'}); setError(toUiError(e,S.testFailed)) }
     setBusy(false)
   }
-  return <div class="dialog-mask model-picker-mask">
+  return <Modal onClose={onClose}>
     <section class="dialog model-picker" role="dialog" aria-modal="true" aria-labelledby="model-picker-title">
       <button type="button" class="dialog__close" aria-label={S.close} title={S.close} onClick={onClose}>×</button>
       <div class="model-picker__eyebrow">{S.modelSettingsEyebrow}</div>
@@ -55,9 +55,9 @@ export function ModelPicker({ selectedId, onSelect, onClose }) {
       <ErrorLine error={error}/>
       <div class="model-picker__footer">
         <button type="button" class="icon-btn icon-btn--text" disabled={busy} onClick={testNow}>{busy&&test?.state==='testing'?S.testing:S.testConnection}</button>
-        <button type="button" class="icon-btn icon-btn--primary" disabled={busy||!name.trim()} onClick={choose}>{S.modelSelect}</button>
+        <button type="button" class="icon-btn icon-btn--primary" disabled={busy||!name.trim()} onClick={choose}>{actionLabel}</button>
       </div>
       {secret && <SecretDialog key={secret.id} label={fmt(S.keyLabel,{name:getService(secret.id).name})} secretName={keySecretName(secret.id)} testServiceId={secret.id} onChanged={()=>load(id)} onClose={()=>setSecret(null)}/>}
     </section>
-  </div>
+  </Modal>
 }

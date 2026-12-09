@@ -33,6 +33,17 @@
   font-size: var(--fs-sm);
   text-align: center;
 }
+.records__bookshelf {
+  width: 100%;
+  min-height: 42px;
+  border: 1px solid var(--color-line);
+  border-radius: 12px;
+  background: transparent;
+  color: var(--color-text-soft);
+  font-size: var(--fs-sm);
+  text-align: left;
+  padding: 0 13px;
+}
 .records__review {
   width: 100%;
   min-height: 42px;
@@ -42,7 +53,7 @@
   color: var(--color-primary);
   font-size: var(--fs-sm);
 }
-.records__review:disabled { color: var(--color-text-soft); opacity: .65; }
+.records__review.is-done { color: var(--color-text-soft); opacity: .65; }
 .records__notice {
   color: var(--color-text-soft);
   font-size: var(--fs-xs);
@@ -91,6 +102,15 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+.record-row__move {
+  flex: none;
+  padding: 6px 8px;
+  border: 1px solid var(--color-line);
+  border-radius: 9px;
+  background: transparent;
+  color: var(--color-text-soft);
+  font-size: var(--fs-xs);
+}
 .record-row__unknown {
   flex: none;
   padding: 6px 8px;
@@ -101,6 +121,7 @@
   font-size: var(--fs-xs);
 }
 .record-row__delete {
+  position: relative;
   flex: none;
   width: 36px;
   height: 36px;
@@ -110,26 +131,12 @@
   color: var(--color-text-soft);
   font-size: 23px;
 }
+.record-row__delete::after { content: ''; position: absolute; inset: -4px; }
+.message__menu .record-row__delete { width: 100%; height: auto; border: 0; border-radius: var(--radius); font-size: var(--fs-sm); text-align: left; }
+.record-row__more { flex: none; }
+.record-row .message__menu { left: auto; right: 0; }
 .record-row__delete:disabled { opacity: .35; }
-.records-delete-mask {
-  position: fixed;
-  inset: 0;
-  width: 100%;
-  min-height: 100%;
-  box-sizing: border-box;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 20px;
-  background: var(--color-scrim);
-  z-index: 1000;
-}
-.records-delete-dialog {
-  position: relative;
-  width: 100%;
-  max-width: 392px;
-  margin: auto;
-}
+.dialog.records-delete-dialog { width: min(100%, 392px); }
 @media (prefers-reduced-motion: no-preference) {
   .record-row__delete { transition: background var(--motion) ease; }
   .record-row__delete:active { background: var(--color-line); }

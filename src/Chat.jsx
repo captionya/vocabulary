@@ -1,12 +1,13 @@
 import { useEffect, useRef, useState } from 'preact/hooks'
 import { S } from './strings.js'
-import { getDefaultService } from './ai.js'
+import { getDefaultService, getReadiness } from './ai.js'
 import { getEntry, getMessages } from './storage.js'
 import { getFailure, getLive, isRunning, regenerateMessage, saveBack, sendFollowUp, submitFirstTurn, subscribe } from './entries.js'
 import { Composer } from './Composer.jsx'
 import { Markdown } from './Markdown.jsx'
 import { ErrorLine } from './Dialog.jsx'
 import { toUiError } from './uiError.js'
+import { Modal } from './Modal.jsx'
 import './chat.css'
 
 function CopyIcon() {
@@ -82,15 +83,20 @@ function Message({message,onRegenerate,onEditBack,firstAssistant,disabled}) {
 }
 
 /** 完整自由对话页。 */
-export function Chat({entryId,prefs,onOpenEntry,onOpenSettings}) {
+export function Chat({entryId,dueCount=0,onOpenEntry,onOpenSettings,defaultBookId=null,books=[],readinessKey=0}) {
   const [entry,setEntry]=useState(null)
   const [messages,setMessages]=useState([])
+  const scrollRef=useRef(null)
+  const [away,setAway]=useState(false)
   const [serviceId,setServiceId]=useState('gemini')
   const [sentence,setSentence]=useState('')
   const [page,setPage]=useState('')
+  const [selectedBookId,setSelectedBookId]=useState(defaultBookId)
   const [live,setLive]=useState(null)
   const [error,setError]=useState(null)
   const [settingsRequired,setSettingsRequired]=useState(false)
+  const [readinessError,setReadinessError]=useState(null)
+  const readinessRequest=useRef(0)
   const [notice,setNotice]=useState('')
   const noticeOnLoad=useRef('')
   const [editingBack,setEditingBack]=useState(false)
@@ -101,32 +107,60 @@ export function Chat({entryId,prefs,onOpenEntry,onOpenSettings}) {
   const running=entryId ? isRunning(entryId) : false
   const firstAssistant=messages.find((m)=>m.role==='assistant')
 
+  const loadReq=useRef(0)
   async function load() {
+    const req=++loadReq.current
     setSettingsRequired(false)
     setNotice(noticeOnLoad.current)
     noticeOnLoad.current=''
     if(!entryId) {
       setEntry(null); setMessages([]); setLive(null); setError(null)
-      setSentence(''); setPage(''); setEditingBack(false); setOverwritePrompt(null)
-      setServiceId(await getDefaultService().catch(()=>'gemini'))
+      setSentence(''); setPage(''); setSelectedBookId(defaultBookId); setEditingBack(false); setOverwritePrompt(null)
+      const defaultId=await getDefaultService().catch(()=>'gemini')
+      if(req!==loadReq.current) return
+      setServiceId(defaultId)
       return
     }
     try {
       const [current,rows]=await Promise.all([getEntry(entryId),getMessages(entryId)])
-      setEntry(current)
-      setMessages(rows)
+      if(req!==loadReq.current) return
       const latestAssistant=[...rows].reverse().find((m)=>m.role==='assistant')
-      setServiceId(latestAssistant?.service || current?.source?.service || await getDefaultService())
+      const service=latestAssistant?.service || current?.source?.service || await getDefaultService()
+      if(req!==loadReq.current) return
+      setEntry(current)
+      setSelectedBookId(current?.bookId || null)
+      setMessages(rows)
+      setServiceId(service)
       setSentence(current?.source?.firstTurnSentence || '')
       setPage('')
       setLive(getLive(entryId))
       setError(getFailure(entryId) ? toUiError(getFailure(entryId),S.generateFailed) : null)
     } catch(e) {
+      if(req!==loadReq.current) return
       setError(toUiError(e,S.loadChatFailed))
     }
   }
 
   useEffect(()=>{ load() },[entryId])
+  function checkBottom() {
+    const el=scrollRef.current
+    if(el) setAway(el.scrollTop + el.clientHeight < el.scrollHeight - 24)
+  }
+  useEffect(()=>{ checkBottom() },[messages.length,live?.content])
+  useEffect(()=>{
+    const request=++readinessRequest.current
+    if(entryId) { setReadinessError(null); return }
+    getReadiness(serviceId).then((problem)=>{
+      if(request!==readinessRequest.current) return
+      setReadinessError(problem ? {text:problem.kind==='noKey'?S.errNoKey:S.errNoToken} : null)
+    }).catch((e)=>{
+      if(request!==readinessRequest.current) return
+      setReadinessError(null)
+      setError(toUiError(e,S.submitFailed))
+    })
+    return ()=>{ if(readinessRequest.current===request) readinessRequest.current++ }
+  },[entryId,serviceId,readinessKey])
+  useEffect(()=>{ if(!entryId) setSelectedBookId(defaultBookId) },[defaultBookId,entryId])
   useEffect(()=>{
     if(!entryId) return
     const refresh=async()=>{
@@ -148,7 +182,7 @@ export function Chat({entryId,prefs,onOpenEntry,onOpenSettings}) {
   async function submit(text) {
     setError(null); setSettingsRequired(false); setNotice('')
     if(!entryId) {
-      const result=await submitFirstTurn({word:text,sentence,pageNumber:page,serviceId})
+      const result=await submitFirstTurn({word:text,sentence,pageNumber:page,serviceId,bookId:selectedBookId})
       if(result.kind==='created'||result.kind==='regenerating') {
         onOpenEntry(result.entry.id)
         return true
@@ -159,10 +193,11 @@ export function Chat({entryId,prefs,onOpenEntry,onOpenSettings}) {
         return true
       }
       if(result.kind==='notReady') {
-        setError(toUiError(result.error,S.submitFailed)); setSettingsRequired(true); return false
+        setReadinessError({text:result.error?.kind==='noKey'?S.errNoKey:S.errNoToken})
+        setError(null); setSettingsRequired(false); return false
       }
-      if(result.kind==='offline') { setError({text:S.needNetwork,detail:''}); return false }
-      setError({text:S.submitFailed,detail:result.error?.detail||''})
+      if(result.kind==='offline') { setReadinessError(null); setError({text:S.needNetwork,detail:''}); return false }
+      setReadinessError(null); setError({text:S.submitFailed,detail:result.error?.detail||''})
       return false
     }
     const result=await sendFollowUp(entryId,text,{serviceId})
@@ -211,11 +246,18 @@ export function Chat({entryId,prefs,onOpenEntry,onOpenSettings}) {
   return (
     <div class="chat">
       <div class="chat__body">
-        <div class="chat__scroll">
-          {!entryId && (
+        <div class="chat__scroll" ref={scrollRef} onScroll={checkBottom}>
+          {!entryId && readinessError && (
+            <div class="chat__guide">
+              <ErrorLine error={readinessError}/>
+              <button type="button" class="icon-btn icon-btn--text chat__settings-link" onClick={onOpenSettings}>{S.openSettings}</button>
+            </div>
+          )}
+          {!entryId && !readinessError && (
             <div class="chat__empty">
               <div class="chat__empty-title">{S.chatEmpty}</div>
               <div class="chat__empty-note">{S.chatEmptyNote}</div>
+              {dueCount>0 && <div class="chat__empty-due">{S.chatEmptyDue.replace('{n}',String(dueCount))}</div>}
             </div>
           )}
           {entryId && visibleMessages.map((message)=>(
@@ -230,12 +272,17 @@ export function Chat({entryId,prefs,onOpenEntry,onOpenSettings}) {
               <div class="message__model">{S.replying}</div>
             </div>
           )}
+        </div>
+        {away && <button type="button" class="down-btn" onClick={()=>{const el=scrollRef.current;if(el)el.scrollTo({top:el.scrollHeight,behavior:'smooth'})}}>{running?S.replying:S.scrollDown}</button>}
+      </div>
+      {(notice || error) && (
+        <div class="chat__feedback">
           {notice && <div class="chat__notice">{notice}</div>}
           {error && <div class="chat__error"><ErrorLine error={error} />{settingsRequired && <button type="button" class="icon-btn icon-btn--text chat__settings-link" onClick={onOpenSettings}>{S.openSettings}</button>}</div>}
         </div>
-      </div>
+      )}
       {editingBack && (
-        <div class="dialog-mask back-editor-mask" onClick={(e)=>{if(e.target===e.currentTarget)requestCloseBack()}}>
+        <Modal onClose={requestCloseBack}>
           <section class="dialog back-editor" role="dialog" aria-modal="true" aria-labelledby="back-editor-title">
             <button type="button" class="dialog__close" aria-label={S.close} title={S.close} onClick={requestCloseBack}>×</button>
             <div class="back-editor__eyebrow">{S.backEditorEyebrow}</div>
@@ -246,24 +293,25 @@ export function Chat({entryId,prefs,onOpenEntry,onOpenSettings}) {
               <button type="button" class="icon-btn icon-btn--primary" disabled={running} onClick={saveEditedBack}>{S.save}</button>
             </div>
           </section>
-        </div>
+        </Modal>
       )}
       {closeEditConfirm && (
-        <div class="dialog-mask back-editor-confirm-mask" onClick={(e)=>{if(e.target===e.currentTarget)setCloseEditConfirm(false)}}>
+        <Modal onClose={()=>setCloseEditConfirm(false)}>
           <div class="dialog">
             <button type="button" class="dialog__close" aria-label={S.close} title={S.close} onClick={()=>setCloseEditConfirm(false)}>×</button>
             <h2 class="dialog__title">{S.unsavedTitle}</h2><div class="dialog__line">{S.unsavedLine}</div>
             <div class="dialog__actions"><button class="icon-btn icon-btn--text" onClick={()=>setCloseEditConfirm(false)}>{S.cancel}</button><button class="icon-btn icon-btn--primary" onClick={()=>{setCloseEditConfirm(false);setEditingBack(false)}}>{S.discard}</button></div>
           </div>
-        </div>
+        </Modal>
       )}
       <Composer key={entryId || 'new'} serviceId={serviceId}
         onServiceChange={selectService} sentence={sentence} page={page}
         onSentenceChange={setSentence} onPageChange={setPage}
-        onSubmit={submit} disabled={running} />
+        onSubmit={submit} disabled={running} books={books} bookId={selectedBookId}
+        onBookChange={setSelectedBookId} showBookSelect={!entryId} />
       {overwritePrompt && (
-        <div class="dialog-mask">
-          <div class="dialog">
+        <Modal>
+          <div class="dialog" role="dialog" aria-modal="true">
             <button type="button" class="dialog__close" aria-label={S.close} title={S.close}
               onClick={()=>setOverwritePrompt(null)}>×</button>
             <h2 class="dialog__title">{S.backOverwriteTitle}</h2>
@@ -273,7 +321,7 @@ export function Chat({entryId,prefs,onOpenEntry,onOpenSettings}) {
               <button class="icon-btn icon-btn--primary" onClick={()=>doRegenerate(overwritePrompt,true)}>{S.backOverwriteYes}</button>
             </div>
           </div>
-        </div>
+        </Modal>
       )}
     </div>
   )
