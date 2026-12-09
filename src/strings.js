@@ -59,6 +59,7 @@ export const S = {
   reviewFinish: '完成',
   reviewFinished: '复习完成',
   reviewFinishSummary: '本轮过关 {passed} 个，当前仍有 {remaining} 个到期',
+  reviewLeft: '剩余 {n}',
   reviewClose: '结束复习',
   recordsEmpty: '还没有记录。',
   recordsSearch: '搜索单词、释义、原句或备注',

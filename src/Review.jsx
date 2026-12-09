@@ -5,6 +5,8 @@ import { recordDueAnswer, recordFreeAnswer, resetReviewProgress } from './review
 import { S } from './strings.js'
 import './review.css'
 
+const RECHECK_GAP = 7
+
 function shuffleEntries(rows) {
   const result = [...rows]
   for (let i = result.length - 1; i > 0; i--) {
@@ -97,8 +99,7 @@ export function Review({ dueCount, currentBookId = null, onClose, onOpenChat, on
       if (result === 'unknown' || nextAttempt.hadUnknown) {
         setQueue((items) => {
           const rest = items.filter((item) => item.id !== current.id)
-          const onlyUnknownLeft = rest.length > 0 && rest.every((item) => attemptsRef.current[item.id]?.hadUnknown)
-          const insertAt = onlyUnknownLeft ? 0 : Math.min(3, rest.length)
+          const insertAt = Math.min(RECHECK_GAP, rest.length)
           rest.splice(insertAt, 0, current)
           return rest
         })
@@ -144,7 +145,7 @@ export function Review({ dueCount, currentBookId = null, onClose, onOpenChat, on
         {phase !== 'intro' && phase !== 'scope' && phase !== 'finish' ? (
           <>
             <div class="review-progress"><span style={{ width: progress + '%' }} /></div>
-            <div class="review-progress-label">{passed}/{total}</div>
+            <div class="review-progress-label">{S.reviewLeft.replace('{n}', String(Math.max(0, total - passed)))}</div>
           </>
         ) : <div class="review-progress-label" />}
       </div>
@@ -162,7 +163,7 @@ export function Review({ dueCount, currentBookId = null, onClose, onOpenChat, on
         {phase === 'scope' && (
           <div class="review-scope">
             <h1 class="review-title">{S.reviewFreeTitle}</h1>
-            <label class="review-scope__row">
+            <label class="review-scope__row review-scope__row--all">
               <input type="checkbox" checked={allSelected} onChange={(event) => setAllSelected(event.currentTarget.checked)} />
               <span>{S.reviewScopeAll}</span>
             </label>
@@ -200,13 +201,13 @@ export function Review({ dueCount, currentBookId = null, onClose, onOpenChat, on
                 <div class="review-definition__word">{current.word}</div>
                 <button type="button" class="review-unknown" onClick={markUnknown}>{S.reviewManualUnknown}</button>
               </div>
+              {resetNotice && <div class="review-reset-note">{resetNotice}</div>}
               <div class="review-definition__body"><Markdown value={current.back || ''} /></div>
+              <button type="button" class="review-chat-link" onClick={() => onOpenChat(current.id)}>{S.reviewChat}</button>
             </article>
             <div class="review-actions">
-              <button type="button" class="review-chat-link" onClick={() => onOpenChat(current.id)}>{S.reviewChat}</button>
               <button type="button" class="review-next" onClick={next}>{queue.length ? S.reviewNext : S.reviewFinish}</button>
             </div>
-            {resetNotice && <div class="review-reset-note">{resetNotice}</div>}
           </>
         )}
 
