@@ -1,0 +1,89 @@
+.drawer-head {
+  flex: none;
+  height: var(--drawer-header-h);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 var(--drawer-pad-x) 0 var(--drawer-brand-pad);
+}
+.drawer-head--sub { padding-left: var(--drawer-pad-x); }
+.drawer-head__brand {
+  font-family: var(--font-serif);
+  font-size: var(--fs-brand);
+  line-height: 1;
+  color: var(--color-text);
+}
+.drawer-head__title {
+  flex: 1;
+  min-width: 0;
+  padding-left: var(--sp-1);
+  overflow: hidden;
+  font-size: var(--fs-nav);
+  color: var(--color-text);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.drawer-head__sp { width: var(--icon-hit); }
+
+.drawer-search {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  height: var(--search-h);
+  margin: 0 var(--sp-3) var(--sp-2);
+  padding: 0 var(--sp-2);
+  border: 1px solid var(--color-outline);
+  border-radius: var(--nav-radius);
+  background: var(--color-surface);
+}
+.drawer-search > svg { flex: none; color: var(--color-text-soft); }
+.drawer-search input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  background: none;
+  outline: none;
+  font: inherit;
+  font-size: var(--fs-input);
+  color: var(--color-text);
+}
+.drawer-search input::placeholder { color: var(--color-text-soft); }
+
+.drawer-main { display: flex; flex-direction: column; gap: var(--sp-2); }
+
+.drawer-nav { display: flex; flex-direction: column; gap: 0; }
+.nav-item {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  min-height: var(--icon-hit);
+  height: var(--nav-h);
+  padding: 0 var(--sp-2);
+  border-radius: var(--nav-radius);
+  font-size: var(--fs-nav);
+  color: var(--color-text);
+  transition: background var(--motion) ease;
+}
+.nav-item:active { background: var(--color-press); }
+.nav-item > svg { flex: none; opacity: 0.92; }
+.nav-item__label {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.nav-item__count {
+  flex: none;
+  color: var(--color-text-soft);
+  font-size: var(--fs-row-note);
+  font-variant-numeric: tabular-nums;
+}
+.drawer-sec {
+  margin: var(--sp-4) 0 var(--sp-1);
+  padding: 0 var(--sp-2);
+  font-size: var(--fs-xs);
+  color: var(--color-text-soft);
+}
+.content--drawer { padding: var(--sp-1) var(--drawer-pad-x) var(--sp-3); }
