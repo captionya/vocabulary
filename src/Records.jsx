@@ -27,7 +27,8 @@ function preview(entry) {
   if (entry.status === 'pending') return S.recordPending
   if (entry.status === 'failed') return S.recordFailed
   const value = String(entry.back || '').replace(/[#>*_`~\[\]()]/g, ' ').replace(/\s+/g, ' ').trim()
-  return value || S.recordExplained
+  const firstSentence = value.match(/^.*?[.!?](?=\s|$)|^.*?[。！？]/u)
+  return firstSentence ? firstSentence[0].trim() : value || S.recordExplained
 }
 
 export function Records({ onOpenEntry, activeBookId = null, onDueChanged, refreshKey = 0, query = '' }) {
