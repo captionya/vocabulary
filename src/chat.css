@@ -245,22 +245,7 @@
 }
 
 /* 向下箭头 */
-.down-btn {
-  position: absolute;
-  bottom: var(--sp-3);
-  left: 50%;
-  transform: translateX(-50%);
-  min-width: 40px;
-  height: 36px;
-  padding: 0 var(--sp-3);
-  display: grid;
-  place-items: center;
-  background: var(--color-surface);
-  border: 1px solid var(--color-line);
-  border-radius: 999px;
-  font-size: var(--fs-sm);
-  color: var(--color-text-soft);
-}
+
 
 /* 输入栏 */
 .composer {
