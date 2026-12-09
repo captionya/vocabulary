@@ -98,11 +98,15 @@ export async function recordDueAnswer(entryId, sessionId, result, attempt) {
   return outcome
 }
 
-/** 自由复习只写日志并返回相同的会话判定，不修改到期进度。 */
+/** 自由复习答认识只写日志不动进度；答不认识同样打回第一级。 */
 export async function recordFreeAnswer(entryId, sessionId, result, attempt) {
   const entry = await getEntry(entryId)
   if (!entry || entry.status !== 'explained') return { passed: false, attempt: null, missing: true }
   await addReviewLog({ entryId, mode: 'free', result, sessionId })
+  if (result === 'unknown') {
+    await addReviewLog({ entryId, mode: 'due', result: 'reset', sessionId: newId() })
+    await rebuildReviewProgress(entryId)
+  }
   return nextAttempt(result, attempt)
 }
 
