@@ -171,7 +171,7 @@
   border: 1px solid var(--color-line);
   border-radius: 18px;
   background: var(--color-surface);
-  box-shadow: var(--shadow-1);
+  box-shadow: var(--shadow-1, 0 6px 24px rgba(0,0,0,.14));
 }
 .review-definition__top {
   display: flex;
