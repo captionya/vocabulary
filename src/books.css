@@ -94,6 +94,7 @@
 .books__actions .books__delete { color: var(--color-text-soft); }
 
 .books__actions button {
+  position: relative;
   min-height: var(--btn-sm-h);
   padding: 0 var(--sp-2);
   border: 0;
