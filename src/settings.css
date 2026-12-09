@@ -65,9 +65,78 @@
 
 /* 首轮与个人提示词 */
 .prompt-settings { padding-bottom: var(--sp-4); }
-.prompt-settings__label { display: block; margin: var(--sp-3) 0 var(--sp-1); font-size: var(--fs-sm); color: var(--color-text); }
-.prompt-settings__note { margin-bottom: var(--sp-2); color: var(--color-text-soft); font-size: var(--fs-xs); line-height: 1.5; }
-.prompt-settings__field { display: block; width: 100%; min-height: 100px; padding: var(--sp-3); border: 1px solid var(--color-outline); border-radius: var(--radius); background: var(--color-surface); color: var(--color-text); font: inherit; font-size: var(--fs-sm); line-height: 1.5; resize: vertical; }
-.prompt-settings__field:focus { outline: none; border-color: var(--color-primary); }
-.prompt-settings__footer { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-2); margin-top: var(--sp-2); }
-.prompt-settings__message { color: var(--color-text-soft); font-size: var(--fs-xs); }
+
+.model-card {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  width: 100%;
+  padding: var(--sp-3) var(--sp-4);
+  border: 1px solid var(--color-outline);
+  border-radius: var(--radius-card);
+  background: var(--color-surface);
+  transition: border-color var(--motion) ease;
+}
+.model-card:active { border-color: var(--color-primary); }
+.model-card__main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: var(--sp-1); }
+.model-card__provider { font-size: var(--fs-sm); color: var(--color-text); }
+.model-card__name {
+  overflow: hidden;
+  color: var(--color-text-soft);
+  font-family: ui-monospace, Menlo, Consolas, monospace;
+  font-size: var(--fs-xs);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.model-card__warn { color: var(--color-text-soft); font-size: var(--fs-xs); }
+.model-card__state {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: var(--sp-1);
+  color: var(--color-primary);
+  font-size: var(--fs-xs);
+}
+
+.prompt-block { margin-top: var(--sp-4); }
+.section-title + .prompt-block { margin-top: var(--sp-2); }
+.prompt-block__label { display: block; margin-bottom: var(--sp-1); font-size: var(--fs-sm); color: var(--color-text); }
+.prompt-block__note { margin-bottom: var(--sp-2); color: var(--color-text-soft); font-size: var(--fs-xs); line-height: 1.55; }
+.prompt-block__field {
+  display: block;
+  width: 100%;
+  min-height: var(--field-min-h);
+  padding: var(--sp-3);
+  border: 1px solid var(--color-outline);
+  border-radius: var(--radius);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+  font-size: var(--fs-input);
+  line-height: 1.6;
+  resize: vertical;
+}
+.prompt-block__field:focus { outline: none; border-color: var(--color-primary); }
+.prompt-block__foot { display: flex; align-items: center; margin-top: var(--sp-2); gap: var(--sp-2); }
+.prompt-block__msg { margin-left: auto; color: var(--color-text-soft); font-size: var(--fs-xs); }
+
+.note {
+  margin-top: var(--sp-3);
+  padding: var(--sp-3) var(--sp-4);
+  border-radius: var(--radius);
+  background: var(--color-surface);
+  color: var(--color-text-soft);
+  font-size: var(--fs-sm);
+  line-height: 1.68;
+}
+
+.settings-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-4);
+  margin-top: var(--sp-6);
+  opacity: 0.75;
+  color: var(--color-text-soft);
+  font-family: ui-monospace, Menlo, Consolas, monospace;
+  font-size: var(--fs-xs);
+}
