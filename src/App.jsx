@@ -321,7 +321,7 @@ export function App() {
                 {reviewDue > 0 && <span class="badge">{reviewDue}</span>}
               </button>
             )}
-            <button class="icon-btn" aria-label={S.newEntry} onClick={newEntry}>
+            <button class="icon-btn" aria-label={S.newEntry} onClick={() => newEntry({ bookId: null })}>
               <NewIcon />
             </button>
           </div>
