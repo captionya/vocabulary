@@ -30,9 +30,6 @@ export function Composer({serviceId,onServiceChange,sentence,page,onSentenceChan
     try { ok=await onSubmit(text) } finally { setBusy(false) }
     if(ok) { setText(''); grow() }
   }
-  function onKeyDown(e) {
-    if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing&&canSend()) { e.preventDefault(); send() }
-  }
   return <div class="composer">
     {open && <div class="composer__options">
       <button type="button" class="composer__model-change" onClick={()=>setPickerOpen(true)}>
@@ -48,10 +45,9 @@ export function Composer({serviceId,onServiceChange,sentence,page,onSentenceChan
     <div class="composer__bar">
       <button class="bar-btn" type="button" aria-label={S.morePlus} aria-expanded={open} onClick={()=>setOpen(!open)}><PlusIcon /></button>
       <textarea ref={area} class="composer__input" rows={1} value={text} placeholder={disabled?S.composerBusy:S.inputPlaceholder}
-        autocapitalize="none" autocorrect="off" spellcheck={false} onInput={e=>{setText(e.currentTarget.value);grow()}} onKeyDown={onKeyDown} />
+        autocapitalize="none" autocorrect="off" spellcheck={false} onInput={e=>{setText(e.currentTarget.value);grow()}} />
       <button class="bar-btn bar-btn--send" type="button" aria-label={S.send} disabled={busy||disabled||!text.trim()} onClick={send}><SendIcon /></button>
     </div>
-    <div class="composer__hint">{S.enterToSend}</div>
     {pickerOpen && <ModelPicker selectedId={serviceId} onSelect={onServiceChange} onClose={()=>setPickerOpen(false)} applyDefault={false} actionLabel={S.modelUse} />}
   </div>
 }

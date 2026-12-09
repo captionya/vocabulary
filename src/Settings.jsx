@@ -159,20 +159,6 @@ export function Settings({ onClose, prefs, onPref, onDataChanged }) {
         <span class="icon-btn" />
       </div>
       <div class="content">
-        <div class="row">
-          <span>{S.version}</span>
-          <span class="row__value">{VERSION}</span>
-        </div>
-        <div class="row">
-          <span>{S.dbVersion}</span>
-          <span class="row__value">{storageInfo.dbVersion}</span>
-        </div>
-        <div class="row">
-          <span>{S.persistence}</span>
-          <span class="row__value">{PERSIST_LABELS[storageInfo.persisted]}</span>
-        </div>
-
-
         <ModelSettings />
 
         <PromptSettings />
@@ -226,10 +212,12 @@ export function Settings({ onClose, prefs, onPref, onDataChanged }) {
         </div>
 
         <div class="section-title">{S.sectionNotes}</div>
-        <div class="block block--soft">
-          <p class="para">{S.iphoneNote1}</p>
-          <p class="para">{S.iphoneNote2}</p>
-          <p class="para">{S.iphoneNote3}</p>
+        <div class="note">{S.userNote}</div>
+
+        <div class="settings-meta">
+          <span>{S.version} {VERSION}</span>
+          <span>{S.dbVersion} v{storageInfo.dbVersion}</span>
+          <span>{S.persistence} {PERSIST_LABELS[storageInfo.persisted]}</span>
         </div>
       </div>
 

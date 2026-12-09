@@ -1,12 +1,20 @@
 /**
- * 界面文案：名称 → 中文。
+ * 界面文案：名称 → 文案。
  * 组件里不直接写文字，一律从这里取。
  * 带 {名字} 的文案用 fmt() 填值。
  */
 export const S = {
-  chatEmpty: '从一个词开始，也可以直接提出问题。',
-  chatEmptyNote: '解释、追问和补充语境，都在同一段对话里。',
-  chatEmptyDue: '今天有 {n} 个词到期',
+  chatEmpty: 'Which word are you looking up?',
+  appWordmark: 'vocabulary',
+  searchToggle: '搜索',
+  recordsSection: '词条',
+  navNew: '新对话',
+  navReview: '复习',
+  navShelf: '书架',
+  promptClear: '清空',
+  listNoMatch: '没有找到匹配的词。',
+  userNote: '输入单词或词组，就会得到解释并自动存成卡片；之后到复习里按遗忘曲线回顾。',
+
   booksTitle: '书架',
   booksOpen: '书架与书籍',
   booksShelfRow: '书架与书籍',
@@ -69,8 +77,7 @@ export const S = {
   reviewReadFailed: '没能读出复习数据，请再试一次',
   reviewSaveFailed: '这次没有保存上，请再试一次',
   recordsEmpty: '还没有记录。',
-  recordsSearch: '搜索单词、释义、原句或备注',
-  recordsNoMatch: '没有找到匹配的记录。',
+  recordsSearch: '搜索单词、释义或原句',
   recordsLoadFailed: '读取记录失败',
   deleteCountFailed: '无法读取删除数量，请重试',
   recordDeleteLabel: '删除「{word}」',
@@ -106,14 +113,14 @@ export const S = {
   firstTurnPromptNote: '只用于新条目的第一次请求；留空时直接发送输入内容。',
   personalPromptLabel: '个人提示词',
   personalPromptNote: '每轮对话都会附带；留空时不额外添加。',
-  promptSaved: '提示词已保存',
+  promptSaved: '已保存',
   promptSaveFailed: '保存提示词失败',
   promptLoadFailed: '读取提示词失败',
   save: '保存',
   restoreDefault: '恢复默认',
   saving: '保存中…',
   sectionData: '数据',
-  sectionNotes: '说明',
+  sectionNotes: '使用说明',
   themeTitle: '外观',
   themeFollow: '跟随系统',
   themeLight: '浅色',
@@ -151,7 +158,6 @@ export const S = {
   unsavedLine: '关闭后，本次修改不会保存。',
   discard: '放弃修改',
   copyFailed: '复制失败',
-  modelDefault: '默认',
   modelSetDefault: '设为默认',
   keyRow: '密钥',
   keyFilled: '已填写',
@@ -204,11 +210,10 @@ export const S = {
   typeWord: '单词',
   typeSentence: '句子',
   typeSwitch: '切换类型',
-  inputPlaceholder: '输入单词、词组，或直接开始聊天',
+  inputPlaceholder: 'Type a word or phrase',
   modelForChat: '本次对话使用的模型',
   keyMissing: '未填 key',
-  composerBusy: '正在回复…',
-  enterToSend: '按 Enter 发送，Shift + Enter 换行',
+  composerBusy: 'Replying…',
   entryAlreadyRunning: '这段对话正在生成中',
   send: '发送',
   morePlus: '更多选项',
@@ -297,11 +302,6 @@ export const S = {
   backupReminderNever: '还没有导出过备份',
   backupReminderDays: '已经 {n} 天没有导出备份了',
 
-  // 说明
-  iphoneNote1:
-    'iPhone 请只用"添加到主屏幕"的图标来记录。Safari 网页里的数据可能被系统清理，而且和主屏幕图标里的数据互不相通。',
-  iphoneNote2: '换域名等于换了新的数据空间，换之前必须先导出。',
-  iphoneNote3: 'iPhone 与 Redmi Pad 之间靠导出、导入搬数据。',
 }
 
 /**
