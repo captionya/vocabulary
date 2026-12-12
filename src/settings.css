@@ -75,6 +75,7 @@
   border: 1px solid var(--color-outline);
   border-radius: var(--radius-card);
   background: var(--color-surface);
+  text-align: left;
   transition: border-color var(--motion) ease;
 }
 .model-card:active { border-color: var(--color-primary); }
