@@ -21,6 +21,8 @@ body {
 button {
   font: inherit;
   color: inherit;
+  border: 0;
+  background: none;
 }
 
 /* 外壳：第二格在第一格左侧，像抽屉一样被拉出来 */
