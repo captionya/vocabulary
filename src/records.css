@@ -13,6 +13,7 @@
   display: flex;
   align-items: center;
   gap: var(--sp-1);
+  padding: 0 var(--sp-2);
   border: 0;
   border-radius: var(--row-radius);
 }
@@ -82,3 +83,82 @@
   text-align: center;
 }
 .dialog.records-delete-dialog { width: min(100%, var(--dialog-max-w)); }
+
+/* 词条栏：左侧标签兼分界，右侧按书筛选 */
+.records-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-2);
+  margin: var(--sp-4) 0 var(--sp-1);
+  padding: 0 var(--sp-2);
+}
+.records-bar__title {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--fs-md);
+  font-weight: 400;
+  color: var(--color-text-soft);
+}
+.records-bar__right {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-1);
+}
+.records-bar__icon-btn {
+  position: relative;
+  min-width: var(--icon-hit);
+  height: var(--icon-hit);
+  padding: 0 var(--sp-2);
+  display: inline-grid;
+  place-items: center;
+  border: 0;
+  border-radius: var(--nav-radius);
+  background: transparent;
+  color: var(--color-text-soft);
+}
+.records-bar__icon-btn.is-active {
+  color: var(--color-primary);
+  background: var(--color-primary-soft);
+}
+.records-bar__menu {
+  display: flex;
+  flex-direction: column;
+  left: auto;
+  right: 0;
+  bottom: auto;
+  top: calc(100% + 4px);
+  max-height: 60vh;
+  padding: var(--sp-2) 0;
+  overflow: hidden;
+}
+.records-bar__menu-list {
+  flex: 1;
+  min-height: 0;
+  max-height: calc(var(--icon-hit) * 5);
+  overflow-y: auto;
+  padding: 0 var(--sp-2);
+}
+.records-bar__menu-list.is-scrollable {
+  -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 18px), transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 calc(100% - 18px), transparent 100%);
+}
+.records-bar__menu-list button {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.records-bar__menu .is-current {
+  color: var(--color-primary);
+  background: var(--color-primary-soft);
+}
+.records-bar__menu .records-bar__shelf-btn {
+  flex: none;
+  margin: var(--sp-1) var(--sp-2) 0;
+  padding: var(--sp-2);
+  border-top: 1px solid var(--color-line);
+  color: var(--color-primary);
+}

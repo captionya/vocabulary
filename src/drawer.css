@@ -89,3 +89,4 @@
   color: var(--color-text-soft);
 }
 .content--drawer { padding: var(--sp-1) var(--drawer-pad-x) var(--sp-3); }
+.content--records { padding-left: var(--drawer-pad-x); padding-right: var(--drawer-pad-x); padding-top: var(--sp-1); }

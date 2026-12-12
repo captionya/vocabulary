@@ -68,17 +68,17 @@ function NavChatIcon() {
   return (
     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
       stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-      <path d="M10.4 4.2h6.2A3.2 3.2 0 0 1 20 7.4v4.2a3.2 3.2 0 0 1-3.2 3.2h-1" />
-      <path d="M4 9.4A3 3 0 0 1 7 6.4h4.6a3 3 0 0 1 3 3v4.2a3 3 0 0 1-3 3H7.9L4 19.6z" />
+      <path d="M4.5 6.8A2.3 2.3 0 0 1 6.8 4.5h10.4a2.3 2.3 0 0 1 2.3 2.3v6.9a2.3 2.3 0 0 1-2.3 2.3H10l-3.8 3.5V16H6.8a2.3 2.3 0 0 1-2.3-2.3z" />
+      <path d="M8.5 9h7M8.5 12.2h4.5" />
     </svg>
   )
 }
 function NavReviewIcon() {
   return (
     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-      stroke-width="1.6" stroke-linejoin="round" aria-hidden="true">
-      <rect x="4.2" y="6.6" width="8.4" height="10.6" rx="2" transform="rotate(-14 8.4 11.9)" />
-      <rect x="10.6" y="6.2" width="8.4" height="10.6" rx="2" transform="rotate(10 14.8 11.5)" />
+      stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <rect x="4.5" y="7.5" width="10.8" height="12.2" rx="2" transform="rotate(-6 9.9 13.6)" />
+      <rect x="8.8" y="4.5" width="10.8" height="12.2" rx="2" />
     </svg>
   )
 }
@@ -86,9 +86,17 @@ function NavShelfIcon() {
   return (
     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
       stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-      <path d="M12 4 20 8.1 12 12.2 4 8.1z" />
-      <path d="M4 12.2 12 16.3 20 12.2" />
-      <path d="M4 16.2 12 20.3 20 16.2" />
+      <path d="M6 4.5h11a1.5 1.5 0 0 1 1.5 1.5v13.5H7.5A1.5 1.5 0 0 1 6 18z" />
+      <path d="M6 16.5h12.5" />
+      <path d="M15 4.5v5l-1.8-1.2L11.5 9.5v-5" />
+    </svg>
+  )
+}
+function FilterListIcon() {
+  return (
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M5 7h14M5 12h14M5 17h10" />
     </svg>
   )
 }
@@ -121,6 +129,9 @@ export function App() {
   const [query, setQuery] = useState('')
   const [newEntryBookId, setNewEntryBookId] = useState(null)
   const [readinessKey, setReadinessKey] = useState(0)
+  const [bookMenuOpen, setBookMenuOpen] = useState(false)
+  const [menuScrollable, setMenuScrollable] = useState(false)
+  const [menuMaxH, setMenuMaxH] = useState(220)
   const [dragX, setDragX] = useState(0)
   const [dragging, setDragging] = useState(false)
   const [recordsKey, setRecordsKey] = useState(0)
@@ -129,15 +140,33 @@ export function App() {
   const viewportRef = useRef(null)
   const draggingRef = useRef(false)
   const searchInputRef = useRef(null)
+  const menuListRef = useRef(null)
+  const menuBtnRef = useRef(null)
   const searchAutoFocus = useRef(false)
 
   useEffect(() => {
-    if (pane === 0) { searchAutoFocus.current = false; setSearchOpen(false); setQuery('') }
+    if (pane === 0) { searchAutoFocus.current = false; setSearchOpen(false); setQuery(''); setBookMenuOpen(false) }
   }, [pane])
 
   useEffect(() => {
-    if (recordsView === 'shelf' || activeBookId) { searchAutoFocus.current = false; setSearchOpen(false); setQuery('') }
+    if (recordsView === 'shelf' || activeBookId) { searchAutoFocus.current = false; setSearchOpen(false); setQuery(''); setBookMenuOpen(false) }
   }, [recordsView, activeBookId])
+
+  useEffect(() => {
+    if (!bookMenuOpen) { setMenuScrollable(false); return }
+    const el = menuListRef.current
+    if (el) setMenuScrollable(el.scrollHeight > el.clientHeight + 1)
+  }, [bookMenuOpen, books, menuMaxH])
+
+  function toggleBookMenu() {
+    if (bookMenuOpen) { setBookMenuOpen(false); return }
+    const btn = menuBtnRef.current
+    const host = btn ? btn.closest('.content') : null
+    const bottom = host ? host.getBoundingClientRect().bottom : window.innerHeight
+    const space = btn ? bottom - btn.getBoundingClientRect().bottom - 12 : 240
+    setMenuMaxH(Math.max(110, Math.min(220, space - 60)))
+    setBookMenuOpen(true)
+  }
 
   function toggleSearch() {
     if (searchOpen) { searchAutoFocus.current = false; setSearchOpen(false); setQuery('') }
@@ -394,12 +423,13 @@ export function App() {
             </div>
           )}
 
-          <div class={recordsView === 'shelf' || activeBookId ? 'content' : 'content content--drawer'}>
+          <div class={recordsView === 'shelf' ? 'content' : activeBookId ? 'content content--records' : 'content content--drawer'}>
             {recordsView === 'shelf' ? (
               <Books
                 onClose={() => setRecordsView('records')}
                 onOpenBook={(id) => { setActiveBookId(id); setRecordsView('records'); setEntryId(null) }}
                 onChanged={() => { refreshBooks(); refreshReviewDue() }}
+                onDeleted={(id) => { if (id === activeBookId) setActiveBookId(null) }}
               />
             ) : (
               <div class="drawer-main">
@@ -422,7 +452,50 @@ export function App() {
                     <span class="nav-item__label">{S.navShelf}</span>
                   </button>
                 </nav>
-                <div class="drawer-sec">{S.recordsSection}</div>
+                <div class="records-bar">
+  <span class="records-bar__title">{S.recordsSection}</span>
+  <div class="records-bar__right">
+    <div class="message__menu-wrap">
+      <button
+        type="button"
+        ref={menuBtnRef}
+        class={activeBookId ? 'records-bar__icon-btn is-active' : 'records-bar__icon-btn'}
+        aria-label={S.filterBookMenu}
+        title={S.filterBookMenu}
+        aria-expanded={bookMenuOpen}
+        onClick={toggleBookMenu}
+      >
+        <FilterListIcon />
+      </button>
+      {bookMenuOpen && (
+        <>
+          <button type="button" class="message__menu-dismiss" aria-label={S.close}
+            onClick={() => setBookMenuOpen(false)} />
+          <div class="message__menu records-bar__menu">
+            <div class={menuScrollable ? 'records-bar__menu-list is-scrollable' : 'records-bar__menu-list'}
+              ref={menuListRef} style={{ maxHeight: menuMaxH + 'px' }}>
+              <button type="button" class={!activeBookId ? 'is-current' : ''}
+                onClick={() => { setActiveBookId(null); setBookMenuOpen(false) }}>
+                {S.filterAll}
+              </button>
+              {books.map((book) => (
+                <button type="button" key={book.id}
+                  class={activeBookId === book.id ? 'is-current' : ''}
+                  onClick={() => { setActiveBookId(book.id); setBookMenuOpen(false) }}>
+                  {book.name}
+                </button>
+              ))}
+            </div>
+            <button type="button" class="records-bar__shelf-btn"
+              onClick={() => { setBookMenuOpen(false); setRecordsView('shelf') }}>
+              {S.filterOpenShelf}
+            </button>
+          </div>
+        </>
+      )}
+    </div>
+  </div>
+</div>
                 <Records
                   query={query}
                   activeBookId={activeBookId}

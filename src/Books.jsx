@@ -4,7 +4,7 @@ import { deleteBook, getAllEntries, getBooks, getMessages, getReviewLogs, releas
 import { Modal } from './Modal.jsx'
 import './books.css'
 
-export function Books({ onClose, onOpenBook, onChanged }) {
+export function Books({ onClose, onOpenBook, onChanged, onDeleted }) {
   const [books, setBooks] = useState([])
   const [counts, setCounts] = useState({})
   const [name, setName] = useState('')
@@ -75,6 +75,7 @@ export function Books({ onClose, onOpenBook, onChanged }) {
         setNotice(S.bookReleased)
       } else {
         await deleteBook(target.book.id)
+        onDeleted?.(target.book.id)
         setNotice(S.bookDeleted)
       }
       setTarget(null)
