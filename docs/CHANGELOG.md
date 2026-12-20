@@ -16,7 +16,7 @@
 - FSRS 状态存 `entry.fsrs`，到期日走 `entry.fsrs.due`；经典 `entry.review` 完全不动，两条轨道独立可来回切换，旧词首次 FSRS 评分时惰性初始化。
 - 版本 1.5.15 / versionCode 17，APK 重新打包发布。
 **为什么**：让复习调度可选 FSRS，以记忆稳定度和目标记忆率安排复习，同时完整保留原来的经典阶梯。
-**基线**：待 APK 构建后回填（APK 字节数、sha256、aapt2、apksigner、unzip、三主题截图、线上核对）
+**基线**：APK 1,573,967 字节（约 1.5MB）；sha256 `8d7792913e9b70b104544cc18a1267b654b1dc96580871b90606a19229563ce4`；aapt2 显示 versionCode 17 / versionName 1.5.15；apksigner 校验通过；unzip 无 assets/public/apk；390×844 与 360×740 浅色 / 深色 / 素笺三主题截图核对通过；线上 latest.json 与下载 APK 的 sha256 核对一致
 
 ## v1.5.14（已发版，versionCode 16）· 音标显示 + 点按朗读
 
