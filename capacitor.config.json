@@ -1,6 +1,6 @@
 {
   "appId": "com.captionya.vocab",
-  "appName": "英语学习",
+  "appName": "vocabulary",
   "webDir": "dist",
   "server": {
     "androidScheme": "https"
