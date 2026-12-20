@@ -1,0 +1,21 @@
+# Dependencies and build output
+node_modules/
+dist/
+coverage/
+
+# Local environment
+.env
+.env.*
+!.env.example
+
+# Android local configuration and signing secrets
+android/local.properties
+android/keystore.properties
+*.jks
+*.keystore
+
+# IDE and OS files
+.DS_Store
+.idea/
+.vscode/
+*.iml
