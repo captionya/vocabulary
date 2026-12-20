@@ -14,8 +14,8 @@
   --color-primary: #3b594b;
   --color-on-primary: #f6f0e3;
   --color-scrim: rgba(38, 28, 16, 0.30);
-  /* 状态栏底色：和启动页、应用图标同一品牌绿（浅色/深色主题都不变） */
-  --color-statusbar: #4a6b5d;
+  /* 状态栏区域底色：浅色用牛皮纸，深色跟随深色底，和页面统一（不再用品牌绿） */
+  --color-statusbar: #e3d2b4;
 
   /* 牛皮纸肌理：三层互质尺寸的无缝噪点（颗粒 + 纸浆斑驳 + 细微横向纤维），无固定重复笔画 */
   --paper-texture:
@@ -130,6 +130,7 @@
   --color-primary: #89b09e;
   --color-on-primary: #102019;
   --color-scrim: rgba(0, 0, 0, 0.45);
+  --color-statusbar: #141210;
   --paper-texture: none;
   --shadow-float: 0 2px 10px rgba(0, 0, 0, 0.30);
   --shadow-menu: 0 8px 24px rgba(0, 0, 0, 0.38);
@@ -151,6 +152,7 @@
     --color-primary: #89b09e;
     --color-on-primary: #102019;
     --color-scrim: rgba(0, 0, 0, 0.45);
+    --color-statusbar: #141210;
     --paper-texture: none;
     --shadow-float: 0 2px 10px rgba(0, 0, 0, 0.30);
     --shadow-menu: 0 8px 24px rgba(0, 0, 0, 0.38);

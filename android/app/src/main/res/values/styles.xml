@@ -16,7 +16,8 @@
         <!-- 状态栏/系统栏后面露出的窗口底色，和服务栏、启动页同一品牌绿 -->
         <item name="android:windowBackground">@color/ic_launcher_background</item>
         <item name="android:statusBarColor">@android:color/transparent</item>
-        <item name="android:windowLightStatusBar">false</item>
+        <!-- 默认按浅色牛皮纸底配深色图标；深色模式由 MainActivity 在运行时切回浅色图标 -->
+        <item name="android:windowLightStatusBar">true</item>
     </style>
 
 

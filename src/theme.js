@@ -1,4 +1,4 @@
-const THEME_COLORS = { light: '#efe7d3', dark: '#151412' }
+const THEME_COLORS = { light: '#e3d2b4', dark: '#141210' }
 
 export function applyTheme(mode) {
   const theme = mode === 'light' || mode === 'dark' ? mode : 'system'

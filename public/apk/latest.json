@@ -1,7 +1,7 @@
 {
-  "versionCode": 5,
-  "versionName": "1.5.4",
+  "versionCode": 6,
+  "versionName": "1.5.5",
   "apkUrl": "https://vocabulary-a97.pages.dev/apk/vocabulary.apk",
-  "sha256": "0d44dad876f0de8a71a5887c3e37e5b73785eb86d9211d5bb3376c801370e939",
-  "notes": "视觉统一：牛皮纸浅色配色与纸纹肌理、统一 SVG 图标与圆角/阴影；深色模式保持原样。"
+  "sha256": "7f1bb0f306b747110d62499502f105d7d0275e3c835508d137f8fdf741fc3835",
+  "notes": "修复抽屉拖动卡顿；状态栏底色统一为牛皮纸色；移除导出备份（导入保留）。"
 }

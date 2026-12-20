@@ -3,7 +3,6 @@ import { S, fmt } from './strings.js'
 import { Settings } from './Settings.jsx'
 import { Chat } from './Chat.jsx'
 import { Records } from './Records.jsx'
-import { getBackupReminder } from './backup.js'
 import { recoverInterrupted, subscribe } from './entries.js'
 import { getBooks, getEntry, getEntriesDue, todayLocal } from './storage.js'
 import { Review } from './Review.jsx'
@@ -114,8 +113,6 @@ export function App() {
   /** 0 = 只看第一格（对话页），1 = 第二格（记录页）被拉出来 */
   const [pane, setPane] = useState(0)
   const [settingsOpen, setSettingsOpen] = useState(false)
-  /** null = 不提示；否则 { never, days } */
-  const [reminder, setReminder] = useState(null)
   /** 当前打开的条目；null 是新条目的空白对话 */
   const [entryId, setEntryId] = useState(null)
   /** 点新建时加 1，让对话页（含输入栏）整个重来 */
@@ -133,13 +130,16 @@ export function App() {
   const [bookMenuOpen, setBookMenuOpen] = useState(false)
   const [menuScrollable, setMenuScrollable] = useState(false)
   const [menuMaxH, setMenuMaxH] = useState(220)
-  const [dragX, setDragX] = useState(0)
   const [dragging, setDragging] = useState(false)
   const [recordsKey, setRecordsKey] = useState(0)
   /** @type {{current: {x:number,y:number,time:number} | null}} */
   const start = useRef(null)
   const viewportRef = useRef(null)
   const draggingRef = useRef(false)
+  const trackRef = useRef(null)
+  const dragWRef = useRef(0)
+  const paneRef = useRef(pane)
+  paneRef.current = pane
   const searchInputRef = useRef(null)
   const menuListRef = useRef(null)
   const menuBtnRef = useRef(null)
@@ -183,16 +183,7 @@ export function App() {
     catch (_) { setReviewDue(0) }
   }
 
-  async function refreshReminder() {
-    try {
-      setReminder(await getBackupReminder())
-    } catch (_) {
-      setReminder(null)
-    }
-  }
-
   useEffect(() => {
-    refreshReminder()
     refreshBooks()
     loadPrefs()
       .then(setPrefs)
@@ -242,7 +233,11 @@ export function App() {
         setDragging(true)
       }
       if (event.cancelable) event.preventDefault()
-      setDragX(dx)
+      const drawerW = dragWRef.current
+      const base = paneRef.current === 1 ? drawerW : 0
+      const x = Math.max(0, Math.min(drawerW, base + dx))
+      const el = trackRef.current
+      if (el) el.style.transform = 'translateX(' + x + 'px)'
     }
     viewport.addEventListener('touchmove', onMove, { passive: false })
     return () => viewport.removeEventListener('touchmove', onMove)
@@ -274,15 +269,23 @@ export function App() {
   function closeSettings() {
     setSettingsOpen(false)
     setReadinessKey((key) => key + 1)
-    refreshReminder() // 刚导出过的话，提示应当消失
   }
 
   function onTouchStart(e) {
     const t = e.touches[0]
-    start.current =
-      t.clientX < EDGE_GUARD
-        ? null
-        : { x: t.clientX, y: t.clientY, time: Date.now() }
+    if (t.clientX < EDGE_GUARD) { start.current = null; return }
+    start.current = { x: t.clientX, y: t.clientY, time: Date.now() }
+    dragWRef.current = getDrawerWidth()
+  }
+
+  /** 松手：清掉拖动时写的内联 transform，交回 .track / .track--open 的类样式，过渡由 CSS 接管 */
+  function snapTrack(target) {
+    setDragging(false)
+    requestAnimationFrame(() => {
+      setPane(target)
+      const el = trackRef.current
+      if (el) el.style.transform = ''
+    })
   }
 
   function onTouchEnd(e) {
@@ -292,21 +295,21 @@ export function App() {
     draggingRef.current = false
     if (!s || settingsOpen || reviewOpen) {
       setDragging(false)
-      setDragX(0)
+      const el = trackRef.current
+      if (el) el.style.transform = ''
       return
     }
     const t = e.changedTouches[0]
     const dx = t.clientX - s.x
     const dy = t.clientY - s.y
     if (wasDragging) {
-      const drawerW = getDrawerWidth()
+      const drawerW = dragWRef.current || getDrawerWidth()
       const sel = window.getSelection()
       const guarded = Date.now() - s.time > LONG_PRESS_MS || (sel && sel.toString())
       const fast = Math.abs(dx) / Math.max(1, Date.now() - s.time) > 0.35
       const passed = Math.abs(dx) > drawerW / 3 || fast
       const target = !guarded && passed ? (dx > 0 ? 1 : 0) : pane
-      setDragging(false)
-      requestAnimationFrame(() => { setPane(target); setDragX(0) })
+      snapTrack(target)
       return
     }
     setDragging(false)
@@ -322,11 +325,13 @@ export function App() {
     start.current = null
     draggingRef.current = false
     setDragging(false)
-    requestAnimationFrame(() => setDragX(0))
+    requestAnimationFrame(() => {
+      const el = trackRef.current
+      if (el) el.style.transform = ''
+    })
   }
 
   const activeBook = books.find((book) => book.id === activeBookId) || null
-  const drawerWidth = getDrawerWidth()
 
   return (
     <div
@@ -337,8 +342,8 @@ export function App() {
       onTouchCancel={onTouchCancel}
     >
             <div
+        ref={trackRef}
         class={dragging ? 'track track--dragging' : pane === 1 ? 'track track--open' : 'track'}
-        style={{ transform: 'translateX(clamp(0px, ' + ((pane === 1 ? drawerWidth : 0) + dragX) + 'px, ' + drawerWidth + 'px))' }}
       >
         {/* 第一格：对话页 */}
         <section class="pane pane--chat">
@@ -355,13 +360,6 @@ export function App() {
               <NewIcon />
             </button>
           </div>
-          {reminder && (
-            <div class="notice">
-              {reminder.never
-                ? S.backupReminderNever
-                : fmt(S.backupReminderDays, { n: reminder.days })}
-            </div>
-          )}
           <Chat
             key={chatKey}
             entryId={entryId}

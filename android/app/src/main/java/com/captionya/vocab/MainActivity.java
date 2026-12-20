@@ -12,7 +12,9 @@ import com.getcapacitor.BridgeActivity;
 
 public class MainActivity extends BridgeActivity {
 
-    private static final int BRAND_GREEN = Color.parseColor("#4A6B5D");
+    // 状态栏/系统栏区域底色：浅色用牛皮纸，深色跟随深色底，与网页底色保持统一
+    private static final int PAPER_LIGHT = Color.parseColor("#E3D2B4");
+    private static final int PAPER_DARK = Color.parseColor("#141210");
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -33,13 +35,12 @@ public class MainActivity extends BridgeActivity {
 
     private void applySystemBarStyle() {
         View decor = getWindow().getDecorView();
-        // 状态栏后面的窗口底色：品牌绿
-        decor.setBackgroundColor(BRAND_GREEN);
-        WindowInsetsControllerCompat controller = WindowCompat.getInsetsController(getWindow(), decor);
-        // 绿底用浅色（白色）状态栏图标
-        controller.setAppearanceLightStatusBars(false);
-        // 底部手势条后面是页面本身的底色（奶油底/深色底），图标颜色跟着深浅主题走
         boolean night = (getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES;
+        // 状态栏与底部手势条后面都是页面本身的底色：浅色牛皮纸 / 深色底
+        decor.setBackgroundColor(night ? PAPER_DARK : PAPER_LIGHT);
+        WindowInsetsControllerCompat controller = WindowCompat.getInsetsController(getWindow(), decor);
+        // 牛皮纸底用深色状态栏图标，深色底用浅色图标
+        controller.setAppearanceLightStatusBars(!night);
         controller.setAppearanceLightNavigationBars(!night);
     }
 }

@@ -37,6 +37,7 @@ button {
 .track {
   position: absolute;
   inset: 0;
+  will-change: transform;
   transition: transform var(--motion) var(--ease-out);
 }
 

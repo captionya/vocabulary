@@ -4,8 +4,6 @@ import { getSetting, setSetting, storageInfo } from './storage.js'
 import { applyTheme } from './theme.js'
 import {
   applyImport,
-  daysSince,
-  exportBackup,
   getCounts,
   parseBackup,
   planImport,
@@ -39,12 +37,6 @@ const PERSIST_LABELS = {
   unknown: S.persistUnknown,
 }
 
-function lastExportText(timestamp) {
-  if (!timestamp) return S.lastExportNever
-  const days = daysSince(timestamp)
-  return days === 0 ? S.lastExportToday : fmt(S.lastExportDays, { n: days })
-}
-
 function clearSteps(counts) {
   return [
     {
@@ -68,7 +60,6 @@ function clearSteps(counts) {
  * @param {(name: string, value: any) => void} p.onPref
  */
 export function Settings({ onClose, prefs, onPref, onDataChanged }) {
-  const [lastExportAt, setLastExportAt] = useState(undefined)
   const [themeMode, setThemeMode] = useState('system')
   const [busy, setBusy] = useState(false)
   const [doneMsg, setDoneMsg] = useState('')
@@ -82,16 +73,7 @@ export function Settings({ onClose, prefs, onPref, onDataChanged }) {
   /** 应用内更新弹窗：null 或 { phase: 'checking'|'latest'|'available'|'downloading'|'needPermission'|'installer'|'failed', ... } */
   const [update, setUpdate] = useState(null)
 
-  async function refreshLastExport() {
-    try {
-      setLastExportAt((await getSetting('lastExportAt')) || null)
-    } catch (_) {
-      setLastExportAt(null)
-    }
-  }
-
   useEffect(() => {
-    refreshLastExport()
     getSetting('theme').then((value) => setThemeMode(value || 'system')).catch(() => {})
     if (nativeApp) {
       getInstalledVersion().then((v) => { if (v) setNativeVersion(v) }).catch(() => {})
@@ -135,20 +117,6 @@ export function Settings({ onClose, prefs, onPref, onDataChanged }) {
         retry: { type: 'download', latest },
       })
     }
-  }
-
-  async function onExport() {
-    setBusy(true)
-    setDoneMsg('')
-    setError(null)
-    try {
-      const r = await exportBackup()
-      if (r.done) setDoneMsg(fmt(S.exportDone, { n: r.entryCount }))
-      await refreshLastExport()
-    } catch (e) {
-      setError(toUiError(e, S.exportFailed))
-    }
-    setBusy(false)
   }
 
   async function onPickFile(e) {
@@ -220,18 +188,6 @@ export function Settings({ onClose, prefs, onPref, onDataChanged }) {
         <PromptSettings />
 
         <div class="section-title">{S.sectionData}</div>
-        <div class="row">
-          <span>{S.lastExport}</span>
-          <span class="row__value">
-            {lastExportAt === undefined ? '' : lastExportText(lastExportAt)}
-          </span>
-        </div>
-        <div class="row">
-          <span>{S.exportRow}</span>
-          <button class="icon-btn icon-btn--text" disabled={busy} onClick={onExport}>
-            {S.exportAction}
-          </button>
-        </div>
         <div class="row">
           <span>{S.importRow}</span>
           <button
