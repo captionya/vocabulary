@@ -1,7 +1,7 @@
 {
-  "versionCode": 18,
-  "versionName": "1.5.16",
+  "versionCode": 19,
+  "versionName": "1.5.17",
   "apkUrl": "https://vocabulary-a97.pages.dev/apk/vocabulary.apk",
-  "sha256": "a6a2418926541b00cd28389a0d78666699a3df03fb994c814461f188bf50b703",
-  "notes": "新增学习统计与复习提醒：设置页可查看 20 周复习热力图、连续天数与未来 7 天到期预测；安卓安装包可开启每天一次的本地复习提醒。"
+  "sha256": "0dc391e3be437cc35f7d8d013860e6670b1039b6e183b258f72bb01f57e2c970",
+  "notes": "ci: 修复 Release APK 的 Android SDK 安装（不再依赖 setup-android，改用 runner 自带 SDK + 手动兜底）"
 }
