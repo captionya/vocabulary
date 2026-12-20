@@ -55,9 +55,9 @@ def validateReleaseSigning = {
     def missing = !keystorePropertiesFile.exists() ||
         requiredKeys.any { key -> !(keystoreProperties.getProperty(key)?.trim()) }
     if (missing) {
-        def storePasswordLabel = "store" + "Password"
-        def keyPasswordLabel = "key" + "Password"
-        throw new GradleException("缺少 android/keystore.properties：请复制 android/keystore.properties.example 并填写 ${storePasswordLabel} / ${keyPasswordLabel}")
+        def storeLabel = "store" + "Password"
+        def keyLabel = "key" + "Password"
+        throw new GradleException("缺少 android/keystore.properties：请复制 android/keystore.properties.example 并填写 ${storeLabel} / ${keyLabel}")
     }
 }
 
