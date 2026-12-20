@@ -8,6 +8,17 @@
 
 视觉层修复，未碰契约，数据库仍为 v2。
 
+## v1.5.10（已发版，versionCode 12）· 状态栏（电量那一栏）适配三套外观 + 跟随系统、浅色再深一档
+
+**碰的层**：原生壳（新增 `ThemeBarsPlugin.java`、`MainActivity` 注册与刷色时机、`values/colors.xml`）＋视觉（`src/tokens.css` 浅色块、`src/theme.js` 同步原生状态栏并监听系统深浅、`index.html`、`manifest.webmanifest`、`capacitor.config.json`）＋文档（DESIGN §12）；未碰数据库结构、复习逻辑、`ai.js` 请求逻辑、`functions/`
+**改了什么**：
+- 状态栏/导航栏（电量那一栏）配色改为跟应用主题走：新增 Capacitor 插件 `ThemeBars`，`theme.js` 的 `applyTheme()` 每次切主题都调 `ThemeBars.set({ color, lightIcons })`——浅色 → `#e3d7bf` 深图标、深色 → `#141210` 浅图标、素笺 → `#f2f1ed` 深图标、跟随系统按 `prefers-color-scheme` 解析；「跟随系统」另挂 `matchMedia` 监听，系统切深浅时同步刷新。
+- `MainActivity` 在 `onResume` / `onConfigurationChanged` 后用插件记住的主题配色重刷，避免 Capacitor SystemBars 按系统 night 模式覆盖；插件未下发前仍用 `PAPER_LIGHT/PAPER_DARK` 兜底。`styles.xml` 的透明状态栏 + EdgeToEdge 不变。
+- 浅色再深一档：纸底 `#e7deca → #e3d7bf`（L:85%→82%），表面贴近纸底——`--color-surface #e9e1d3 → #e4dbc8`、`--color-surface-2 #ebe6db → #e6dfd1`、`--color-press #dbccae → #d9c8a6`、`--color-primary-soft #dde2d6 → #d5dccd`、`--color-statusbar #e3d7bf`；`--swatch-light-*`、`theme.js THEME_COLORS.light`、`index.html theme-color`、`manifest`、`capacitor.config.json backgroundColor`、安卓 `app_window_background`/`PAPER_LIGHT` 同步到 `#e3d7bf`。
+- 版本 1.5.10 / versionCode 12，APK 重新打包发布。
+**为什么**：用户反馈电量那一栏（状态栏）三套外观都没有适配、浅色系还要再深一点。
+**基线**：headless Edge 390×844 浅色/深色/素笺逐屏核对设置页与模型选择器；Gradle `assembleRelease` 编译通过并验证 APK 签名与版本。
+
 ## v1.5.9（已发版，versionCode 11）· 浅色回调贴合牛皮纸、状态栏底色补齐、抽屉「更多」按钮对齐、默认模型改 DeepSeek
 
 **碰的层**：视觉（`src/tokens.css` 浅色块、`src/theme.js`、`src/records.css`、`index.html`、`public/manifest.webmanifest`、安卓 `values/colors.xml` 与 `MainActivity`）＋行为（默认模型兜底，`src/ai.js` / `src/Chat.jsx` / `src/ModelPicker.jsx`）＋文档（DESIGN §12）；未碰数据库结构、复习逻辑、`ai.js` 的请求/代理逻辑、`functions/`

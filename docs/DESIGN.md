@@ -122,11 +122,12 @@
 
 ## 12 色调（浅色贴合牛皮纸 · 深色保持稳定）
 
-保留橄榄苔绿（H≈101°）与暖纸同色相的原则。浅色经过两版回调：先「提亮降浊」被用户判为功能表面偏白、不贴纸底；最终定版为**纸底与功能表面都回调深一点、表面只比纸底轻一个很浅的灰度差**（不再明显更浅，也不比纸底更黄）：
+保留橄榄苔绿（H≈101°）与暖纸同色相的原则。浅色经过三轮回调：先「提亮降浊」被用户判为功能表面偏白、不贴纸底；随后两次「再深一点」，最终定版为**纸底与功能表面都深到贴近牛皮纸、表面只比纸底轻一个很浅的灰度差**（不更浅也不更黄）：
 
-- **浅色（暖牛皮纸）**：纸底 `#e7deca`（H:40° S:38% L:85%，比上一版 `#ede6d8` 再深一点）；功能表面贴近纸底、仅留轻灰度差——`--color-surface #e9e1d3`（S:33%）、`--color-surface-2 #ebe6db`（S:28%）、`--color-press #dbccae`（按压更深一档）；主色 `--color-primary #44583b`、`--color-primary-soft #dde2d6`、`--color-on-primary #f6f5f1`；正文 `#25201b`（13.0:1）、次要 `#61564a`、危险色 `#964336`。
+- **浅色（暖牛皮纸）**：纸底 `#ede6d8 → #e7deca → #e3d7bf`（H:40° S:39% L:82%）；功能表面贴近纸底、仅留轻灰度差——`--color-surface #e4dbc8`（S:34%）、`--color-surface-2 #e6dfd1`（S:30%）、`--color-press #d9c8a6`（按压更深一档）；主色 `--color-primary #44583b`、`--color-primary-soft #d5dccd`、`--color-on-primary #f6f5f1`；正文 `#25201b`、次要 `#61564a`、危险色 `#964336`。
 - **深色（夜间书房）**：纸底、表面与橄榄苔绿主色维持原定值不变（`#141210` / `#211e1a` / `#26231e` / `#97ae7f` / `#2c3124` / `#131a10`），仅补充 `--color-danger #d68378`、`--color-card-border` 与统一阴影变量。
-- **状态栏同步**：`src/theme.js` 的 `THEME_COLORS`、`index.html` 的 `theme-color`、`public/manifest.webmanifest` 的 `background_color`/`theme_color`、安卓 `values/colors.xml` 的 `app_window_background`、`MainActivity` 的 `PAPER_LIGHT` 五处底色都跟随纸底；换浅色纸底时这五处必须一起改。
+- **状态栏配色（三套外观 + 跟随系统都适配）**：`src/theme.js` 的 `applyTheme()` 每次切主题（含「跟随系统」监听 `prefers-color-scheme` 变化）都调原生插件 `ThemeBars.set({ color, lightIcons })`（`android/.../ThemeBarsPlugin.java`）：浅色 → `#e3d7bf` 深图标、深色 → `#141210` 浅图标、素笺 → `#f2f1ed` 深图标、跟随系统按系统深浅解析为浅色/深色。`MainActivity.onResume/onConfigurationChanged` 会按插件记住的主题重新刷一遍，避免 Capacitor SystemBars 按系统 night 模式把状态栏刷回不对应的配色；插件还没被网页调用前，兜底用 `values/colors.xml` 与 `PAPER_LIGHT/PAPER_DARK`。
+- **换纸底时要一起改**：`theme.js THEME_COLORS`、`index.html theme-color`、`manifest background_color/theme_color`、`capacitor.config.json backgroundColor`、安卓 `values/colors.xml app_window_background`、`MainActivity PAPER_LIGHT`、`tokens.css --swatch-light-*`。
 
 ## 13 第三套主题「素笺」（`data-theme='mist'`，暂定名）
 
