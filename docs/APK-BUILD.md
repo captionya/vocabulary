@@ -40,7 +40,7 @@ android/app/build/outputs/apk/release/app-release.apk
 正式 Release 必须使用个人 release keystore，不允许回退到 debug 签名。
 
 1. 将 `android/keystore.properties.example` 复制为 `android/keystore.properties`。
-2. 只在本机编辑 `android/keystore.properties`，填写自己的 `storePassword` 与 `keyPassword`。
+2. 只在本机编辑 `android/keystore.properties`，填写其中两个密码字段。
 3. 确认 keystore 文件位于配置的 `storeFile` 路径。
 4. `android/keystore.properties`、`.jks` 和 `.keystore` 已列入忽略规则，禁止提交或分享这些文件及密码。
 
