@@ -1,7 +1,7 @@
 {
-  "versionCode": 3,
-  "versionName": "1.5.2",
+  "versionCode": 4,
+  "versionName": "1.5.3",
   "apkUrl": "https://vocabulary-a97.pages.dev/apk/vocabulary.apk",
-  "sha256": "caa6524e6c56d6700b41c220910af6bba1595a682f0b72dd7c8a33846a390753",
-  "notes": "新增：设置页底部「检查更新」，可在应用内下载并安装新版本；设置页不再显示「持久存储」这一行（仅浏览器网页版保留）。"
+  "sha256": "28b3340edda557d7d9d975258868e9cf37c748c669b061547f1df482611bce75",
+  "notes": "修复：发送词语后输入框立即清空；首轮对话默认全程英文回复（旧默认提示词自动升级）。"
 }
