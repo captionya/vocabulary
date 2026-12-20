@@ -46,7 +46,7 @@ android/app/build/outputs/apk/release/app-release.apk
 
 ## 覆盖安装与版本号
 
-每次发布新版 APK，必须将 `android/app/build.gradle` 中的 `versionCode` 增加 1，否则 Android 可能拒绝覆盖安装较旧版本。当前基准为 `versionCode 1`、`versionName "1.5.0"`。
+每次发布新版 APK，覆盖安装前 `versionCode` 必须比已安装版本 +1，否则 Android 可能拒绝覆盖安装。默认基准为 `versionCode 1`、`versionName "1.5.0"`；可用 `-PversionCode=N` 与 `-PversionName=x` 覆盖。
 
 也可以在构建时从命令行覆盖，例如：
 
