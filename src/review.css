@@ -379,3 +379,18 @@
 .review-finish { padding-top: 6vh; }
 .review-finish .review-title { font-size: var(--fs-lg); }
 .review-finish::before { margin-bottom: 18px; }
+
+/* 音标 + 朗读：复习正面在单词正下方，释义页在标题下方 */
+.review-content > .pronounce {
+  flex: none;
+  margin-top: var(--sp-2);
+}
+.review-content > .pronounce .pronounce__ipa {
+  font-size: var(--fs-mdlg);
+}
+.review-definition__heading {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-1);
+}

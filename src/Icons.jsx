@@ -273,3 +273,13 @@ export function UpdateIcon({ size = 18 }) {
     </svg>
   )
 }
+
+export function SoundIcon({ size = 18 }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M4.5 9.5v5h3.1l4.4 3.6V5.9L7.6 9.5z" />
+      <path d="M15.4 9.3a4 4 0 0 1 0 5.4M17.8 6.9a7.3 7.3 0 0 1 0 10.2" />
+    </svg>
+  )
+}

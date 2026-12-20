@@ -4,6 +4,7 @@
  */
 import { deleteEntry as deleteStoredEntry, findWordEntry, getEntriesByStatus, getEntry, getMessages, addMessage, deleteMessagesFrom, newId, putEntry, todayLocal } from './storage.js'
 import { AIError, getDefaultService, getFirstTurnPrompt, getReadiness, sendConversation, sendFirstTurn, upgradeLegacyFirstTurnPrompt } from './ai.js'
+import { ensurePhonetic } from './phonetic.js'
 
 const inFlight=new Map(), lastErrors=new Map(), listeners=new Map()
 function notify(id) { for(const key of [id,'*']) for(const fn of [...(listeners.get(key)||[])]) fn() }
@@ -49,6 +50,7 @@ async function runFirstTurn(entryId,{serviceId,firstTurnPrompt,overwriteBack=fal
       if(overwriteBack || !fresh.backEdited) patch.back=result.content
       await putEntry(patch)
     }
+    ensurePhonetic(entryId).then((value)=>{ if (value) notify(entryId) }).catch(()=>{})
     live.phase='done'
   } catch(e) {
     live.phase='failed'; live.error=e; lastErrors.set(entryId,e)

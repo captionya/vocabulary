@@ -9,9 +9,11 @@ import { ErrorLine } from './Dialog.jsx'
 import { toUiError } from './uiError.js'
 import { Modal } from './Modal.jsx'
 import { CloseIcon, CopyIcon, IdeaIcon, MoreIcon } from './Icons.jsx'
+import { Pronounce } from './Pronounce.jsx'
+import { ensurePhonetic } from './phonetic.js'
 import './chat.css'
 
-function Message({message,onRegenerate,onEditBack,firstAssistant,disabled}) {
+function Message({message,onRegenerate,onEditBack,firstAssistant,disabled,pronounce}) {
   const [menuOpen,setMenuOpen]=useState(false)
   const [copied,setCopied]=useState(false)
   const [copyFailed,setCopyFailed]=useState(false)
@@ -30,7 +32,14 @@ function Message({message,onRegenerate,onEditBack,firstAssistant,disabled}) {
   }
 
   if(message.role==='user') {
-    return <div class="message message--user"><div class="bubble">{message.content}</div></div>
+    return (
+      <div class="message message--user">
+        <div class="message--user__stack">
+          <div class="bubble">{message.content}</div>
+          {pronounce}
+        </div>
+      </div>
+    )
   }
   return (
     <div class="message message--assistant">
@@ -84,6 +93,7 @@ export function Chat({entryId,dueCount=0,onOpenEntry,onOpenSettings,defaultBookI
   const [overwritePrompt,setOverwritePrompt]=useState(null)
   const running=entryId ? isRunning(entryId) : false
   const firstAssistant=messages.find((m)=>m.role==='assistant')
+  const firstUser=messages.find((m)=>m.role==='user')
 
   const loadReq=useRef(0)
   async function load() {
@@ -106,6 +116,12 @@ export function Chat({entryId,dueCount=0,onOpenEntry,onOpenSettings,defaultBookI
       const service=latestAssistant?.service || current?.source?.service || await getDefaultService()
       if(req!==loadReq.current) return
       setEntry(current)
+
+      if (current?.status === 'explained' && !current.phonetic) {
+        ensurePhonetic(current.id).then((value) => {
+          if (value) setEntry((prev) => (prev && prev.id === current.id ? { ...prev, phonetic: value } : prev))
+        }).catch(() => {})
+      }
       setSelectedBookId(current?.bookId || null)
       setMessages(rows)
       setServiceId(service)
@@ -240,7 +256,10 @@ export function Chat({entryId,dueCount=0,onOpenEntry,onOpenSettings,defaultBookI
             <Message key={message.id} message={message}
               firstAssistant={message.id===firstAssistant?.id}
               disabled={running}
-              onRegenerate={askRegenerate} onEditBack={startEditBack} />
+              onRegenerate={askRegenerate} onEditBack={startEditBack}
+              pronounce={message.id===firstUser?.id && entry?.status==='explained'
+                ? <Pronounce word={entry.word} phonetic={entry.phonetic || ''} align="right" />
+                : null} />
           ))}
           {running && (
             <div class="message message--assistant">

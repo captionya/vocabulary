@@ -8,6 +8,16 @@
 
 视觉层修复，未碰契约，数据库仍为 v2。
 
+## v1.5.14（已发版，versionCode 16）· 音标显示 + 点按朗读
+
+**碰的层**：安卓本地插件（新增 `SpeakPlugin`、`MainActivity` 注册、`AndroidManifest` 的 TTS `<queries>`）＋前端（新增 `src/phonetic.js`、`src/speech.js`、`src/Pronounce.jsx`、`src/pronounce.css`；改 `src/entries.js`、`src/Review.jsx`、`src/Chat.jsx`、`src/Icons.jsx`、`src/tokens.css`、`src/storage.js` 注释、`src/review.css`、`src/chat.css`、`docs/SPEC.md`）＋发版（`package.json`、`android/app/build.gradle`、`public/apk/vocabulary.apk`、`public/apk/latest.json`）；未碰数据库结构、复习逻辑、`ai.js`、`functions/`、主题色
+**改了什么**：
+- 已解释词条自动向 dictionaryapi.dev 查音标并缓存到 `entry.phonetic`（不阻塞生成/复习，失败静默），复习正面、复习释义页和词条对话首条消息下显示「音标 + 朗读按钮」。
+- 朗读走独立模块 `src/speech.js`：安卓端调用自写本地插件 `Speak`（系统 TextToSpeech，QUEUE_FLUSH，缺英文语音时退回 en-US），网页端用 `speechSynthesis`；失败在按钮下方短暂提示。
+- 没有新增 npm 依赖；数据库版本仍为 2。版本 1.5.14 / versionCode 16，APK 重新打包发布。
+**为什么**：发音是当前最缺的能力；先用「音标 + 点按朗读」最低成本补上。
+**基线**：APK 1,565,155 字节（约 1.5MB）；sha256 `62a59a30f84b29d3fb268ab50a56960737ebe90a3f50d4ce74b75e45bfc71b95`；aapt2 显示 versionCode 16 / versionName 1.5.14；apksigner 校验通过；unzip 无 assets/public/apk；390×844 浅色 / 深色 / 素笺三主题截图核对通过
+
 ## v1.5.13（已发版，versionCode 15）· 修复 APK 把上一版安装包打进自己（12MB → 约 1.3MB）
 
 **碰的层**：构建脚本与文档（新增 `scripts/sync-android.mjs`、`package.json` 增加 `sync:android`、`docs/APK-BUILD.md`、`AGENTS.md`）；未碰网页业务代码、数据库结构、复习逻辑、`ai.js`、`functions/`、主题色

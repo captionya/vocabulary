@@ -1,7 +1,7 @@
 {
-  "versionCode": 15,
-  "versionName": "1.5.13",
+  "versionCode": 16,
+  "versionName": "1.5.14",
   "apkUrl": "https://vocabulary-a97.pages.dev/apk/vocabulary.apk",
-  "sha256": "64e8054b3525816fba2710f90a0ad7432872d5139ea5a616d2ff5aaeaf87c12d",
-  "notes": "修复安装包装包问题：前几版误把上一版 APK 一起打进自己，体积一路从 1.3MB 涨到 12MB；现在瘦身回约 1.5MB，功能与上一版一致。"
+  "sha256": "62a59a30f84b29d3fb268ab50a56960737ebe90a3f50d4ce74b75e45bfc71b95",
+  "notes": "新增音标显示与点按朗读：已解释的词条在复习和对话里显示音标，点喇叭即可听单词发音。"
 }

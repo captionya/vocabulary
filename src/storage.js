@@ -6,7 +6,7 @@ const DB_NAME = 'english-vocab'
 export const DB_VERSION = 2
 
 /**
- * @typedef {{id:string,status:'pending'|'explained'|'failed',bookId:string|null,word:string,occurrences:Array<{sentence?:string,bookId:string|null,pageNumber?:string,createdAt:number}>,note:string,back:string,backEdited:boolean,source?:{service:string,model:string,generatedAt:number,firstTurnPrompt:string},review?:{level:number,nextDue:string|null,graduated:boolean},createdAt:number,updatedAt:number,schemaVersion:number}} Entry
+ * @typedef {{id:string,status:'pending'|'explained'|'failed',bookId:string|null,word:string,phonetic?:string,occurrences:Array<{sentence?:string,bookId:string|null,pageNumber?:string,createdAt:number}>,note:string,back:string,backEdited:boolean,source?:{service:string,model:string,generatedAt:number,firstTurnPrompt:string},review?:{level:number,nextDue:string|null,graduated:boolean},createdAt:number,updatedAt:number,schemaVersion:number}} Entry
  */
 const MIGRATIONS = {
   1(db) {

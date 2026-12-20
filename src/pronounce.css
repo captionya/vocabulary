@@ -1,0 +1,38 @@
+.pronounce {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-1);
+  min-width: 0;
+  color: var(--color-text-soft);
+}
+.pronounce--center { justify-content: center; }
+.pronounce--right { justify-content: flex-end; }
+.pronounce__ipa {
+  font-family: var(--font-sans);
+  font-size: var(--fs-sm);
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+.pronounce__btn {
+  flex: none;
+  width: var(--pronounce-btn);
+  height: var(--pronounce-btn);
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--color-text-soft);
+  touch-action: manipulation;
+}
+.pronounce__btn:active {
+  background: var(--color-press);
+  color: var(--color-primary);
+}
+.pronounce__note {
+  flex-basis: 100%;
+  font-size: var(--fs-xs);
+  line-height: 1.4;
+  color: var(--color-danger);
+}

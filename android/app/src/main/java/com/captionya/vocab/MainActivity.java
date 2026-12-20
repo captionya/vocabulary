@@ -23,6 +23,7 @@ public class MainActivity extends BridgeActivity {
         SplashScreen.installSplashScreen(this);
         registerPlugin(AppUpdaterPlugin.class);
         registerPlugin(ThemeBarsPlugin.class);
+        registerPlugin(SpeakPlugin.class);
         super.onCreate(savedInstanceState);
         EdgeToEdge.enable(this);
         applySystemBarStyle();

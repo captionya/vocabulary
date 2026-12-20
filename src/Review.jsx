@@ -5,6 +5,8 @@ import { recordDueAnswer, recordFreeAnswer, resetReviewProgress } from './review
 import { toUiError } from './uiError.js'
 import { S, fmt } from './strings.js'
 import { BackIcon, CloseIcon } from './Icons.jsx'
+import { Pronounce } from './Pronounce.jsx'
+import { ensurePhonetic } from './phonetic.js'
 import './review.css'
 
 const RECHECK_GAP = 7
@@ -51,6 +53,16 @@ export function Review({ dueCount, currentBookId = null, onClose, onOpenChat, on
   useEffect(() => {
     if (bodyRef.current) bodyRef.current.scrollTop = 0
   }, [current?.id, phase])
+
+  useEffect(() => {
+    const id = current?.id
+    if (!id || current?.phonetic) return
+    let alive = true
+    ensurePhonetic(id).then((value) => {
+      if (alive && value) setCurrent((item) => (item && item.id === id ? { ...item, phonetic: value } : item))
+    }).catch(() => {})
+    return () => { alive = false }
+  }, [current?.id])
 
   function begin(rows, nextMode) {
     const ordered = nextMode === 'due'
@@ -284,6 +296,7 @@ export function Review({ dueCount, currentBookId = null, onClose, onOpenChat, on
         {phase === 'front' && current && (
           <>
             <div class="review-word">{current.word}</div>
+            <Pronounce word={current.word} phonetic={current.phonetic || ''} align="center" />
             <div class="review-choices">
               <button type="button" class="review-choice" disabled={busy} onClick={() => choose('unknown')}>{S.reviewUnknown}</button>
               <button type="button" class="review-choice review-choice--known" disabled={busy} onClick={() => choose('known')}>{S.reviewKnown}</button>
@@ -294,7 +307,10 @@ export function Review({ dueCount, currentBookId = null, onClose, onOpenChat, on
         {phase === 'definition' && current && (
           <article class="review-definition">
             <div class="review-definition__top">
-              <div class="review-definition__word">{current.word}</div>
+              <div class="review-definition__heading">
+                <div class="review-definition__word">{current.word}</div>
+                <Pronounce word={current.word} phonetic={current.phonetic || ''} />
+              </div>
               <button type="button" class="review-unknown" disabled={busy} onClick={markUnknown}>{S.reviewManualUnknown}</button>
             </div>
             {resetNotice && <div class="review-reset-note">{resetNotice}</div>}

@@ -91,6 +91,7 @@
   --search-h: 38px;
   --nav-h: 40px;
   --row-more: 36px;
+  --pronounce-btn: 32px;
   --row-icon-slot: 22px;
   --row-inset: calc(var(--sp-4) + var(--row-icon-slot) + var(--sp-3));
   --swatch-h: 40px;
