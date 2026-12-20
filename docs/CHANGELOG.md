@@ -16,7 +16,7 @@
 - 朗读走独立模块 `src/speech.js`：安卓端调用自写本地插件 `Speak`（系统 TextToSpeech，QUEUE_FLUSH，缺英文语音时退回 en-US），网页端用 `speechSynthesis`；失败在按钮下方短暂提示。
 - 没有新增 npm 依赖；数据库版本仍为 2。版本 1.5.14 / versionCode 16，APK 重新打包发布。
 **为什么**：发音是当前最缺的能力；先用「音标 + 点按朗读」最低成本补上。
-**基线**：APK 1,565,155 字节（约 1.5MB）；sha256 `62a59a30f84b29d3fb268ab50a56960737ebe90a3f50d4ce74b75e45bfc71b95`；aapt2 显示 versionCode 16 / versionName 1.5.14；apksigner 校验通过；unzip 无 assets/public/apk；390×844 浅色 / 深色 / 素笺三主题截图核对通过
+**基线**：APK 1,565,155 字节（约 1.5MB）；sha256 `62a59a30f84b29d3fb268ab50a56960737ebe90a3f50d4ce74b75e45bfc71b95`；aapt2 显示 versionCode 16 / versionName 1.5.14；apksigner 校验通过；unzip 无 assets/public/apk；390×844 浅色 / 深色 / 素笺三主题截图核对通过；线上 latest.json 与下载 APK 的 sha256 核对一致
 
 ## v1.5.13（已发版，versionCode 15）· 修复 APK 把上一版安装包打进自己（12MB → 约 1.3MB）
 
