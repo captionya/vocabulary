@@ -2,7 +2,7 @@
   "appId": "com.captionya.vocab",
   "appName": "vocabulary",
   "webDir": "dist",
-  "backgroundColor": "#e3d7bf",
+  "backgroundColor": "#decfaf",
   "server": {
     "androidScheme": "https"
   }

@@ -2,30 +2,30 @@
   color-scheme: light dark;
 
   /* 颜色：浅色（暖牛皮纸 + 墨褐文字 + 橄榄苔绿主色）
-     纸底与功能表面两次回调：纸底 #ede6d8 → #e7deca → #e3d7bf（再深一点，更贴牛皮纸），
-     功能表面只比纸底浅一层很轻的灰度差（bg 39% > surface 34% > surface-2 30%），
+     纸底与功能表面多次回调：纸底 #ede6d8 → #e7deca → #e3d7bf → #decfaf（再深几档，回到牛皮纸本色），
+     其它功能表面只比纸底浅一档（bg L78% → surface L80% → surface-2 L82%，按压更深一档），
      让设置栏/卡片贴合牛皮纸、不显苍白贴片；主色延续与暖纸同色相的橄榄苔绿。 */
-  --color-bg: #e3d7bf;
-  --color-surface: #e4dbc8;
-  --color-surface-2: #e6dfd1;
-  --color-press: #d9c8a6;
+  --color-bg: #decfaf;
+  --color-surface: #dfd1b7;
+  --color-surface-2: #e0d5c0;
+  --color-press: #d6c29a;
   --color-text: #25201b;
-  --color-text-soft: #61564a;
+  --color-text-soft: #574b3e;
   --color-line: rgba(97, 86, 74, 0.16);
   --color-card-border: rgba(97, 86, 74, 0.11);
-  --color-primary-soft: #d5dccd;
+  --color-primary-soft: #c6d4bf;
   --color-outline: rgba(97, 86, 74, 0.25);
   --color-primary: #44583b;
   --color-on-primary: #f6f5f1;
-  --color-danger: #964336;
-  --color-danger-soft: rgba(150, 67, 54, 0.10);
+  --color-danger: #8d3b2f;
+  --color-danger-soft: rgba(141, 59, 47, 0.10);
   --color-scrim: rgba(34, 27, 19, 0.28);
   /* 状态栏区域底色：浅色跟随纸底，深色跟随深色底，素笺跟随素笺底 */
-  --color-statusbar: #e3d7bf;
+  --color-statusbar: #decfaf;
 
   /* 主题预览色块（设置页外观选择器使用，组件内不写色值） */
-  --swatch-light-bg: #e3d7bf;
-  --swatch-light-card: #e4dbc8;
+  --swatch-light-bg: #decfaf;
+  --swatch-light-card: #dfd1b7;
   --swatch-light-ink: #44583b;
   --swatch-dark-bg: #141210;
   --swatch-dark-card: #211e1a;
@@ -43,16 +43,11 @@
     url("/paper/paper-mottle.png");
   --paper-texture-size: 311px 311px, 260px 260px, 373px 373px;
 
-  /* 外壳底色：安全区顶部铺状态栏底色（跟随 --color-statusbar），其余区域透出纸纹肌理 */
-  --pane-bg-image:
-    linear-gradient(
-      to bottom,
-      var(--color-statusbar) 0,
-      var(--color-statusbar) env(safe-area-inset-top),
-      transparent env(safe-area-inset-top)
-    ),
-    var(--paper-texture);
-  --pane-bg-size: 100% 100%, var(--paper-texture-size);
+  /* 外壳底色：不再把顶部安全区（电量/状态栏那条）涂成纯色，整块直接铺纸纹肌理，
+     这样浅色下电量栏后面和正文纸底是同一张牛皮纸、没有任何纯色接缝；
+     深色/素笺的 --paper-texture 为 none，退化成整块 --color-bg 纯色，与原生侧主题色一致 */
+  --pane-bg-image: var(--paper-texture);
+  --pane-bg-size: var(--paper-texture-size);
 
   /* 字体：系统字体栈，不依赖外部字体 */
   --font-sans: system-ui, -apple-system, 'PingFang SC', 'Noto Sans SC',

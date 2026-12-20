@@ -10,6 +10,7 @@
 }
 .records__list { display: flex; flex-direction: column; }
 .record-row {
+  position: relative;
   display: flex;
   align-items: flex-start;
   gap: var(--sp-1);
@@ -60,20 +61,63 @@
   margin-top: -3px;
   color: var(--color-text-soft);
 }
-.record-row .message__menu { left: auto; right: 0; }
-.message__menu .record-row__delete {
-  width: 100%;
-  min-height: var(--icon-hit);
-  height: auto;
-  padding: var(--sp-2);
-  border: 0;
+.record-row__more[aria-expanded='true'] { background: var(--color-press); }
+/* 抽屉词条行的「更多」菜单：贴着行右下展开（行尾对齐），不像聊天气泡菜单那样向上盖住上一行 */
+.record-row .message__menu-wrap { position: static; }
+.record-row .message__menu {
+  left: auto;
+  right: var(--sp-1);
+  top: calc(100% + 2px);
+  bottom: auto;
+  min-width: 132px;
+  max-width: none;
+  padding: var(--sp-1);
+  border: 1px solid var(--color-card-border);
   border-radius: var(--radius);
+  background: var(--color-surface-2);
+  box-shadow: var(--shadow-menu);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.record-row .message__menu--up { top: auto; bottom: calc(100% + 2px); }
+.record-row .message__menu button {
+  width: 100%;
+  min-height: 42px;
+  padding: 0 var(--sp-3);
+  border: 0;
+  border-radius: var(--radius-sm);
   background: transparent;
-  color: var(--color-text-soft);
+  color: var(--color-text);
+  font-size: var(--fs-sm);
+  text-align: left;
+  white-space: nowrap;
+}
+.record-row .message__menu button:active { background: var(--color-press); }
+.record-row .message__menu button.record-row__delete {
+  position: relative;
+  height: auto;
+  min-height: 42px;
+  margin-top: 5px;
+  padding: 0 var(--sp-3);
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--color-danger);
   font-size: var(--fs-sm);
   text-align: left;
 }
-.message__menu .record-row__delete:disabled { opacity: 0.35; }
+.message__menu .record-row__delete::before {
+  content: '';
+  position: absolute;
+  left: var(--sp-1);
+  right: var(--sp-1);
+  top: -3px;
+  height: 1px;
+  background: var(--color-line);
+}
+.record-row .message__menu button.record-row__delete:active { background: var(--color-danger-soft); color: var(--color-danger); }
+.record-row .message__menu button.record-row__delete:disabled { opacity: 0.35; }
 .list-empty {
   min-height: var(--list-empty-min-h);
   display: grid;

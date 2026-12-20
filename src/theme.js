@@ -1,7 +1,7 @@
 import { Capacitor, registerPlugin } from '@capacitor/core'
 
 const THEME_COLORS = {
-  light: '#e3d7bf',
+  light: '#decfaf',
   dark: '#141210',
   mist: '#f2f1ed',
 }

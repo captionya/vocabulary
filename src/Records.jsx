@@ -39,6 +39,7 @@ export function Records({ onOpenEntry, activeBookId = null, onDueChanged, refres
   const [deleting, setDeleting] = useState(false)
   const [notice, setNotice] = useState('')
   const [menuId, setMenuId] = useState(null)
+  const [menuUp, setMenuUp] = useState(false)
 
   async function refresh() {
     try {
@@ -134,11 +135,16 @@ export function Records({ onOpenEntry, activeBookId = null, onDueChanged, refres
               </button>
               <div class="message__menu-wrap">
                 <button type="button" class="icon-btn record-row__more" aria-label={S.morePlus} title={S.morePlus}
-                  aria-expanded={menuId === entry.id} onClick={() => setMenuId(menuId === entry.id ? null : entry.id)}><MoreIcon /></button>
+                  aria-expanded={menuId === entry.id} onClick={(e) => {
+                    if (menuId === entry.id) { setMenuId(null); return }
+                    const rect = e.currentTarget.getBoundingClientRect()
+                    setMenuUp(window.innerHeight - rect.bottom < 210)
+                    setMenuId(entry.id)
+                  }}><MoreIcon /></button>
                 {menuId === entry.id && (
                   <>
                     <button type="button" class="message__menu-dismiss" aria-label={S.close} onClick={() => setMenuId(null)} />
-                    <div class="message__menu">
+                    <div class={'message__menu' + (menuUp ? ' message__menu--up' : '')}>
                       {activeBookId && <button type="button" aria-label={S.bookMoveOut} title={S.bookMoveOut} onClick={() => { setMenuId(null); moveOut(entry) }}>{S.bookMoveOut}</button>}
                       {entry.status === 'explained' && <button type="button" aria-label={S.reviewManualUnknown} title={S.reviewManualUnknown} onClick={async () => {
                         setMenuId(null)

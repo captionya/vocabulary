@@ -8,6 +8,17 @@
 
 视觉层修复，未碰契约，数据库仍为 v2。
 
+## v1.5.11（已发版，versionCode 13）· 浅色再深几档、电量栏与纸底同料无缝、抽屉词条「⋯」弹出菜单重做
+
+**碰的层**：视觉（`src/tokens.css` 浅色块与 `--pane-bg-image`、`src/theme.js`、`index.html`、`public/manifest.webmanifest`、`capacitor.config.json`、安卓 `values/colors.xml` / `MainActivity`）＋交互样式（`src/records.css`、`src/Records.jsx` 词条行菜单定位与翻转）＋文档（DESIGN §9/§12）；未碰数据库结构、复习逻辑、`ai.js` 请求逻辑、`functions/`
+**改了什么**：
+- 浅色再深几档：纸底 `#e3d7bf → #decfaf`（L:82%→78%，H41 S42），其它表面只比纸底浅一档——`--color-surface #e4dbc8 → #dfd1b7`（L:80%）、`--color-surface-2 #e6dfd1 → #e0d5c0`（L:82%）、`--color-press #d9c8a6 → #d6c29a`（L:72%）、`--color-primary-soft #d5dccd → #c6d4bf`；次要文字 `#61564a → #574b3e`、危险色 `#964336 → #8d3b2f`（深底上对比度 ≥4.8）。
+- 浅色电量栏与纸底完全一致：`--pane-bg-image` 不再在顶部安全区叠纯色 `--color-statusbar` 条，改为整块直接铺 `--paper-texture`——WebView 透传到状态栏下面时电量栏后面与正文是同一张牛皮纸，消除纯色接缝；`--color-statusbar`、`THEME_COLORS.light`、`theme-color`、`manifest`、`capacitor.config.json`、安卓 `app_window_background`/`PAPER_LIGHT` 全部同步到 `#decfaf`（原生兜底色）。
+- 抽屉词条行 `⋯` 小菜单重做：`.record-row` 改为菜单定位基准（`.message__menu-wrap { position: static }`），菜单改为贴在行右下方向下展开（`top: calc(100% + 2px); right: var(--sp-1)`），宽度收紧到 `min-width: 132px`、`padding: var(--sp-1)`、`--color-surface-2` 底、行高 42px、`--radius-sm` 圆角；「删除记录」用 `--color-danger`、`:active` 用 `--color-danger-soft`，上方加 1px `--color-line` 分隔线；展开时按钮 `aria-expanded=true` 高亮 `--color-press`；靠近屏幕底部时 `Records.jsx` 按 `window.innerHeight - rect.bottom < 210` 加 `.message__menu--up` 向上翻转。
+- 版本 1.5.11 / versionCode 13，APK 重新打包发布。
+**为什么**：用户要求浅色纸底再深几档、其余表面只比纸底浅一档；浅色电量栏要与浅色纸底完全同色；抽屉词条右侧 `⋯` 弹出的小菜单观感丑、位置奇怪需要重做。
+**基线**：headless Edge 390×844 浅色/深色/素笺核对设置页、模型选择器、抽屉词条行与两套菜单（向下展开/向上翻转），Gradle `assembleRelease` 编译通过并验证 APK 签名、版本号与 sha256。
+
 ## v1.5.10（已发版，versionCode 12）· 状态栏（电量那一栏）适配三套外观 + 跟随系统、浅色再深一档
 
 **碰的层**：原生壳（新增 `ThemeBarsPlugin.java`、`MainActivity` 注册与刷色时机、`values/colors.xml`）＋视觉（`src/tokens.css` 浅色块、`src/theme.js` 同步原生状态栏并监听系统深浅、`index.html`、`manifest.webmanifest`、`capacitor.config.json`）＋文档（DESIGN §12）；未碰数据库结构、复习逻辑、`ai.js` 请求逻辑、`functions/`

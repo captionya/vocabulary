@@ -14,7 +14,7 @@ public class MainActivity extends BridgeActivity {
 
     // 状态栏/系统栏区域底色兜底（网页侧还没下发主题前按系统深浅用）：
     // 浅色用牛皮纸，深色用深色底；素笺与各主题由 ThemeBarsPlugin 从网页侧实时下发
-    private static final int PAPER_LIGHT = Color.parseColor("#E3D7BF");
+    private static final int PAPER_LIGHT = Color.parseColor("#DECFAF");
     private static final int PAPER_DARK = Color.parseColor("#141210");
 
     @Override

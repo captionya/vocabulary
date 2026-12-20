@@ -4,5 +4,5 @@
          深色模式覆盖值在 values-night/colors.xml。
          Capacitor 9 的 SystemBars 插件会用主题的 android:windowBackground 重设 DecorView 背景，
          所以这里必须给牛皮纸色，不能再挂启动页的品牌绿。 -->
-    <color name="app_window_background">#E3D7BF</color>
+    <color name="app_window_background">#DECFAF</color>
 </resources>
