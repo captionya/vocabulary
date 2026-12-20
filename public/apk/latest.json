@@ -1,7 +1,7 @@
 {
-  "versionCode": 4,
-  "versionName": "1.5.3",
+  "versionCode": 5,
+  "versionName": "1.5.4",
   "apkUrl": "https://vocabulary-a97.pages.dev/apk/vocabulary.apk",
-  "sha256": "28b3340edda557d7d9d975258868e9cf37c748c669b061547f1df482611bce75",
-  "notes": "修复：发送词语后输入框立即清空；首轮对话默认全程英文回复（旧默认提示词自动升级）。"
+  "sha256": "0d44dad876f0de8a71a5887c3e37e5b73785eb86d9211d5bb3376c801370e939",
+  "notes": "视觉统一：牛皮纸浅色配色与纸纹肌理、统一 SVG 图标与圆角/阴影；深色模式保持原样。"
 }
