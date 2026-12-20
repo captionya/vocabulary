@@ -32,7 +32,8 @@ function swPlugin() {
     },
     closeBundle() {
       const template = fs.readFileSync(path.resolve(root, 'src/sw.js'), 'utf8')
-      const files = listFiles(outDir).filter((f) => f !== '/sw.js')
+      // /apk/ 下是给安卓壳检查更新用的安装包与清单，不进网页离线预缓存
+      const files = listFiles(outDir).filter((f) => f !== '/sw.js' && !f.startsWith('/apk/'))
       const source = template
         .replace("'dev' /*VERSION*/", () => JSON.stringify(version))
         .replace('[] /*PRECACHE*/', () => JSON.stringify(['/', ...files]))
