@@ -88,6 +88,9 @@
   --down-size: 34px;
   --btn-sm-h: 30px;
   --field-min-h: 104px;
+  --row-min-h: 52px;
+  --prompt-editor-w: min(100%, 640px);
+  --prompt-editor-h: min(72dvh, 600px);
   --list-empty-min-h: 130px;
   --dialog-max-w: 392px;
   --empty-offset-y: 14vh;

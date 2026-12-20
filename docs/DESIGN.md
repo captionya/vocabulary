@@ -107,3 +107,13 @@
 - **图标归属**：`Icons.jsx` 收共享图标：`CloseIcon` / `BackIcon` / `CopyIcon` / `IdeaIcon` / `MoreIcon`。行内操作图标尺寸 18（写在组件默认 `size` 上，不进 CSS）；「更多」统一为三个竖排圆点（唯一允许填充的图标），不要再写字符 `⋯`。
 - **对话框标题只有一个**：弹窗不叠 eyebrow 小标题（不要"模型设置／选择模型"两层）。
 - **按压态**：`.icon-btn` 按压底色 `--color-press`；菜单项与消息操作按钮的按压底色用 `--color-press`，不要用 `--color-surface`（会和菜单底色糊在一起）。
+
+## 11 设置页（v1.5.8 起，后续改动必须保持）
+
+- **首页只放列表**：设置首页是单列分组卡片（`.group` + `.row`，行高 ≥52px），分组顺序固定：模型与口令／对话／数据／外观。首页不出现大段说明文字，不展开任何大输入框——输入框会吃掉页面滚动。
+- **分组卡片**：`.group` 用 `--color-surface` + `--radius-card` + `overflow: hidden` 成块；分组内行与行之间用 `1px --color-line` 细线（`.group > * + *`），行本身不再带底线。分组标题 `.section-title` 用 `--fs-sm` 次要灰度，`padding: --sp-5 0 --sp-2`（首页第一组 `--sp-3`）。
+- **模型行**：模型区是一行 `.row.model-row`（服务名 `--fs-md` + 型号 mono `--fs-xs` 次要灰度），右侧「已选择 ›」主色 `--fs-xs`，整行可点；不再用单独描边的 `.model-card`。访问口令是同一组的下一行。
+- **提示词进弹窗**：首轮提示词、个人提示词在首页只占一行入口，行尾显示状态（默认／已自定义／未填写／已填写）。点行打开 `.dialog.prompt-editor`：标题、一句说明、占满剩余高度的 textarea（`resize: none`、内部滚动、`overscroll-behavior: contain`）、底部「恢复默认／清空」与「保存」。保存成功即关闭并刷新行尾状态；有改动关闭先问。首页不再放 textarea。
+- **两行行的写法**：数据组里「导出备份」用 `.row__main`（标题 + `.row__sub` 副行「上次导出 · 时间」），右侧仍是文字动作按钮；不再为「上次导出」单独占一行。
+- **主题胶囊热区**：`.opt-group button` 视觉 30px，用 `::after`（高 `--icon-hit`、垂直居中）把点击热区补到 44px。
+- **页脚**：`.settings-meta` 居中一行小字（版本、数据库版本、持久存储），不用 mono，不加 opacity。

@@ -214,72 +214,77 @@ export function Settings({ onClose, prefs, onPref, onDataChanged }) {
         <span class="header__title">{S.settingsTitle}</span>
         <span class="icon-btn" />
       </div>
-      <div class="content">
+      <div class="content content--settings">
         <ModelSettings />
 
         <PromptSettings />
 
         <div class="section-title">{S.sectionData}</div>
-        <div class="row">
-          <span>{S.lastExport}</span>
-          <span class="row__value">
-            {lastExportAt === undefined ? '' : lastExportText(lastExportAt)}
-          </span>
+        <div class="group">
+          <div class="row">
+            <span class="row__main">
+              <span>{S.exportRow}</span>
+              <span class="row__sub">
+                {lastExportAt === undefined
+                  ? S.lastExport
+                  : `${S.lastExport} · ${lastExportText(lastExportAt)}`}
+              </span>
+            </span>
+            <button class="icon-btn icon-btn--text" disabled={busy} onClick={onExport}>
+              {S.exportAction}
+            </button>
+          </div>
+          <div class="row">
+            <span>{S.importRow}</span>
+            <button
+              class="icon-btn icon-btn--text"
+              disabled={busy}
+              onClick={() => fileRef.current && fileRef.current.click()}
+            >
+              {S.importAction}
+            </button>
+          </div>
+          <input
+            ref={fileRef}
+            type="file"
+            accept=".json,application/json"
+            hidden
+            onChange={onPickFile}
+          />
+          <div class="row">
+            <span>{S.clearRow}</span>
+            <button class="icon-btn icon-btn--text" disabled={busy} onClick={onClearClick}>
+              {S.clearAction}
+            </button>
+          </div>
         </div>
-        <div class="row">
-          <span>{S.exportRow}</span>
-          <button class="icon-btn icon-btn--text" disabled={busy} onClick={onExport}>
-            {S.exportAction}
-          </button>
-        </div>
-        <div class="row">
-          <span>{S.importRow}</span>
-          <button
-            class="icon-btn icon-btn--text"
-            disabled={busy}
-            onClick={() => fileRef.current && fileRef.current.click()}
-          >
-            {S.importAction}
-          </button>
-        </div>
-        <input
-          ref={fileRef}
-          type="file"
-          accept=".json,application/json"
-          hidden
-          onChange={onPickFile}
-        />
-        <div class="row">
-          <span>{S.clearRow}</span>
-          <button class="icon-btn icon-btn--text" disabled={busy} onClick={onClearClick}>
-            {S.clearAction}
-          </button>
-        </div>
-        {doneMsg && <div class="block block--soft">{doneMsg}</div>}
+        {doneMsg && <div class="settings-msg" role="status">{doneMsg}</div>}
         <ErrorLine error={error} />
 
-        <div class="row">
-          <span>{S.themeTitle}</span>
-          <div class="opt-group" role="group" aria-label={S.themeTitle}>
-            <button type="button" aria-pressed={themeMode === 'system'} onClick={async () => { try { await setSetting('theme', 'system'); applyTheme('system'); setThemeMode('system') } catch (e) { setError(toUiError(e, S.secretFailed)) } }}>{S.themeFollow}</button>
-            <button type="button" aria-pressed={themeMode === 'light'} onClick={async () => { try { await setSetting('theme', 'light'); applyTheme('light'); setThemeMode('light') } catch (e) { setError(toUiError(e, S.secretFailed)) } }}>{S.themeLight}</button>
-            <button type="button" aria-pressed={themeMode === 'dark'} onClick={async () => { try { await setSetting('theme', 'dark'); applyTheme('dark'); setThemeMode('dark') } catch (e) { setError(toUiError(e, S.secretFailed)) } }}>{S.themeDark}</button>
+        <div class="section-title">{S.themeTitle}</div>
+        <div class="group">
+          <div class="row">
+            <span>{S.themeRow}</span>
+            <div class="opt-group" role="group" aria-label={S.themeTitle}>
+              <button type="button" aria-pressed={themeMode === 'system'} onClick={async () => { try { await setSetting('theme', 'system'); applyTheme('system'); setThemeMode('system') } catch (e) { setError(toUiError(e, S.secretFailed)) } }}>{S.themeFollow}</button>
+              <button type="button" aria-pressed={themeMode === 'light'} onClick={async () => { try { await setSetting('theme', 'light'); applyTheme('light'); setThemeMode('light') } catch (e) { setError(toUiError(e, S.secretFailed)) } }}>{S.themeLight}</button>
+              <button type="button" aria-pressed={themeMode === 'dark'} onClick={async () => { try { await setSetting('theme', 'dark'); applyTheme('dark'); setThemeMode('dark') } catch (e) { setError(toUiError(e, S.secretFailed)) } }}>{S.themeDark}</button>
+            </div>
           </div>
         </div>
 
-        <div class="section-title">{S.sectionNotes}</div>
-        <div class="note">{S.userNote}</div>
-
         {nativeApp && (
-          <div class="row">
-            <span>{S.updateRowLabel}</span>
-            <button
-              class="icon-btn icon-btn--text"
-              disabled={update && (update.phase === 'checking' || update.phase === 'downloading')}
-              onClick={onCheckUpdate}
-            >
-              {S.checkUpdate}
-            </button>
+          <div class="group group--spaced">
+            <div class="row">
+              <span>{S.updateRowLabel}</span>
+              <button
+                class="icon-btn icon-btn--text"
+                disabled={update && (update.phase === 'checking' || update.phase === 'downloading')}
+                onClick={onCheckUpdate}
+              >
+                {S.checkUpdate}
+              </button>
+            </div>
           </div>
         )}
 

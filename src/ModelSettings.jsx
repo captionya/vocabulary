@@ -29,26 +29,23 @@ export function ModelSettings() {
   return (
     <>
       <div class="section-title">{S.sectionModel}</div>
-      {current && (
-        <button type="button" class="model-card" aria-label={S.modelChange}
-          onClick={() => setPickerOpen(true)}>
-          <span class="model-card__main">
-            <span class="model-card__provider">{current.name}</span>
-            <span class="model-card__name">{current.model}</span>
-            {!current.keyFilled && <span class="model-card__warn">{S.keyMissing}</span>}
-          </span>
-          <span class="model-card__state">
-            {S.modelSelected}
-            <span aria-hidden="true">›</span>
-          </span>
+      <div class="group">
+        {current && (
+          <button type="button" class="row row--tap model-row" aria-label={S.modelChange}
+            onClick={() => setPickerOpen(true)}>
+            <span class="model-row__main">
+              <span class="model-row__provider">{current.name}</span>
+              <span class="model-row__name">{current.model}</span>
+              {!current.keyFilled && <span class="model-row__warn">{S.keyMissing}</span>}
+            </span>
+            <span class="model-row__state">{S.modelSelected} ›</span>
+          </button>
+        )}
+        <button type="button" class="row row--tap" onClick={() => setSecretOpen(true)}>
+          <span>{S.tokenRow}</span>
+          <span class="row__value">{tokenFilled ? S.keyFilled : S.keyEmpty} ›</span>
         </button>
-      )}
-
-      <div class="section-title">{S.sectionProxy}</div>
-      <button type="button" class="row row--tap model-token-row" onClick={() => setSecretOpen(true)}>
-        <span>{S.tokenRow}</span>
-        <span class="row__status">{tokenFilled ? S.keyFilled : S.keyEmpty}　›</span>
-      </button>
+      </div>
 
       {pickerOpen && (
         <ModelPicker
