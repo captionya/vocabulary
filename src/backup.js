@@ -1,6 +1,9 @@
 /**
  * 备份导出、导入与提醒。密钥和访问口令永不进入备份。
  */
+import { Capacitor } from '@capacitor/core'
+import { Directory, Filesystem } from '@capacitor/filesystem'
+import { Share } from '@capacitor/share'
 import { DB_VERSION, getSetting, idbRequest, normalizeWord, runTransaction, setSetting, todayLocal } from './storage.js'
 export const BACKUP_FORMAT = 'english-vocab-backup'
 const DAY_MS = 86400000
@@ -21,6 +24,26 @@ export async function buildBackup() {
   return { format: BACKUP_FORMAT, dbVersion: DB_VERSION, exportedAt: Date.now(), deviceId: await getSetting('deviceId'), data }
 }
 export async function saveTextFile(filename, text) {
+  if (Capacitor.isNativePlatform()) {
+    const saved = await Filesystem.writeFile({
+      path: filename,
+      data: text,
+      directory: Directory.Cache,
+      encoding: 'utf8',
+    })
+    try {
+      await Share.share({
+        title: '英语学习备份',
+        files: [saved.uri],
+        dialogTitle: '保存英语学习备份',
+      })
+      return true
+    } catch (e) {
+      const message = String(e?.message || e || '').toLowerCase()
+      if (e?.name === 'AbortError' || message.includes('cancel')) return false
+      throw e
+    }
+  }
   const file = new File([text], filename, { type: 'application/json' })
   const ios = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)
   if (ios && navigator.canShare?.({ files: [file] })) {

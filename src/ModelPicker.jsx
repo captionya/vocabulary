@@ -6,6 +6,7 @@ import { SecretDialog } from './SecretDialog.jsx'
 import { ErrorLine } from './Dialog.jsx'
 import { toUiError } from './uiError.js'
 import { Modal } from './Modal.jsx'
+import { CloseIcon } from './Icons.jsx'
 
 export function ModelPicker({ selectedId, onSelect, onClose, applyDefault = false, actionLabel = S.save }) {
   const [id,setId]=useState(selectedId || 'gemini')
@@ -40,7 +41,7 @@ export function ModelPicker({ selectedId, onSelect, onClose, applyDefault = fals
   }
   return <Modal onClose={onClose}>
     <section class="dialog model-picker" role="dialog" aria-modal="true" aria-labelledby="model-picker-title">
-      <button type="button" class="dialog__close" aria-label={S.close} title={S.close} onClick={onClose}>×</button>
+      <button type="button" class="dialog__close" aria-label={S.close} title={S.close} onClick={onClose}><CloseIcon /></button>
       <div class="model-picker__eyebrow">{S.modelSettingsEyebrow}</div>
       <h2 class="dialog__title" id="model-picker-title">{S.modelPickerTitle}</h2>
       <div class="model-picker__services">

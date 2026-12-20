@@ -84,3 +84,13 @@
 ## 8 验收时的审美口径
 
 只看三件事：留白够不够安静、层级是不是靠灰度而不是靠线框、主色是不是只落在该点的东西上。细节偏差不算问题，越改越花才是问题。
+## 9 安卓外壳与第一档视觉统一（50002b5 起，后续改动必须保持）
+
+- **颜色**：浅色为牛皮纸系；`--color-statusbar #4a6b5d` 浅色/深色都不改。改浅色/深色任意一套颜色时两处（`[data-theme='dark']` 与 `@media prefers-color-scheme`）同步。
+- **外壳底色**：`body` 用 `background-color` + `--paper-texture`；`.pane` / `.overlay` 必须用 `background-color: var(--color-bg); background-image: var(--pane-bg-image); background-size: var(--pane-bg-size)`。`--pane-bg-image` 里包含安全区顶部的状态栏绿条和被 `--paper-texture` 铺底的渐变，**不许改回纯 `background: var(--color-bg)`**（会弄丢安卓状态栏绿条或把绿条染色）。`.review-screen` / `.review-footer` 用 `--paper-texture`。深色模式 `--paper-texture: none`。
+- **纸纹**：`--paper-texture` 为三层内联 SVG 噪点（311/260/373 互质尺寸），颗粒浓淡只调三个 `feColorMatrix` 的 alpha 与颜色值（在 `tokens.css`）。
+- **图标**：`src/Icons.jsx` 提供 `CloseIcon` / `BackIcon`（24 viewBox、1.6 描边、圆端）。所有弹窗关闭按钮用 `<CloseIcon />`，不得改回字符 `×`；复习页返回/关闭用 `BackIcon` / `<CloseIcon size={21} />`。操作类 SVG 描边 1.6～1.7，`＋` 与发送 2.0。
+- **字重**：只用 400 / 500；等宽字体只用 `var(--font-mono)`。
+- **圆角 / 阴影**：只用 `--radius-sm 10 / --radius 12 / --radius-card 16 / --radius-dialog 18 / --radius-pill`、`--shadow-float / --shadow-menu / --shadow-dialog / --focus-ring`。
+- **触控**：`.drawer-search` 与 `.books__create input` 用 `min-height: var(--icon-hit)`（44px），不许为对齐视觉把它降到 38px。
+- **只读禁区**：`android/`、`capacitor.config.json`、`src/updater.js`、版本号（package.json / build.gradle）与发布物料只读不改；不引入新依赖、外部字体或图片。

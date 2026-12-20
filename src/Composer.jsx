@@ -3,7 +3,7 @@ import { S } from './strings.js'
 import { ModelPicker } from './ModelPicker.jsx'
 
 function PlusIcon() {
-  return <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
+  return <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
 }
 function SendIcon() {
   return <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6" /></svg>
@@ -25,10 +25,17 @@ export function Composer({serviceId,onServiceChange,sentence,page,onSentenceChan
   function canSend() { return !busy && !disabled && !!text.trim() }
   async function send() {
     if(busy||disabled||!text.trim()) return
+    const value=text
     setBusy(true)
+    // 点发送后立刻清空输入框，不让词语停在框里等 AI；发送失败再把内容放回去
+    setText('')
+    requestAnimationFrame(grow)
     let ok=false
-    try { ok=await onSubmit(text) } finally { setBusy(false) }
-    if(ok) { setText(''); grow() }
+    try { ok=await onSubmit(value) } finally { setBusy(false) }
+    if(!ok) {
+      setText((current)=>current||value)
+      requestAnimationFrame(grow)
+    }
   }
   return <div class="composer">
     {open && <div class="composer__options">

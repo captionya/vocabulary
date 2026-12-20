@@ -10,7 +10,9 @@ body,
 }
 
 body {
-  background: var(--color-bg);
+  background-color: var(--color-bg);
+  background-image: var(--paper-texture);
+  background-size: var(--paper-texture-size);
   color: var(--color-text);
   font-family: var(--font-sans);
   font-size: var(--fs-md);
@@ -51,7 +53,9 @@ button {
   display: flex;
   flex-direction: column;
   overflow: hidden;
-  background: var(--color-bg);
+  background-color: var(--color-bg);
+  background-image: var(--pane-bg-image);
+  background-size: var(--pane-bg-size);
   padding-top: env(safe-area-inset-top);
   padding-bottom: env(safe-area-inset-bottom);
 }
@@ -111,12 +115,12 @@ button {
   flex: none;
   width: var(--icon-hit);
   height: var(--icon-hit);
+  display: grid;
+  place-items: center;
   border: 0;
-  border-radius: var(--radius);
+  border-radius: var(--radius-sm);
   background: transparent;
   color: var(--color-text-soft);
-  font-size: 28px;
-  line-height: 1;
 }
 .header__title {
   font-size: var(--fs-md);
@@ -188,7 +192,9 @@ button {
   z-index: 10;
   display: flex;
   flex-direction: column;
-  background: var(--color-bg);
+  background-color: var(--color-bg);
+  background-image: var(--pane-bg-image);
+  background-size: var(--pane-bg-size);
   padding-top: env(safe-area-inset-top);
   padding-bottom: env(safe-area-inset-bottom);
 }
@@ -203,7 +209,7 @@ button {
 
 .row__value {
   color: var(--color-text-soft);
-  font-family: ui-monospace, Menlo, Consolas, monospace;
+  font-family: var(--font-mono);
   font-size: var(--fs-sm);
 }
 
@@ -252,8 +258,8 @@ button {
   padding: var(--sp-2);
   border: 1px solid var(--color-line);
   border-radius: var(--radius);
-  background: var(--color-bg);
-  box-shadow: 0 6px 24px rgba(0,0,0,.14);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-menu);
 }
 
 

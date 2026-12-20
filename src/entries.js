@@ -3,7 +3,7 @@
  * AI 请求只能经 ai.js；本模块不实现任何模型协议。
  */
 import { deleteEntry as deleteStoredEntry, findWordEntry, getEntriesByStatus, getEntry, getMessages, addMessage, deleteMessagesFrom, newId, putEntry, todayLocal } from './storage.js'
-import { AIError, getDefaultService, getFirstTurnPrompt, getReadiness, sendConversation, sendFirstTurn } from './ai.js'
+import { AIError, getDefaultService, getFirstTurnPrompt, getReadiness, sendConversation, sendFirstTurn, upgradeLegacyFirstTurnPrompt } from './ai.js'
 
 const inFlight=new Map(), lastErrors=new Map(), listeners=new Map()
 function notify(id) { for(const key of [id,'*']) for(const fn of [...(listeners.get(key)||[])]) fn() }
@@ -96,7 +96,7 @@ export async function sendFollowUp(entryId,content,{serviceId}={}) {
     const history=await getMessages(entryId)
     const latest=await getEntry(entryId)
     const context=latest.source?.firstTurnSentence || [...(latest?.occurrences||[])].sort((a,b)=>b.createdAt-a.createdAt).find((o)=>o.sentence)?.sentence||''
-    const result=await sendConversation({messages:history.map(({role,content})=>({role,content})),firstTurnContext:{word:latest.word,sentence:context,firstTurnPrompt:latest.source?.firstTurnPrompt||''},serviceId,signal:controller.signal,onDelta:(piece)=>{live.content+=piece;notify(entryId)}})
+    const result=await sendConversation({messages:history.map(({role,content})=>({role,content})),firstTurnContext:{word:latest.word,sentence:context,firstTurnPrompt:upgradeLegacyFirstTurnPrompt(latest.source?.firstTurnPrompt||'')},serviceId,signal:controller.signal,onDelta:(piece)=>{live.content+=piece;notify(entryId)}})
     await addMessage({entryId,role:'assistant',content:result.content,model:result.model,service:result.service})
     live.phase='done'
     return {kind:'sent'}
@@ -136,7 +136,7 @@ export async function regenerateMessage(entryId,messageId,{serviceId,overwriteBa
     const context=latest.source?.firstTurnSentence || [...(latest?.occurrences||[])].sort((a,b)=>b.createdAt-a.createdAt).find((o)=>o.sentence)?.sentence||''
     const result=await sendConversation({
       messages:history,
-      firstTurnContext:{word:latest.word,sentence:context,firstTurnPrompt:latest.source?.firstTurnPrompt||''},
+      firstTurnContext:{word:latest.word,sentence:context,firstTurnPrompt:upgradeLegacyFirstTurnPrompt(latest.source?.firstTurnPrompt||'')},
       serviceId,signal:controller.signal,
       onDelta:(piece)=>{live.content+=piece;notify(entryId)},
     })

@@ -5,6 +5,7 @@ import { testConnection } from './ai.js'
 import { ConfirmDialog, ErrorLine } from './Dialog.jsx'
 import { toUiError } from './uiError.js'
 import { Modal } from './Modal.jsx'
+import { CloseIcon } from './Icons.jsx'
 
 /** 只显示最后 4 位 */
 function maskSecret(value) {
@@ -122,7 +123,7 @@ export function SecretDialog({ label, secretName, testServiceId, onChanged, onCl
     <>
       <Modal>
         <div class="dialog">
-          <button type="button" class="dialog__close" aria-label={S.close} title={S.close} onClick={onClose}>×</button>
+          <button type="button" class="dialog__close" aria-label={S.close} title={S.close} onClick={onClose}><CloseIcon /></button>
           <h2 class="dialog__title">{label}</h2>
 
           {current !== undefined && mode === 'view' && (

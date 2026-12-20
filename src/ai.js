@@ -13,15 +13,26 @@ export const SERVICES = [
 export const ACCESS_TOKEN_SECRET = 'accessToken'
 export const keySecretName = (id) => `key.${id}`
 const DEFAULT_SERVICE_SETTING = 'defaultService'
-const PROXY_PATH = '/api/chat'
+const PROXY_PATH = import.meta.env.VITE_PROXY_URL || '/api/chat'
 const STREAM_IDLE_MS = 90000
 const TEST_TIMEOUT_MS = 30000
 const HEADER_SAFE = /^[\x21-\x7E]+$/
 const PROXY_KINDS = ['badToken','badOrigin','rateLimit','badKey','server']
 
-export const DEFAULT_FIRST_TURN_PROMPT = `You are an expert English-learning companion for a Chinese-speaking reader. The learner is reading English books and saves unfamiliar words or phrases.
+// 旧版默认首轮提示词：只用于识别并自动升级此前保存下来的旧默认值
+const PREVIOUS_DEFAULT_FIRST_TURN_PROMPT = `You are an expert English-learning companion for a Chinese-speaking reader. The learner is reading English books and saves unfamiliar words or phrases.
 
 Explain the submitted word or phrase accurately and naturally. Start with its meaning in the supplied context when a context sentence is provided. Otherwise explain its most useful common meaning first. Cover important nuances, register, grammar patterns, and common collocations when they genuinely help understanding. Use clear, learner-friendly language and examples. Do not invent meanings or force a fixed template. Keep the explanation complete but focused. Use Markdown headings, paragraphs, lists, bold text, and examples when useful. The reader may ask follow-up questions, so make the first response a useful reference they can return to.`
+
+export const DEFAULT_FIRST_TURN_PROMPT = `${PREVIOUS_DEFAULT_FIRST_TURN_PROMPT}
+
+Always reply in English by default: write the entire response in English, including explanations, headings, notes and examples. Do not use Chinese (or any other language) unless the learner explicitly asks for Chinese or a translation.`
+
+/** 旧默认提示词自动升级为新默认；用户自己改过的提示词保持原样 */
+export function upgradeLegacyFirstTurnPrompt(prompt) {
+  const value = String(prompt ?? '')
+  return value === PREVIOUS_DEFAULT_FIRST_TURN_PROMPT ? DEFAULT_FIRST_TURN_PROMPT : value
+}
 const FIRST_PROMPT_KEY = 'firstTurnPrompt'
 const PERSONAL_PROMPT_KEY = 'personalPrompt'
 const modelNameKey = (id) => `modelName.${id}`
@@ -63,7 +74,7 @@ export function setThinkingOff(id,value) {
 }
 export async function getFirstTurnPrompt() {
   const saved = await getSetting(FIRST_PROMPT_KEY)
-  return saved === undefined ? DEFAULT_FIRST_TURN_PROMPT : String(saved)
+  return saved === undefined ? DEFAULT_FIRST_TURN_PROMPT : upgradeLegacyFirstTurnPrompt(String(saved))
 }
 export function setFirstTurnPrompt(value) { return setSetting(FIRST_PROMPT_KEY,String(value ?? '')) }
 export async function getPersonalPrompt() { return String((await getSetting(PERSONAL_PROMPT_KEY)) ?? '') }

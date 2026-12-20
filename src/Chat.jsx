@@ -8,17 +8,18 @@ import { Markdown } from './Markdown.jsx'
 import { ErrorLine } from './Dialog.jsx'
 import { toUiError } from './uiError.js'
 import { Modal } from './Modal.jsx'
+import { CloseIcon } from './Icons.jsx'
 import './chat.css'
 
 function CopyIcon() {
-  return <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+  return <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
     <path d="M9 4.5h8.5a2 2 0 0 1 2 2V15" />
     <rect x="4.5" y="8" width="12" height="12" rx="2" />
   </svg>
 }
 
 function IdeaIcon() {
-  return <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+  return <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
     <path d="M9 18h6M10 21h4" />
     <path d="M8.2 14.8a7 7 0 1 1 7.6 0c-.9.7-1.3 1.5-1.3 2.2h-5c0-.7-.4-1.5-1.3-2.2z" />
     <path d="M12 1.8v1.5M4.7 4.7l1.1 1.1M19.3 4.7l-1.1 1.1" />
@@ -296,7 +297,7 @@ export function Chat({entryId,dueCount=0,onOpenEntry,onOpenSettings,defaultBookI
       {editingBack && (
         <Modal onClose={requestCloseBack}>
           <section class="dialog back-editor" role="dialog" aria-modal="true" aria-labelledby="back-editor-title">
-            <button type="button" class="dialog__close" aria-label={S.close} title={S.close} onClick={requestCloseBack}>×</button>
+            <button type="button" class="dialog__close" aria-label={S.close} title={S.close} onClick={requestCloseBack}><CloseIcon /></button>
             <div class="back-editor__eyebrow">{S.backEditorEyebrow}</div>
             <h2 class="dialog__title" id="back-editor-title">{S.editBackTitle}</h2>
             <textarea class="back-editor__input" rows={14} value={backDraft} onInput={(e)=>setBackDraft(e.currentTarget.value)} />
@@ -310,7 +311,7 @@ export function Chat({entryId,dueCount=0,onOpenEntry,onOpenSettings,defaultBookI
       {closeEditConfirm && (
         <Modal onClose={()=>setCloseEditConfirm(false)}>
           <div class="dialog">
-            <button type="button" class="dialog__close" aria-label={S.close} title={S.close} onClick={()=>setCloseEditConfirm(false)}>×</button>
+            <button type="button" class="dialog__close" aria-label={S.close} title={S.close} onClick={()=>setCloseEditConfirm(false)}><CloseIcon /></button>
             <h2 class="dialog__title">{S.unsavedTitle}</h2><div class="dialog__line">{S.unsavedLine}</div>
             <div class="dialog__actions"><button class="icon-btn icon-btn--text" onClick={()=>setCloseEditConfirm(false)}>{S.cancel}</button><button class="icon-btn icon-btn--primary" onClick={()=>{setCloseEditConfirm(false);setEditingBack(false)}}>{S.discard}</button></div>
           </div>
@@ -325,7 +326,7 @@ export function Chat({entryId,dueCount=0,onOpenEntry,onOpenSettings,defaultBookI
         <Modal>
           <div class="dialog" role="dialog" aria-modal="true">
             <button type="button" class="dialog__close" aria-label={S.close} title={S.close}
-              onClick={()=>setOverwritePrompt(null)}>×</button>
+              onClick={()=>setOverwritePrompt(null)}><CloseIcon /></button>
             <h2 class="dialog__title">{S.backOverwriteTitle}</h2>
             <div class="dialog__line">{S.backOverwriteLine}</div>
             <div class="dialog__actions">
