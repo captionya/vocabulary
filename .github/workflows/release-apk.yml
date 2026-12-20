@@ -1,0 +1,212 @@
+name: Release APK
+
+# 发版规则：只有「package.json 的 version」和「线上 public/apk/latest.json 的 versionName」不一致时，
+# 推送 main 才会真正发版；否则只做检查、不发包。
+# 也可以在 GitHub 网页 / 手机 App 的 Actions 页面手动 Run workflow（可填更新说明，versionCode 仍自动 +1）。
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - package.json
+      - .github/workflows/release-apk.yml
+  workflow_dispatch:
+    inputs:
+      notes:
+        description: "更新说明（会显示在 App 更新弹窗里；留空则用最新提交标题）"
+        required: false
+        default: ""
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-apk
+  cancel-in-progress: false
+
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    outputs:
+      release: ${{ steps.check.outputs.release }}
+      version_code: ${{ steps.check.outputs.version_code }}
+      version_name: ${{ steps.check.outputs.version_name }}
+      notes: ${{ steps.check.outputs.notes }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - id: check
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          NOTES_INPUT: ${{ inputs.notes }}
+        run: |
+          set -euo pipefail
+          VERSION_NAME=$(node -p "require('./package.json').version")
+          LATEST_NAME=$(node -p "require('./public/apk/latest.json').versionName")
+          LATEST_CODE=$(node -p "require('./public/apk/latest.json').versionCode")
+          echo "package.json version = $VERSION_NAME"
+          echo "线上 latest.json     = $LATEST_NAME (versionCode $LATEST_CODE)"
+
+          RELEASE=false
+          if [ "$EVENT_NAME" = "workflow_dispatch" ] || [ "$VERSION_NAME" != "$LATEST_NAME" ]; then
+            RELEASE=true
+          fi
+
+          NEW_CODE=$((LATEST_CODE + 1))
+
+          NOTES="$NOTES_INPUT"
+          if [ -z "$NOTES" ]; then
+            NOTES=$(git log -1 --pretty=%s)
+          fi
+          # 压成单行（GITHUB_OUTPUT 的 key=value 只能单行写入；JSON 转义留给后面写 latest.json 时做）
+          NOTES=$(printf '%s' "$NOTES" | tr '\r\n\t' '   ')
+
+          echo "release=$RELEASE" >> "$GITHUB_OUTPUT"
+          echo "version_code=$NEW_CODE" >> "$GITHUB_OUTPUT"
+          echo "version_name=$VERSION_NAME" >> "$GITHUB_OUTPUT"
+          echo "notes=$NOTES" >> "$GITHUB_OUTPUT"
+
+  release:
+    needs: prepare
+    if: needs.prepare.outputs.release == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      VERSION_NAME: ${{ needs.prepare.outputs.version_name }}
+      VERSION_CODE: ${{ needs.prepare.outputs.version_code }}
+      NOTES: ${{ needs.prepare.outputs.notes }}
+      VITE_PROXY_URL: https://vocabulary-a97.pages.dev/api/chat
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: gradle
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Android SDK packages
+        run: |
+          yes | sdkmanager --licenses > /dev/null || true
+          sdkmanager "platforms;android-37.0" "build-tools;36.0.0" "platform-tools"
+
+      - name: Decode keystore & write signing config
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          if [ -z "$KEYSTORE_BASE64" ] || [ -z "$KEYSTORE_PASSWORD" ] || [ -z "$KEY_ALIAS" ] || [ -z "$KEY_PASSWORD" ]; then
+            echo "::error::缺少签名 Secrets：KEYSTORE_BASE64 / KEYSTORE_PASSWORD / KEY_ALIAS / KEY_PASSWORD"
+            exit 1
+          fi
+          printf '%s' "$KEYSTORE_BASE64" | tr -d '\n\r ' | base64 -d > "$RUNNER_TEMP/vocab-release.jks"
+          {
+            echo "storeFile=$RUNNER_TEMP/vocab-release.jks"
+            echo "storePassword=$KEYSTORE_PASSWORD"
+            echo "keyAlias=$KEY_ALIAS"
+            echo "keyPassword=$KEY_PASSWORD"
+          } > android/keystore.properties
+          echo "签名配置已写入（内容不回显）"
+
+      - name: Stamp version defaults in build.gradle
+        run: |
+          set -euo pipefail
+          perl -0pi -e 's/(versionCode project\.hasProperty\("versionCode"\) \? project\.property\("versionCode"\)\.toInteger\(\) : )\d+/${1}$ENV{VERSION_CODE}/' android/app/build.gradle
+          perl -0pi -e 's/(versionName project\.hasProperty\("versionName"\) \? project\.property\("versionName"\)\.toString\(\) : ")[^"]+(")/${1}$ENV{VERSION_NAME}${2}/' android/app/build.gradle
+          grep -n "versionCode\|versionName" android/app/build.gradle | head -5
+          grep -q ": $VERSION_CODE" android/app/build.gradle
+          grep -q "\"$VERSION_NAME\"" android/app/build.gradle
+
+      - name: Build web
+        run: |
+          set -euo pipefail
+          npm ci
+          npm run build
+
+      - name: Sync Capacitor Android
+        run: npm run sync:android
+
+      - name: Build release APK
+        working-directory: android
+        run: ./gradlew assembleRelease --no-daemon
+
+      - name: Verify APK & update publish files
+        run: |
+          set -euo pipefail
+          APK=android/app/build/outputs/apk/release/app-release.apk
+          test -f "$APK"
+          if unzip -l "$APK" | grep -q "assets/public/apk"; then
+            echo "::error::APK 内混进了上一版安装包（assets/public/apk），中止发布"
+            exit 1
+          fi
+          "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify "$APK"
+          SHA=$(sha256sum "$APK" | awk '{print $1}')
+          SIZE=$(stat -c %s "$APK")
+          echo "APK $SIZE bytes, sha256 $SHA"
+          cp "$APK" public/apk/vocabulary.apk
+          SHA="$SHA" SIZE="$SIZE" node -e '
+            const fs = require("fs");
+            const f = "public/apk/latest.json";
+            const j = JSON.parse(fs.readFileSync(f, "utf8"));
+            j.versionCode = Number(process.env.VERSION_CODE);
+            j.versionName = process.env.VERSION_NAME;
+            j.apkUrl = "https://vocabulary-a97.pages.dev/apk/vocabulary.apk";
+            j.sha256 = process.env.SHA;
+            j.notes = process.env.NOTES;
+            fs.writeFileSync(f, JSON.stringify(j, null, 2) + "\n");
+            console.log(fs.readFileSync(f, "utf8"));
+          '
+          echo "SHA=$SHA" >> "$GITHUB_ENV"
+          echo "SIZE=$SIZE" >> "$GITHUB_ENV"
+
+      - name: Commit & push back to main
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add public/apk/vocabulary.apk public/apk/latest.json android/app/build.gradle
+          git commit -m "release: v${VERSION_NAME} (versionCode ${VERSION_CODE})"
+          git pull --rebase origin main
+          git push origin HEAD:main
+
+      - name: Create GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="v${VERSION_NAME}-vc${VERSION_CODE}"
+          gh release create "$TAG" public/apk/vocabulary.apk \
+            --target "$(git rev-parse HEAD)" \
+            --title "v${VERSION_NAME} (versionCode ${VERSION_CODE})" \
+            --notes "$NOTES" \
+            || echo "::warning::GitHub Release 创建失败（不影响应用内更新）"
+
+      - name: Wait for Cloudflare Pages deploy
+        run: |
+          set -euo pipefail
+          for i in $(seq 1 40); do
+            CODE=$(curl -fsS "https://vocabulary-a97.pages.dev/apk/latest.json?t=$(date +%s)" 2>/dev/null | node -e "let s='';process.stdin.on('data',d=>s+=d).on('end',()=>{try{process.stdout.write(String(JSON.parse(s).versionCode))}catch(e){}})" || true)
+            if [ "$CODE" = "$VERSION_CODE" ]; then
+              echo "线上 latest.json 已是 versionCode $CODE，部署已生效"
+              exit 0
+            fi
+            sleep 6
+          done
+          echo "::warning::等待 Cloudflare Pages 部署超时，请稍后手动核对 https://vocabulary-a97.pages.dev/apk/latest.json"
+          exit 0

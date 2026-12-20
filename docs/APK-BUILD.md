@@ -66,6 +66,42 @@ cd android
 - 需要 `REQUEST_INSTALL_PACKAGES` 权限；首次更新时应用会跳到系统设置页，让用户打开「允许来自此来源的应用」，返回后再点「我已允许，继续更新」。
 - 相关文件：`src/updater.js`、`src/Settings.jsx`、`android/.../AppUpdaterPlugin.java`、`MainActivity.java`（`registerPlugin(AppUpdaterPlugin.class)`）。
 
+## GitHub Actions 自动发版（推荐，手机也能发）
+
+产物与线上链路不变（`public/apk/vocabulary.apk` + `latest.json` → Cloudflare Pages → 应用内更新），只是「打包 + 写清单 + 推送」改由云端 `Release APK` workflow（`.github/workflows/release-apk.yml`）完成，不需要在 Mac 本地打包。
+
+### 一次性配置：仓库 Secrets
+
+仓库 Settings → Secrets and variables → Actions 里需要 4 个 Secret（只填一次）：
+
+| Secret | 内容 |
+|---|---|
+| `KEYSTORE_BASE64` | `base64 < ~/keys/vocab/vocab-release.jks \| tr -d '\n'` 的输出 |
+| `KEYSTORE_PASSWORD` | `android/keystore.properties` 里的 `storePassword` |
+| `KEY_ALIAS` | `vocab` |
+| `KEY_PASSWORD` | `android/keystore.properties` 里的 `keyPassword` |
+
+workflow 运行时把 keystore 还原到 `$RUNNER_TEMP/vocab-release.jks`（不进提交、不回显），再写 `android/keystore.properties`。
+
+### 发一次新版
+
+任选一种：
+
+1. **改版本号推送（手机/电脑都行）**：把 `package.json` 的 `"version"` 改成新版本号（如 `1.5.17`），提交到 `main`。workflow 检测到 `package.json` 版本 ≠ `latest.json` 的 `versionName` 就自动发版；更新说明（`notes`）取这次提交的标题，所以提交标题直接写成给用户看的话。
+2. **手动触发**：GitHub 仓库 Actions → 左侧 `Release APK` → `Run workflow`，可填 `notes`（留空则用最新提交标题）。此方式即使版本号没变也会重打一次包，`versionCode` 照样 +1。
+
+workflow 做的事：Node 24 + JDK 21 + Android SDK（`platforms;android-37.0`、`build-tools;36.0.0`）→ `npm ci` → `vite build`（`VITE_PROXY_URL` 指向线上代理）→ `npm run sync:android` → `./gradlew assembleRelease` → 校验 APK（存在、无 `assets/public/apk`、`apksigner verify`）→ 覆盖 `public/apk/vocabulary.apk`、更新 `public/apk/latest.json`（`versionCode` = 上一版 +1，`versionName` 取 `package.json`，`sha256` 重算）→ 回写 `android/app/build.gradle` 默认版本号 → 提交并推回 `main` → 建 GitHub Release（附件为 APK）→ 轮询线上 `latest.json` 确认部署生效。
+
+**构建或校验失败就不发版**：不会改动 `latest.json`，线上旧版不受影响；失败原因看 Actions 里 `Release APK` 那次的红色步骤日志。
+
+### 分工约定（避免两边打架）
+
+- **发版只在 Actions 做**：本地不再手动改 `public/apk/*`、不再手动打 release 包。本地只是开发 + `git push`；想试新包可以本地 `./gradlew assembleRelease` 只装不发（不要 push APK、不要改 `latest.json`）。
+- **回电脑开工前先同步**：`git pull --rebase`（云端 workflow 会往 `main` 提交 `public/apk/*` 和 `build.gradle` 版本号，本地要拉下来再动）。
+- **`android/keystore.properties` 与 `*.jks` 仍不进仓库**，Secrets 里只存一份。
+
+### 本地手动发版（旧流程，仅作兜底）
+
 ### 发布一次新版本（发版清单）
 
 1. 把 `android/app/build.gradle` 里默认 `versionCode` +1、`versionName` 改成新版本号（或构建时用 `-PversionCode` / `-PversionName`）。
