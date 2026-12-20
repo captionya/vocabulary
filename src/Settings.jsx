@@ -15,6 +15,14 @@ import { ConfirmDialog, ErrorLine } from './Dialog.jsx'
 import { ModelSettings } from './ModelSettings.jsx'
 import { PromptSettings } from './PromptSettings.jsx'
 import { toUiError } from './uiError.js'
+import {
+  canInstallPackages,
+  canSelfUpdate,
+  checkUpdate,
+  downloadAndInstall,
+  getInstalledVersion,
+  openInstallPermissionSettings,
+} from './updater.js'
 import { Modal } from './Modal.jsx'
 import './backup.css'
 import './settings.css'
@@ -67,6 +75,11 @@ export function Settings({ onClose, prefs, onPref, onDataChanged }) {
   const [pending, setPending] = useState(null) // 等待用户确认的导入计划
   const [clearing, setClearing] = useState(null) // 等待用户确认的清空：{ entries, books }
   const fileRef = useRef(null)
+  /** 是否在安卓 APK 壳里（壳内才显示“应用更新”，网页版不显示） */
+  const nativeApp = canSelfUpdate()
+  const [nativeVersion, setNativeVersion] = useState(null)
+  /** 应用内更新弹窗：null 或 { phase: 'checking'|'latest'|'available'|'downloading'|'needPermission'|'installer'|'failed', ... } */
+  const [update, setUpdate] = useState(null)
 
   async function refreshLastExport() {
     try {
@@ -79,7 +92,49 @@ export function Settings({ onClose, prefs, onPref, onDataChanged }) {
   useEffect(() => {
     refreshLastExport()
     getSetting('theme').then((value) => setThemeMode(value || 'system')).catch(() => {})
+    if (nativeApp) {
+      getInstalledVersion().then((v) => { if (v) setNativeVersion(v) }).catch(() => {})
+    }
   }, [])
+
+  async function onCheckUpdate() {
+    setUpdate({ phase: 'checking' })
+    try {
+      const r = await checkUpdate()
+      if (r.hasUpdate) setUpdate({ phase: 'available', current: r.current, latest: r.latest })
+      else setUpdate({ phase: 'latest', current: r.current })
+    } catch (e) {
+      setUpdate({
+        phase: 'failed',
+        title: S.updateCheckFailed,
+        message: (e && e.message) || String(e),
+        retry: { type: 'check' },
+      })
+    }
+  }
+
+  async function onStartUpdate(latest) {
+    if (!(await canInstallPackages())) {
+      await openInstallPermissionSettings()
+      setUpdate({ phase: 'needPermission', latest })
+      return
+    }
+    setUpdate({ phase: 'downloading', latest, percent: 0 })
+    try {
+      const r = await downloadAndInstall(latest, (percent) => {
+        setUpdate((u) => (u && u.phase === 'downloading' ? { ...u, percent } : u))
+      })
+      if (r && r.status === 'needPermission') setUpdate({ phase: 'needPermission', latest })
+      else setUpdate({ phase: 'installer', latest })
+    } catch (e) {
+      setUpdate({
+        phase: 'failed',
+        title: S.updateDownloadFailed,
+        message: (e && e.message) || String(e),
+        retry: { type: 'download', latest },
+      })
+    }
+  }
 
   async function onExport() {
     setBusy(true)
@@ -214,10 +269,25 @@ export function Settings({ onClose, prefs, onPref, onDataChanged }) {
         <div class="section-title">{S.sectionNotes}</div>
         <div class="note">{S.userNote}</div>
 
+        {nativeApp && (
+          <div class="row">
+            <span>{S.updateRowLabel}</span>
+            <button
+              class="icon-btn icon-btn--text"
+              disabled={update && (update.phase === 'checking' || update.phase === 'downloading')}
+              onClick={onCheckUpdate}
+            >
+              {S.checkUpdate}
+            </button>
+          </div>
+        )}
+
         <div class="settings-meta">
-          <span>{S.version} {VERSION}</span>
+          <span>{S.version} {nativeApp ? ((nativeVersion && nativeVersion.versionName) || VERSION) : VERSION}</span>
           <span>{S.dbVersion} v{storageInfo.dbVersion}</span>
-          <span>{S.persistence} {PERSIST_LABELS[storageInfo.persisted]}</span>
+          {!nativeApp && (
+            <span>{S.persistence} {PERSIST_LABELS[storageInfo.persisted]}</span>
+          )}
         </div>
       </div>
 
@@ -254,6 +324,108 @@ export function Settings({ onClose, prefs, onPref, onDataChanged }) {
           onCancel={() => setClearing(null)}
           onConfirm={onConfirmClear}
         />
+      )}
+
+      {update && update.phase === 'checking' && (
+        <Modal>
+          <div class="dialog">
+            <h2 class="dialog__title">{S.updateCheckingTitle}</h2>
+            <div class="dialog__line dialog__line--soft">{S.updateCheckingLine}</div>
+          </div>
+        </Modal>
+      )}
+
+      {update && update.phase === 'latest' && (
+        <Modal onClose={() => setUpdate(null)}>
+          <div class="dialog">
+            <button type="button" class="dialog__close" aria-label={S.close} title={S.close} onClick={() => setUpdate(null)}>×</button>
+            <h2 class="dialog__title">{S.updateLatestTitle}</h2>
+            <div class="dialog__line">
+              {fmt(S.updateLatestLine, { version: update.current.versionName || update.current.versionCode })}
+            </div>
+            <div class="dialog__actions">
+              <button class="icon-btn icon-btn--primary" onClick={() => setUpdate(null)}>{S.updateOk}</button>
+            </div>
+          </div>
+        </Modal>
+      )}
+
+      {update && update.phase === 'available' && (
+        <Modal onClose={() => setUpdate(null)}>
+          <div class="dialog">
+            <button type="button" class="dialog__close" aria-label={S.close} title={S.close} onClick={() => setUpdate(null)}>×</button>
+            <h2 class="dialog__title">
+              {fmt(S.updateFoundTitle, { version: update.latest.versionName || update.latest.versionCode })}
+            </h2>
+            <div class="dialog__line">
+              {fmt(S.updateFoundLine, {
+                current: update.current.versionName || update.current.versionCode,
+                latest: update.latest.versionName || update.latest.versionCode,
+              })}
+            </div>
+            {update.latest.notes && <div class="dialog__line dialog__line--soft">{update.latest.notes}</div>}
+            <div class="dialog__actions">
+              <button class="icon-btn icon-btn--text" onClick={() => setUpdate(null)}>{S.updateLater}</button>
+              <button class="icon-btn icon-btn--primary" onClick={() => onStartUpdate(update.latest)}>{S.updateNow}</button>
+            </div>
+          </div>
+        </Modal>
+      )}
+
+      {update && update.phase === 'downloading' && (
+        <Modal>
+          <div class="dialog">
+            <h2 class="dialog__title">{S.updateDownloadingTitle}</h2>
+            <div class="dialog__line">{fmt(S.updateDownloadingLine, { percent: update.percent })}</div>
+          </div>
+        </Modal>
+      )}
+
+      {update && update.phase === 'needPermission' && (
+        <Modal>
+          <div class="dialog">
+            <h2 class="dialog__title">{S.updateNeedPermissionTitle}</h2>
+            <div class="dialog__line">{S.updateNeedPermissionLine}</div>
+            <div class="dialog__actions">
+              <button class="icon-btn icon-btn--text" onClick={() => setUpdate(null)}>{S.updateLater}</button>
+              <button class="icon-btn icon-btn--primary" onClick={() => onStartUpdate(update.latest)}>{S.updatePermissionRetry}</button>
+            </div>
+          </div>
+        </Modal>
+      )}
+
+      {update && update.phase === 'installer' && (
+        <Modal>
+          <div class="dialog">
+            <h2 class="dialog__title">{S.updateInstallerTitle}</h2>
+            <div class="dialog__line">{S.updateInstallerLine}</div>
+            <div class="dialog__actions">
+              <button class="icon-btn icon-btn--primary" onClick={() => setUpdate(null)}>{S.updateOk}</button>
+            </div>
+          </div>
+        </Modal>
+      )}
+
+      {update && update.phase === 'failed' && (
+        <Modal onClose={() => setUpdate(null)}>
+          <div class="dialog">
+            <button type="button" class="dialog__close" aria-label={S.close} title={S.close} onClick={() => setUpdate(null)}>×</button>
+            <h2 class="dialog__title">{update.title}</h2>
+            <div class="dialog__line">{update.message}</div>
+            <div class="dialog__actions">
+              <button class="icon-btn icon-btn--text" onClick={() => setUpdate(null)}>{S.close}</button>
+              <button
+                class="icon-btn icon-btn--primary"
+                onClick={() => {
+                  if (update.retry && update.retry.type === 'download') onStartUpdate(update.retry.latest)
+                  else onCheckUpdate()
+                }}
+              >
+                {S.updateRetry}
+              </button>
+            </div>
+          </div>
+        </Modal>
       )}
     </div>
   )

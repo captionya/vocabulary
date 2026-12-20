@@ -148,6 +148,29 @@ export const S = {
   refresh: '刷新',
   checkUpdate: '检查更新',
 
+  // 应用内更新（仅安卓 APK）
+  updateRowLabel: '应用更新',
+  updateCheckingTitle: '正在检查更新',
+  updateCheckingLine: '马上就好…',
+  updateLatestTitle: '已是最新版本',
+  updateLatestLine: '当前版本 {version}，没有可用的更新。',
+  updateFoundTitle: '发现新版本 {version}',
+  updateFoundLine: '当前版本 {current} → 新版本 {latest}',
+  updateNow: '立即更新',
+  updateLater: '稍后',
+  updateDownloadingTitle: '正在下载更新',
+  updateDownloadingLine: '已下载 {percent}%',
+  updateNeedPermissionTitle: '需要允许安装更新',
+  updateNeedPermissionLine:
+    '系统要求先允许 vocabulary 安装应用。已为你打开设置页：请打开「允许来自此来源的应用」开关，返回后再点一次「立即更新」。',
+  updateInstallerTitle: '已调起系统安装',
+  updateInstallerLine: '请在系统安装界面点「更新」。原有单词数据都会保留。',
+  updatePermissionRetry: '我已允许，继续更新',
+  updateCheckFailed: '检查更新失败',
+  updateDownloadFailed: '下载更新失败',
+  updateOk: '好的',
+  updateRetry: '重试',
+
   // 模型与密钥
   modelName: '型号',
   modelPickerTitle: '选择模型',

@@ -1,0 +1,9 @@
+# Cloudflare Pages 响应头配置（构建时 public/ 会原样复制到 dist/）
+# 安卓壳的页面来源是 https://localhost，拉取更新清单需要跨域读权限；
+# 安装包本身由原生代码用 HttpURLConnection 下载，不依赖这里。
+/apk/latest.json
+  Access-Control-Allow-Origin: https://localhost
+  Cache-Control: no-store
+
+/apk/vocabulary.apk
+  Cache-Control: no-cache

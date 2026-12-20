@@ -18,6 +18,7 @@ public class MainActivity extends BridgeActivity {
     protected void onCreate(Bundle savedInstanceState) {
         // 必须在 super.onCreate() 之前接管启动页，只显示一次系统启动页
         SplashScreen.installSplashScreen(this);
+        registerPlugin(AppUpdaterPlugin.class);
         super.onCreate(savedInstanceState);
         EdgeToEdge.enable(this);
         applySystemBarStyle();
