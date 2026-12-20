@@ -131,6 +131,7 @@ export const S = {
   themeFollow: '跟随系统',
   themeLight: '浅色',
   themeDark: '深色',
+  themeMist: '素笺',
 
   dbVersion: '数据库版本',
   persistence: '持久存储',

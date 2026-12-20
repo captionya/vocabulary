@@ -12,7 +12,9 @@ import {
 } from './backup.js'
 import { clearAllData } from './clearData.js'
 import { ConfirmDialog, ErrorLine } from './Dialog.jsx'
-import { CloseIcon } from './Icons.jsx'
+import {
+  CloseIcon, ExportIcon, ImportIcon, TrashIcon, UpdateIcon,
+} from './Icons.jsx'
 import { ModelSettings } from './ModelSettings.jsx'
 import { PromptSettings } from './PromptSettings.jsx'
 import { toUiError } from './uiError.js'
@@ -44,6 +46,13 @@ function lastExportText(timestamp) {
   const days = daysSince(timestamp)
   return days === 0 ? S.lastExportToday : fmt(S.lastExportDays, { n: days })
 }
+
+const THEME_OPTIONS = [
+  { id: 'system', label: S.themeFollow },
+  { id: 'light', label: S.themeLight },
+  { id: 'dark', label: S.themeDark },
+  { id: 'mist', label: S.themeMist },
+]
 
 function clearSteps(counts) {
   return [
@@ -207,21 +216,53 @@ export function Settings({ onClose, prefs, onPref, onDataChanged }) {
 
   return (
     <div class="overlay">
-      <div class="header">
-        <button class="icon-btn icon-btn--text" onClick={onClose}>
-          {S.close}
+      <div class="header header--settings">
+        <span class="icon-btn" aria-hidden="true" />
+        <span class="header__title header__title--settings">{S.settingsTitle}</span>
+        <button type="button" class="icon-btn" aria-label={S.close} title={S.close} onClick={onClose}>
+          <CloseIcon size={21} />
         </button>
-        <span class="header__title">{S.settingsTitle}</span>
-        <span class="icon-btn" />
       </div>
       <div class="content content--settings">
         <ModelSettings />
 
         <PromptSettings />
 
+        <div class="section-title">{S.themeTitle}</div>
+        <div class="group theme-card">
+          <div class="theme-grid" role="group" aria-label={S.themeTitle}>
+            {THEME_OPTIONS.map((opt) => (
+              <button
+                key={opt.id}
+                type="button"
+                class={themeMode === opt.id ? 'theme-tile is-active' : 'theme-tile'}
+                aria-pressed={themeMode === opt.id}
+                onClick={async () => {
+                  try {
+                    await setSetting('theme', opt.id)
+                    applyTheme(opt.id)
+                    setThemeMode(opt.id)
+                  } catch (e) {
+                    setError(toUiError(e, S.secretFailed))
+                  }
+                }}
+              >
+                <span class={'theme-swatch theme-swatch--' + opt.id} aria-hidden="true">
+                  <span class="theme-swatch__card">
+                    <span class="theme-swatch__line" />
+                    <span class="theme-swatch__dot" />
+                  </span>
+                </span>
+                <span class="theme-tile__label">{opt.label}</span>
+              </button>
+            ))}
+          </div>
+        </div>
+
         <div class="section-title">{S.sectionData}</div>
-        <div class="group">
+        <div class="group group--icons">
           <div class="row">
+            <span class="row__icon" aria-hidden="true"><ExportIcon /></span>
             <span class="row__main">
               <span>{S.exportRow}</span>
               <span class="row__sub">
@@ -230,14 +271,15 @@ export function Settings({ onClose, prefs, onPref, onDataChanged }) {
                   : `${S.lastExport} · ${lastExportText(lastExportAt)}`}
               </span>
             </span>
-            <button class="icon-btn icon-btn--text" disabled={busy} onClick={onExport}>
+            <button class="row__action" disabled={busy} onClick={onExport}>
               {S.exportAction}
             </button>
           </div>
           <div class="row">
-            <span>{S.importRow}</span>
+            <span class="row__icon" aria-hidden="true"><ImportIcon /></span>
+            <span class="row__main"><span>{S.importRow}</span></span>
             <button
-              class="icon-btn icon-btn--text"
+              class="row__action"
               disabled={busy}
               onClick={() => fileRef.current && fileRef.current.click()}
             >
@@ -251,9 +293,10 @@ export function Settings({ onClose, prefs, onPref, onDataChanged }) {
             hidden
             onChange={onPickFile}
           />
-          <div class="row">
-            <span>{S.clearRow}</span>
-            <button class="icon-btn icon-btn--text" disabled={busy} onClick={onClearClick}>
+          <div class="row row--danger">
+            <span class="row__icon row__icon--danger" aria-hidden="true"><TrashIcon /></span>
+            <span class="row__main"><span>{S.clearRow}</span></span>
+            <button class="row__action row__action--danger" disabled={busy} onClick={onClearClick}>
               {S.clearAction}
             </button>
           </div>
@@ -261,24 +304,13 @@ export function Settings({ onClose, prefs, onPref, onDataChanged }) {
         {doneMsg && <div class="settings-msg" role="status">{doneMsg}</div>}
         <ErrorLine error={error} />
 
-        <div class="section-title">{S.themeTitle}</div>
-        <div class="group">
-          <div class="row">
-            <span>{S.themeRow}</span>
-            <div class="opt-group" role="group" aria-label={S.themeTitle}>
-              <button type="button" aria-pressed={themeMode === 'system'} onClick={async () => { try { await setSetting('theme', 'system'); applyTheme('system'); setThemeMode('system') } catch (e) { setError(toUiError(e, S.secretFailed)) } }}>{S.themeFollow}</button>
-              <button type="button" aria-pressed={themeMode === 'light'} onClick={async () => { try { await setSetting('theme', 'light'); applyTheme('light'); setThemeMode('light') } catch (e) { setError(toUiError(e, S.secretFailed)) } }}>{S.themeLight}</button>
-              <button type="button" aria-pressed={themeMode === 'dark'} onClick={async () => { try { await setSetting('theme', 'dark'); applyTheme('dark'); setThemeMode('dark') } catch (e) { setError(toUiError(e, S.secretFailed)) } }}>{S.themeDark}</button>
-            </div>
-          </div>
-        </div>
-
         {nativeApp && (
-          <div class="group group--spaced">
+          <div class="group group--icons group--spaced">
             <div class="row">
-              <span>{S.updateRowLabel}</span>
+              <span class="row__icon" aria-hidden="true"><UpdateIcon /></span>
+              <span class="row__main"><span>{S.updateRowLabel}</span></span>
               <button
-                class="icon-btn icon-btn--text"
+                class="row__action"
                 disabled={update && (update.phase === 'checking' || update.phase === 'downloading')}
                 onClick={onCheckUpdate}
               >
@@ -290,9 +322,13 @@ export function Settings({ onClose, prefs, onPref, onDataChanged }) {
 
         <div class="settings-meta">
           <span>{S.version} {nativeApp ? ((nativeVersion && nativeVersion.versionName) || VERSION) : VERSION}</span>
+          <span class="settings-meta__sep" aria-hidden="true">·</span>
           <span>{S.dbVersion} v{storageInfo.dbVersion}</span>
           {!nativeApp && (
-            <span>{S.persistence} {PERSIST_LABELS[storageInfo.persisted]}</span>
+            <>
+              <span class="settings-meta__sep" aria-hidden="true">·</span>
+              <span>{S.persistence} {PERSIST_LABELS[storageInfo.persisted]}</span>
+            </>
           )}
         </div>
       </div>

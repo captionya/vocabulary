@@ -8,6 +8,18 @@
 
 视觉层修复，未碰契约，数据库仍为 v2。
 
+## v1.5.8 续（待发版，版本号与发布物料未改）· 配色升级（浅色提亮降浊、深色微调）、设置页视觉重排、新增第三套主题「素笺」
+
+**碰的层**：视觉与界面层（`src/tokens.css`、`src/theme.js`、`src/strings.js`、`src/Icons.jsx`、`src/Settings.jsx`、`src/ModelSettings.jsx`、`src/PromptSettings.jsx`、`src/ModelPicker.jsx`、`src/settings.css`、`src/backup.css`、`src/app.css`、`src/chat.css`、`src/review.css`）＋文档（`docs/DESIGN.md`）；未碰数据库结构、复习逻辑、`ai.js`、`storage.js`、`functions/`、`android/`，版本号与发布物料未动
+**改了什么**：
+- **浅色主题升级**：将原偏暗偏浊的牛皮纸底 `#e3d2b4`（L:80%）提亮为柔和日光棉纸 `#ede6d8`（L:89%），功能表面饱和度严格低于纸底（`#f5f2ed` S:29% / `#faf9f7` S:23%），橄榄苔绿主色收深至 `#44583b` 提升对比度与清晰感；新增暖砖红危险语义色 `--color-danger #964336`。
+- **深色主题保持稳定**：底色、表面与主色不变，补充 `--color-danger #d68378`、`--color-card-border` 与统一阴影变量。
+- **新增第三套主题「素笺」（`mist`，暂定名）**：哑光石纸 `#f2f1ed` + 清透浮纸 `#fbfbfa` + 钢笔蓝黑主色 `#2c5170`，关闭纸纹噪点让英文与音标更锐利，同时微调阅读行高（`1.78`）、输入框轻浮阴影与卡片立体感；`prefers-color-scheme: dark` 增加 `:not([data-theme='mist'])` 保护。
+- **设置页重排与升级**：分组顺序改为「模型与口令／对话／外观／数据」；头部改为居中主色标题 + 右侧 `CloseIcon`；每行补充克制的单色线性图标与内缩分割线；原生 `›` 字符替换为 `ChevronIcon`；`外观` 改为四列可视化迷你纸样选择器；`清空数据` 使用 `--color-danger` 区分；页脚版本信息用 `·` 分隔。
+- **弹窗与微细节统一**：全局弹窗主确认按钮改为实底 `--color-primary`；修复 `ModelPicker` 型号输入框与密钥行排版；卡片、气泡、输入框、复习卡片与菜单接入统一的 `--color-card-border` / `--shadow-card` / `--composer-shadow` 变量。
+**为什么**：原浅色底长期阅读偏暗偏黄、卡片有浮贴感；设置页层级偏平、无危险色区分且原有 3 胶囊方案容不下第 4 项主题；新增「素笺」提供更清透克制的现代词典阅读体验。
+**基线**：headless Edge 390×844 与 360×740 逐屏核对浅色／深色／素笺三套主题（空态、抽屉、对话、复习起始与释义、设置页、模型选择器）。
+
 ## v1.5.8（已发版，versionCode 10）· 色调贴合牛皮纸（象牙表面＋橄榄苔绿主色）
 
 **碰的层**：仅视觉 tokens（`src/tokens.css` 浅色／`[data-theme='dark']`／`@media prefers-color-scheme` 三处同步）＋文档（DESIGN §12）＋版本与发布物料；组件、数据库、逻辑、`ai.js`、`functions/` 均未动

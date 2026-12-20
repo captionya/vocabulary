@@ -5,7 +5,7 @@ import {
 } from './ai.js'
 import { S } from './strings.js'
 import { Modal } from './Modal.jsx'
-import { CloseIcon } from './Icons.jsx'
+import { ChevronIcon, CloseIcon, PromptIcon, UserPromptIcon } from './Icons.jsx'
 
 const trimEq = (a, b) => String(a || '').trim() === String(b || '').trim()
 
@@ -118,14 +118,16 @@ export function PromptSettings() {
   return (
     <>
       <div class="section-title">{S.sectionChat}</div>
-      <div class="group">
+      <div class="group group--icons">
         <button type="button" class="row row--tap" onClick={() => values && setOpen('first')}>
-          <span>{S.firstTurnPromptLabel}</span>
-          <span class="row__value">{values ? firstTurnStatus(values.first) : ''} ›</span>
+          <span class="row__icon" aria-hidden="true"><PromptIcon /></span>
+          <span class="row__main"><span>{S.firstTurnPromptLabel}</span></span>
+          <span class="row__value">{values ? firstTurnStatus(values.first) : ''}<ChevronIcon /></span>
         </button>
         <button type="button" class="row row--tap" onClick={() => values && setOpen('personal')}>
-          <span>{S.personalPromptLabel}</span>
-          <span class="row__value">{values ? personalStatus(values.personal) : ''} ›</span>
+          <span class="row__icon" aria-hidden="true"><UserPromptIcon /></span>
+          <span class="row__main"><span>{S.personalPromptLabel}</span></span>
+          <span class="row__value">{values ? personalStatus(values.personal) : ''}<ChevronIcon /></span>
         </button>
       </div>
       {failed && <div class="settings-msg" role="alert">{S.promptLoadFailed}</div>}

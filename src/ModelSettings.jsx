@@ -7,6 +7,7 @@ import {
 import { getSecret } from './storage.js'
 import { SecretDialog } from './SecretDialog.jsx'
 import { ModelPicker } from './ModelPicker.jsx'
+import { ChevronIcon, KeyIcon, ModelIcon } from './Icons.jsx'
 
 export function ModelSettings() {
   const [current, setCurrent] = useState(null)
@@ -29,21 +30,23 @@ export function ModelSettings() {
   return (
     <>
       <div class="section-title">{S.sectionModel}</div>
-      <div class="group">
+      <div class="group group--icons">
         {current && (
           <button type="button" class="row row--tap model-row" aria-label={S.modelChange}
             onClick={() => setPickerOpen(true)}>
+            <span class="row__icon" aria-hidden="true"><ModelIcon /></span>
             <span class="model-row__main">
               <span class="model-row__provider">{current.name}</span>
               <span class="model-row__name">{current.model}</span>
               {!current.keyFilled && <span class="model-row__warn">{S.keyMissing}</span>}
             </span>
-            <span class="model-row__state">{S.modelSelected} ›</span>
+            <span class="model-row__state">{S.modelSelected}<ChevronIcon /></span>
           </button>
         )}
         <button type="button" class="row row--tap" onClick={() => setSecretOpen(true)}>
-          <span>{S.tokenRow}</span>
-          <span class="row__value">{tokenFilled ? S.keyFilled : S.keyEmpty} ›</span>
+          <span class="row__icon" aria-hidden="true"><KeyIcon /></span>
+          <span class="row__main"><span>{S.tokenRow}</span></span>
+          <span class="row__value">{tokenFilled ? S.keyFilled : S.keyEmpty}<ChevronIcon /></span>
         </button>
       </div>
 

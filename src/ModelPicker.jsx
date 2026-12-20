@@ -6,7 +6,7 @@ import { SecretDialog } from './SecretDialog.jsx'
 import { ErrorLine } from './Dialog.jsx'
 import { toUiError } from './uiError.js'
 import { Modal } from './Modal.jsx'
-import { CloseIcon } from './Icons.jsx'
+import { ChevronIcon, CloseIcon } from './Icons.jsx'
 
 export function ModelPicker({ selectedId, onSelect, onClose, applyDefault = false, actionLabel = S.save }) {
   const [id,setId]=useState(selectedId || 'gemini')
@@ -49,7 +49,8 @@ export function ModelPicker({ selectedId, onSelect, onClose, applyDefault = fals
       <label class="model-picker__label" for="model-id-input">{S.modelName}</label>
       <input id="model-id-input" class="field field--block model-picker__input" value={name} onInput={e=>setName(e.currentTarget.value)} autocomplete="off" autocapitalize="off" spellcheck={false}/>
       <button type="button" class="model-picker__key" onClick={()=>setSecret({kind:'key',id})}>
-        <span>{S.keyRow}</span><span>{filled?S.keyFilled:S.keyEmpty}　›</span>
+        <span>{S.keyRow}</span>
+        <span class="model-picker__key-state">{filled?S.keyFilled:S.keyEmpty}<ChevronIcon /></span>
       </button>
       {test?.state==='ok' && <div class="model-picker__success">{S.testOk}</div>}
       <ErrorLine error={error}/>

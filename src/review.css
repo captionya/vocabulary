@@ -174,8 +174,10 @@
   overflow-y: auto;
   overscroll-behavior: contain;
   -webkit-overflow-scrolling: touch;
+  border: 1px solid var(--color-card-border);
   border-radius: var(--radius-card);
   background: var(--color-surface);
+  box-shadow: var(--review-card-shadow);
 }
 .review-scope__row {
   width: 100%;
@@ -252,9 +254,10 @@
 .review-choice {
   touch-action: manipulation;
   min-height: 72px;
-  border: 1px solid var(--color-outline);
+  border: 1px solid var(--color-card-border);
   border-radius: var(--radius-card);
   background: var(--color-surface);
+  box-shadow: var(--review-card-shadow);
   color: var(--color-text);
   font-size: var(--fs-md);
   transition: transform 120ms var(--ease-out), background-color 120ms var(--ease-out);
@@ -271,9 +274,11 @@
   flex: none;
   width: 100%;
   max-width: 620px;
-  padding: var(--sp-4) var(--sp-3) var(--sp-3);
+  padding: var(--sp-5) var(--sp-4) var(--sp-4);
+  border: 1px solid var(--color-card-border);
   border-radius: var(--radius-card);
   background: var(--color-surface);
+  box-shadow: var(--review-card-shadow);
 }
 
 /* 卡片变成一整屏：标题行和"不认识"钉在卡片顶部，正文在中间滚 */

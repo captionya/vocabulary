@@ -108,22 +108,30 @@
 - **对话框标题只有一个**：弹窗不叠 eyebrow 小标题（不要"模型设置／选择模型"两层）。
 - **按压态**：`.icon-btn` 按压底色 `--color-press`；菜单项与消息操作按钮的按压底色用 `--color-press`，不要用 `--color-surface`（会和菜单底色糊在一起）。
 
-## 11 设置页（v1.5.8 起，后续改动必须保持）
+## 11 设置页（v1.5.8 续：排版与视觉升级）
 
-- **首页只放列表**：设置首页是单列分组卡片（`.group` + `.row`，行高 ≥52px），分组顺序固定：模型与口令／对话／数据／外观。首页不出现大段说明文字，不展开任何大输入框——输入框会吃掉页面滚动。
-- **分组卡片**：`.group` 用 `--color-surface` + `--radius-card` + `overflow: hidden` 成块；分组内行与行之间用 `1px --color-line` 细线（`.group > * + *`），行本身不再带底线。分组标题 `.section-title` 用 `--fs-sm` 次要灰度，`padding: --sp-5 0 --sp-2`（首页第一组 `--sp-3`）。
-- **模型行**：模型区是一行 `.row.model-row`（服务名 `--fs-md` + 型号 mono `--fs-xs` 次要灰度），右侧「已选择 ›」主色 `--fs-xs`，整行可点；不再用单独描边的 `.model-card`。访问口令是同一组的下一行。
-- **提示词进弹窗**：首轮提示词、个人提示词在首页只占一行入口，行尾显示状态（默认／已自定义／未填写／已填写）。点行打开 `.dialog.prompt-editor`：标题、一句说明、占满剩余高度的 textarea（`resize: none`、内部滚动、`overscroll-behavior: contain`）、底部「恢复默认／清空」与「保存」。保存成功即关闭并刷新行尾状态；有改动关闭先问。首页不再放 textarea。
-- **两行行的写法**：数据组里「导出备份」用 `.row__main`（标题 + `.row__sub` 副行「上次导出 · 时间」），右侧仍是文字动作按钮；不再为「上次导出」单独占一行。
-- **主题胶囊热区**：`.opt-group button` 视觉 30px，用 `::after`（高 `--icon-hit`、垂直居中）把点击热区补到 44px。
-- **页脚**：`.settings-meta` 居中一行小字（版本、数据库版本、持久存储），不用 mono，不加 opacity。
+- **首页只放列表**：设置首页是单列分组卡片（`.group` + `.row`，行高 ≥52px），分组顺序调整为：**模型与口令／对话／外观／数据**（低频且含危险清空的数据区收在底部）。首页不出现大段说明文字，不展开任何大输入框——输入框会吃掉页面滚动。
+- **头部**：居中标题 `设置` 用主色文字 `--color-text`（字重 500），右侧放 44×44 的 `CloseIcon`，左侧对称留空，与全局弹窗一致。
+- **分组卡片**：`.group` 用 `--color-surface` + `1px --color-card-border` + `--shadow-card` + `--radius-card` + `overflow: hidden` 成块；行首放统一 18px 单色线性图标（`Icons.jsx`），卡片内分割线收进内容文字起点（`--row-inset`）；分区标题 `.section-title` 用 `--fs-xs` 字重 500 次要灰度与轻微字距。
+- **模型行**：模型区是一行 `.row.model-row`（服务名 `--fs-md` 字重 500 + 型号 mono `--fs-xs` 次要灰度），右侧「已选择」+ `ChevronIcon` 主色 `--fs-xs`，整行可点；缺少 key 时提示行用克制的 `--color-danger`。访问口令是同一组的下一行。
+- **提示词进弹窗**：首轮提示词、个人提示词在首页只占一行入口，行尾显示状态（默认／已自定义／未填写／已填写）+ `ChevronIcon`。点行打开 `.dialog.prompt-editor`。首页不再放 textarea。
+- **可视化外观选择器**：`外观` 组采用四列迷你纸样卡片（跟随系统／浅色／深色／素笺），预览色块全部引用 `tokens.css` 的 `--swatch-*` 变量，选中项用 `--color-primary` 边框与 `--color-primary-soft` 底色提示，点击热区远大于 44×44。
+- **危险操作区分**：数据组里「导出备份」用 `.row__main`（标题 + `.row__sub` 副行「上次导出 · 时间」）；「清空数据」图标与动作按钮使用克制的暖砖红 `--color-danger`（按压 `--color-danger-soft`），避免与普通动作混淆。
+- **弹窗主按钮**：全局弹窗（模型选择器、提示词编辑、确认框等）的主确认按钮统一使用实底 `--color-primary` + `--color-on-primary` + `--radius-sm`，强化主次层级。
+- **页脚**：`.settings-meta` 居中一行小字（版本 · 数据库版本 · 持久存储），不用 mono。
 
-## 12 色调（v1.5.8 拍板，后续改动必须保持）
+## 12 色调（浅色升级 · 深色保持稳定）
 
-起因：弹窗与设置页功能区的奶油黄（`#ede0c6` / `#f4ead4`，饱和度 52%／59%）比纸底（`#e3d2b4`，46%）更黄更亮，贴在牛皮纸上像贴片；主色 `#3b594b` 是偏冷青绿（H≈155°），和暖纸不同色相。定版方向：**表面降饱和成羊皮纸象牙色（不比纸底更黄），主色换成与暖纸同色相的橄榄苔绿（H≈100°）**。
+保留橄榄苔绿（H≈101°）与暖纸同色相的原则，解决原牛皮纸浅色 `#e3d2b4`（L:80%）作为长阅读底偏暗偏浊的问题：
 
-- **浅色表面**：`--color-surface #eae0cc`、`--color-surface-2 #f2ebdc`、`--color-press #d9caad`、`--color-outline #c8b695`。规则：功能表面的饱和度不得高于纸底；不要再往更黄的方向调（`#ede0c6` 那一档已否）。
-- **浅色主色**：`--color-primary #4a5a3f`、`--color-primary-soft #d9dabd`（模型选择器激活块）、`--color-on-primary #f6f0e3`。
-- **深色主色**：`--color-primary #97ae7f`、`--color-primary-soft #2c3124`、`--color-on-primary #131a10`；深色纸底与表面（`#141210` / `#211e1a` / `#26231e`）不变。
-- **不变**：`--color-bg #e3d2b4`、`--color-text #29221b`、`--color-text-soft #5c5042`、`--color-line rgba(179,155,118,0.50)`、`--color-scrim rgba(38,28,16,0.30)`、`--color-statusbar #e3d2b4`（`theme.js` 的 `THEME_COLORS`、`index.html` theme-color、`manifest.webmanifest` 随纸底不变）。
-- **只改 tokens**：所有颜色仍在 `src/tokens.css` 的浅色／`[data-theme='dark']`／`@media prefers-color-scheme: dark` 三处同步，组件里不写颜色字面量。
+- **浅色（暖宣棉纸）**：纸底提亮降浊至 `#ede6d8`（H:40° S:37% L:89%），功能表面严格保持**低于纸底饱和度**（`--color-surface #f5f2ed` S:29%、`--color-surface-2 #faf9f7` S:23%、`--color-press #e2dacb` S:28%）；主色微调至 `--color-primary #44583b`、`--color-primary-soft #dde2d6`、`--color-on-primary #f6f5f1`；正文 `#25201b`（对比度 13.0:1）、次要文字 `#61564a`（5.76:1）、危险色 `--color-danger #964336`（5.96:1）。
+- **深色（夜间书房）**：纸底、表面与橄榄苔绿主色维持原定值不变（`#141210` / `#211e1a` / `#26231e` / `#97ae7f` / `#2c3124` / `#131a10`），仅补充 `--color-danger #d68378`、`--color-card-border` 与统一阴影变量。
+- **注**：`src/theme.js` 的 `THEME_COLORS` 已同步新底色；若后续打包 APK，需同步更新 `index.html`、`public/manifest.webmanifest` 与安卓 `values/colors.xml` 的状态栏底色。
+
+## 13 第三套主题「素笺」（`data-theme='mist'`，暂定名）
+
+在浅色（暖纸）与深色（夜读）之外，新增一套更接近现代纸质词典 / 钢笔书写的第三套审美方案，名称可在 `src/strings.js` 的 `themeMist` 一键调整：
+
+- **配色**：哑光石纸底 `#f2f1ed`（零刺眼、去黄感）、清透浮纸卡 `#fbfbfa`、`--color-surface-2 #f5f5f2`、`--color-press #e6e5e0`、石青黑正文 `#1d232a`（14.0:1）、次要灰 `#5a636d`（5.4:1）、钢笔蓝黑主色 `#2c5170`（8.05:1）、浅蓝雾激活底 `#e2eaf0`、`--color-on-primary #f7f9fb`、危险色 `#a34144`（5.97:1）。
+- **界面质感差异（不仅换色）**：关闭纸纹噪点（`--paper-texture: none`）让英文与音标更锐利；阅读行高微放至 `1.78`；输入框采用轻浮阴影（`--composer-shadow: var(--shadow-float)`）与极细边线；用户气泡、复习释义卡、选择卡采用柔和多层纸感阴影（`--shadow-card`）。
+- **媒体查询保护**：`@media (prefers-color-scheme: dark)` 使用 `:root:not([data-theme='light']):not([data-theme='mist'])`，确保深色系统下选中「素笺」不会被暗色覆盖。

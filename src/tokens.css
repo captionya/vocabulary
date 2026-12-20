@@ -1,22 +1,38 @@
 :root {
   color-scheme: light dark;
 
-  /* 颜色：牛皮纸浅色系（暖褐纸底 + 墨色文字 + 橄榄苔绿主色）
-     功能表面降饱和成羊皮纸象牙色（比纸底更淡、不更黄），主色由偏冷的青绿换成与暖纸同色相的橄榄苔绿 */
-  --color-bg: #e3d2b4;
-  --color-surface: #eae0cc;
-  --color-surface-2: #f2ebdc;
-  --color-press: #d9caad;
-  --color-text: #29221b;
-  --color-text-soft: #5c5042;
-  --color-line: rgba(179, 155, 118, 0.50);
-  --color-primary-soft: #d9dabd;
-  --color-outline: #c8b695;
-  --color-primary: #4a5a3f;
-  --color-on-primary: #f6f0e3;
-  --color-scrim: rgba(38, 28, 16, 0.30);
-  /* 状态栏区域底色：浅色用牛皮纸，深色跟随深色底，和页面统一（不再用品牌绿） */
-  --color-statusbar: #e3d2b4;
+  /* 颜色：浅色（暖宣纸 / 日光棉麻纸 + 墨褐文字 + 橄榄苔绿主色）
+     将原牛皮纸底 (#e3d2b4, L:80%) 提亮降浊至日光棉纸 (#ede6d8, L:89%)，
+     功能表面饱和度严格低于纸底（bg 37% > surface 29% > surface-2 23%），
+     避免亮黄贴片感；主色延续与暖纸同色相的橄榄苔绿。 */
+  --color-bg: #ede6d8;
+  --color-surface: #f5f2ed;
+  --color-surface-2: #faf9f7;
+  --color-press: #e2dacb;
+  --color-text: #25201b;
+  --color-text-soft: #61564a;
+  --color-line: rgba(97, 86, 74, 0.16);
+  --color-card-border: rgba(97, 86, 74, 0.11);
+  --color-primary-soft: #dde2d6;
+  --color-outline: rgba(97, 86, 74, 0.25);
+  --color-primary: #44583b;
+  --color-on-primary: #f6f5f1;
+  --color-danger: #964336;
+  --color-danger-soft: rgba(150, 67, 54, 0.10);
+  --color-scrim: rgba(34, 27, 19, 0.28);
+  /* 状态栏区域底色：浅色跟随纸底，深色跟随深色底，素笺跟随素笺底 */
+  --color-statusbar: #ede6d8;
+
+  /* 主题预览色块（设置页外观选择器使用，组件内不写色值） */
+  --swatch-light-bg: #ede6d8;
+  --swatch-light-card: #f5f2ed;
+  --swatch-light-ink: #44583b;
+  --swatch-dark-bg: #141210;
+  --swatch-dark-card: #211e1a;
+  --swatch-dark-ink: #97ae7f;
+  --swatch-mist-bg: #f2f1ed;
+  --swatch-mist-card: #fbfbfa;
+  --swatch-mist-ink: #2c5170;
 
   /* 牛皮纸肌理：把反重力那版三层 feTurbulence（纤维 311 / 颗粒 260 / 斑驳 373，互质无缝）原样用浏览器
      栅格化成 2x PNG（public/paper/paper-*.png，同像素同 alpha），CSS 尺寸仍是 311/260/373px。
@@ -27,7 +43,7 @@
     url("/paper/paper-mottle.png");
   --paper-texture-size: 311px 311px, 260px 260px, 373px 373px;
 
-  /* 外壳底色：安全区顶部铺状态栏底色（跟随 --color-statusbar），其余区域透出牛皮纸肌理 */
+  /* 外壳底色：安全区顶部铺状态栏底色（跟随 --color-statusbar），其余区域透出纸纹肌理 */
   --pane-bg-image:
     linear-gradient(
       to bottom,
@@ -51,6 +67,7 @@
   --fs-mdlg: 18px;
   --fs-lg: 20px;
   --fs-xl: 28px;
+  --reading-lh: 1.7;
 
   /* 间距 */
   --sp-1: 4px;
@@ -79,6 +96,10 @@
   --search-h: 38px;
   --nav-h: 40px;
   --row-more: 36px;
+  --row-icon-slot: 22px;
+  --row-inset: calc(var(--sp-4) + var(--row-icon-slot) + var(--sp-3));
+  --swatch-h: 40px;
+  --swatch-dot: 7px;
   --fs-brand: 21px;
   --fs-nav: 15px;
   --fs-row-word: 16px;
@@ -97,17 +118,22 @@
   --empty-offset-y: 14vh;
   --down-pulse-duration: 1.8s;
 
-  /* 阴影：轻纸感、暖褐基调 */
-  --shadow-float: 0 2px 10px rgba(38, 28, 16, 0.10);
-  --shadow-menu: 0 6px 20px rgba(38, 28, 16, 0.13);
-  --shadow-dialog: 0 12px 36px rgba(38, 28, 16, 0.16);
+  /* 阴影与边框语义 token（按主题微调厚度） */
+  --shadow-card: 0 1px 2px rgba(37, 32, 27, 0.04);
+  --shadow-float: 0 2px 10px rgba(37, 32, 27, 0.08);
+  --shadow-menu: 0 6px 20px rgba(37, 32, 27, 0.12);
+  --shadow-dialog: 0 14px 40px rgba(37, 32, 27, 0.16);
+  --composer-border: var(--color-outline);
+  --composer-shadow: var(--shadow-card);
+  --bubble-shadow: none;
+  --review-card-shadow: var(--shadow-card);
   --focus-ring: 0 0 0 3px color-mix(in srgb, var(--color-primary) 16%, transparent);
 
   /* 其他 */
   --header-h: 48px;
   --icon-hit: 44px;
   --badge-size: 16px;
-  --motion: 240ms;
+  --motion: 220ms;
   --ease-out: cubic-bezier(.22,.61,.36,1);
 
   /* 第二格（抽屉）拉出来的宽度：屏幕的 82%，平板上最宽 400px */
@@ -116,10 +142,6 @@
   /* 确认框宽度、错误详情的最大高度 */
   --dialog-w: min(86vw, 360px);
   --detail-max-h: 30vh;
-}
-
-@supports (color: color-mix(in srgb, white 50%, transparent)) {
-  :root { --color-line: color-mix(in srgb, #b39b76 50%, transparent); }
 }
 
 :root[data-theme='dark'] {
@@ -132,19 +154,27 @@
   --color-text: #ede8df;
   --color-text-soft: #968f84;
   --color-line: #34302a;
+  --color-card-border: rgba(237, 232, 223, 0.06);
   --color-outline: #3c3730;
   --color-primary: #97ae7f;
   --color-on-primary: #131a10;
+  --color-danger: #d68378;
+  --color-danger-soft: rgba(214, 131, 120, 0.14);
   --color-scrim: rgba(0, 0, 0, 0.45);
   --color-statusbar: #141210;
   --paper-texture: none;
+  --shadow-card: none;
   --shadow-float: 0 2px 10px rgba(0, 0, 0, 0.30);
   --shadow-menu: 0 8px 24px rgba(0, 0, 0, 0.38);
   --shadow-dialog: 0 14px 40px rgba(0, 0, 0, 0.44);
+  --composer-border: var(--color-outline);
+  --composer-shadow: none;
+  --bubble-shadow: none;
+  --review-card-shadow: none;
 }
 
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme='light']) {
+  :root:not([data-theme='light']):not([data-theme='mist']) {
     color-scheme: dark;
     --color-bg: #141210;
     --color-surface: #211e1a;
@@ -154,16 +184,58 @@
     --color-text: #ede8df;
     --color-text-soft: #968f84;
     --color-line: #34302a;
+    --color-card-border: rgba(237, 232, 223, 0.06);
     --color-outline: #3c3730;
     --color-primary: #97ae7f;
     --color-on-primary: #131a10;
+    --color-danger: #d68378;
+    --color-danger-soft: rgba(214, 131, 120, 0.14);
     --color-scrim: rgba(0, 0, 0, 0.45);
     --color-statusbar: #141210;
     --paper-texture: none;
+    --shadow-card: none;
     --shadow-float: 0 2px 10px rgba(0, 0, 0, 0.30);
     --shadow-menu: 0 8px 24px rgba(0, 0, 0, 0.38);
     --shadow-dialog: 0 14px 40px rgba(0, 0, 0, 0.44);
+    --composer-border: var(--color-outline);
+    --composer-shadow: none;
+    --bubble-shadow: none;
+    --review-card-shadow: none;
   }
+}
+
+/* 第三套审美主题「素笺」（暂定名，可随时在 src/strings.js 改名）：
+   哑光石纸底 (#f2f1ed，无黄感、不刺眼) + 清透浮纸卡片 (#fbfbfa) + 钢笔蓝黑墨水 (#2c5170)
+   去掉纸纹噪点，让英文字母与音标更锐利；微调阴影、输入框浮起感与阅读行高，
+   带来接近现代纸质词典 / Readwise / Midori 笔记本的安静阅读体验。 */
+:root[data-theme='mist'] {
+  color-scheme: light;
+  --color-bg: #f2f1ed;
+  --color-surface: #fbfbfa;
+  --color-surface-2: #f5f5f2;
+  --color-press: #e6e5e0;
+  --color-text: #1d232a;
+  --color-text-soft: #5a636d;
+  --color-line: rgba(29, 35, 42, 0.09);
+  --color-card-border: rgba(29, 35, 42, 0.07);
+  --color-primary-soft: #e2eaf0;
+  --color-outline: rgba(29, 35, 42, 0.16);
+  --color-primary: #2c5170;
+  --color-on-primary: #f7f9fb;
+  --color-danger: #a34144;
+  --color-danger-soft: rgba(163, 65, 68, 0.09);
+  --color-scrim: rgba(21, 27, 34, 0.24);
+  --color-statusbar: #f2f1ed;
+  --paper-texture: none;
+  --reading-lh: 1.78;
+  --shadow-card: 0 1px 3px rgba(29, 35, 42, 0.04), 0 4px 14px rgba(29, 35, 42, 0.025);
+  --shadow-float: 0 4px 18px rgba(29, 35, 42, 0.07), 0 1px 3px rgba(29, 35, 42, 0.04);
+  --shadow-menu: 0 8px 28px rgba(29, 35, 42, 0.11), 0 1px 4px rgba(29, 35, 42, 0.05);
+  --shadow-dialog: 0 18px 48px rgba(29, 35, 42, 0.14), 0 2px 8px rgba(29, 35, 42, 0.06);
+  --composer-border: var(--color-card-border);
+  --composer-shadow: var(--shadow-float);
+  --bubble-shadow: var(--shadow-card);
+  --review-card-shadow: var(--shadow-card);
 }
 
 :root[data-theme='light'] {
