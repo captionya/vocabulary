@@ -1,7 +1,7 @@
 {
-  "versionCode": 6,
-  "versionName": "1.5.5",
+  "versionCode": 7,
+  "versionName": "1.5.6",
   "apkUrl": "https://vocabulary-a97.pages.dev/apk/vocabulary.apk",
-  "sha256": "7f1bb0f306b747110d62499502f105d7d0275e3c835508d137f8fdf741fc3835",
-  "notes": "修复抽屉拖动卡顿；状态栏底色统一为牛皮纸色；移除导出备份（导入保留）。"
+  "sha256": "e6d511619d79993a99b74189e278310ac291da99abb6576b2dfce63053684c7e",
+  "notes": "设置页恢复导入备份/导出备份/上次导出；对话页的导出提醒已去掉；抽屉拖动卡顿与状态栏牛皮纸色同 1.5.5。"
 }
