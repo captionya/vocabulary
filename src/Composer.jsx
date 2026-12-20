@@ -25,10 +25,17 @@ export function Composer({serviceId,onServiceChange,sentence,page,onSentenceChan
   function canSend() { return !busy && !disabled && !!text.trim() }
   async function send() {
     if(busy||disabled||!text.trim()) return
+    const value=text
     setBusy(true)
+    // 点发送后立刻清空输入框，不让词语停在框里等 AI；发送失败再把内容放回去
+    setText('')
+    requestAnimationFrame(grow)
     let ok=false
-    try { ok=await onSubmit(text) } finally { setBusy(false) }
-    if(ok) { setText(''); grow() }
+    try { ok=await onSubmit(value) } finally { setBusy(false) }
+    if(!ok) {
+      setText((current)=>current||value)
+      requestAnimationFrame(grow)
+    }
   }
   return <div class="composer">
     {open && <div class="composer__options">
