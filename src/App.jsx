@@ -8,7 +8,7 @@ import { getBooks, getEntry, getEntriesDue, todayLocal } from './storage.js'
 import { Review } from './Review.jsx'
 import { Books } from './Books.jsx'
 import { PREF_DEFAULTS, loadPrefs, savePref } from './prefs.js'
-import { BackIcon } from './Icons.jsx'
+import { BackIcon, CheckIcon } from './Icons.jsx'
 import './backup.css'
 import './drawer.css'
 
@@ -82,9 +82,9 @@ function NavReviewIcon() {
     </svg>
   )
 }
-function NavShelfIcon() {
+function NavShelfIcon({ size = 20 }) {
   return (
-    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor"
       stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
       <path d="M6 4.5h11a1.5 1.5 0 0 1 1.5 1.5v13.5H7.5A1.5 1.5 0 0 1 6 18z" />
       <path d="M6 16.5h12.5" />
@@ -129,7 +129,7 @@ export function App() {
   const [readinessKey, setReadinessKey] = useState(0)
   const [bookMenuOpen, setBookMenuOpen] = useState(false)
   const [menuScrollable, setMenuScrollable] = useState(false)
-  const [menuMaxH, setMenuMaxH] = useState(220)
+  const [menuMaxH, setMenuMaxH] = useState(200)
   const [recordsKey, setRecordsKey] = useState(0)
   /** @type {{current: {x:number,y:number,time:number} | null}} */
   const start = useRef(null)
@@ -164,7 +164,9 @@ export function App() {
     const host = btn ? btn.closest('.content') : null
     const bottom = host ? host.getBoundingClientRect().bottom : window.innerHeight
     const space = btn ? bottom - btn.getBoundingClientRect().bottom - 12 : 240
-    setMenuMaxH(Math.max(110, Math.min(220, space - 60)))
+    // 菜单每项 40px，最多露 5 项；放不下就按整项高度裁，避免滚到一半卡一条半截
+    const rows = Math.max(3, Math.min(5, Math.floor((space - 64) / 40)))
+    setMenuMaxH(rows * 40)
     setBookMenuOpen(true)
   }
 
@@ -475,17 +477,20 @@ export function App() {
               <button type="button" class={!activeBookId ? 'is-current' : ''}
                 onClick={() => { setActiveBookId(null); setBookMenuOpen(false) }}>
                 {S.filterAll}
+                {!activeBookId && <span class="records-bar__check"><CheckIcon size={16} /></span>}
               </button>
               {books.map((book) => (
                 <button type="button" key={book.id}
                   class={activeBookId === book.id ? 'is-current' : ''}
                   onClick={() => { setActiveBookId(book.id); setBookMenuOpen(false) }}>
                   {book.name}
+                  {activeBookId === book.id && <span class="records-bar__check"><CheckIcon size={16} /></span>}
                 </button>
               ))}
             </div>
             <button type="button" class="records-bar__shelf-btn"
               onClick={() => { setBookMenuOpen(false); setRecordsView('shelf') }}>
+              <NavShelfIcon size={18} />
               {S.filterOpenShelf}
             </button>
           </div>

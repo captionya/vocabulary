@@ -8,6 +8,18 @@
 
 视觉层修复，未碰契约，数据库仍为 v2。
 
+## v1.5.12（已发版，versionCode 14）· 词条栏右侧「≡」按书筛选菜单重做
+
+**碰的层**：视觉（`src/records.css` `.records-bar__menu*`、`src/Icons.jsx` 新增 `CheckIcon`、`src/App.jsx` 筛选菜单结构与限高计算）；未碰数据库结构、复习逻辑、`ai.js`、`functions/`、主题色
+**改了什么**：
+- 菜单收窄到 `min-width: 164px / max-width: min(236px, calc(100vw - 32px))`，`padding: var(--sp-1)`，底色 `--color-surface-2`，紧贴「≡」按钮下方 2px 右对齐；菜单项高 `44 → 40px`、`--radius-sm` 圆角、右侧预留勾选位、超长书名省略号。
+- 选中项（当前筛选）改为 `--color-primary-soft` 底 + `--color-primary` 字 + 右侧 `CheckIcon` 勾，不再是一整块空荡的绿色长条；「打开书架」前加细分隔线并配 `NavShelfIcon`（`NavShelfIcon` 支持 `size`，菜单里 18px）。
+- 「≡」按钮展开时（`aria-expanded='true'`）给 `--color-press` 按压底；已有书筛选时仍保持主色高亮。
+- 列表限高按整项 40px 计算（`rows = clamp(3..5)`，`menuMaxH = rows * 40`），滚动时只露整项 + 底部 16px 渐隐遮罩。
+- 版本 1.5.12 / versionCode 14，APK 重新打包发布。
+**为什么**：用户指出「词条」右边三条杠点开的筛选小弹窗同样没优化、很丑很奇怪。
+**基线**：headless Edge 390×844 浅色/深色/素笺核对菜单展开、选中书目后重开（勾选态 + 筛选结果 1 条）、9 本书滚动渐隐；Gradle `assembleRelease` 编译通过并验证 APK 版本、签名与 sha256。
+
 ## v1.5.11（已发版，versionCode 13）· 浅色再深几档、电量栏与纸底同料无缝、抽屉词条「⋯」弹出菜单重做
 
 **碰的层**：视觉（`src/tokens.css` 浅色块与 `--pane-bg-image`、`src/theme.js`、`index.html`、`public/manifest.webmanifest`、`capacitor.config.json`、安卓 `values/colors.xml` / `MainActivity`）＋交互样式（`src/records.css`、`src/Records.jsx` 词条行菜单定位与翻转）＋文档（DESIGN §9/§12）；未碰数据库结构、复习逻辑、`ai.js` 请求逻辑、`functions/`
