@@ -9,7 +9,7 @@ import { Modal } from './Modal.jsx'
 import { ChevronIcon, CloseIcon } from './Icons.jsx'
 
 export function ModelPicker({ selectedId, onSelect, onClose, applyDefault = false, actionLabel = S.save }) {
-  const [id,setId]=useState(selectedId || 'gemini')
+  const [id,setId]=useState(selectedId || 'deepseek')
   const [name,setName]=useState('')
   const [filled,setFilled]=useState(false)
   const [secret,setSecret]=useState(null)

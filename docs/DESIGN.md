@@ -120,13 +120,13 @@
 - **弹窗主按钮**：全局弹窗（模型选择器、提示词编辑、确认框等）的主确认按钮统一使用实底 `--color-primary` + `--color-on-primary` + `--radius-sm`，强化主次层级。
 - **页脚**：`.settings-meta` 居中一行小字（版本 · 数据库版本 · 持久存储），不用 mono。
 
-## 12 色调（浅色升级 · 深色保持稳定）
+## 12 色调（浅色贴合牛皮纸 · 深色保持稳定）
 
-保留橄榄苔绿（H≈101°）与暖纸同色相的原则，解决原牛皮纸浅色 `#e3d2b4`（L:80%）作为长阅读底偏暗偏浊的问题：
+保留橄榄苔绿（H≈101°）与暖纸同色相的原则。浅色经过两版回调：先「提亮降浊」被用户判为功能表面偏白、不贴纸底；最终定版为**纸底与功能表面都回调深一点、表面只比纸底轻一个很浅的灰度差**（不再明显更浅，也不比纸底更黄）：
 
-- **浅色（暖宣棉纸）**：纸底提亮降浊至 `#ede6d8`（H:40° S:37% L:89%），功能表面严格保持**低于纸底饱和度**（`--color-surface #f5f2ed` S:29%、`--color-surface-2 #faf9f7` S:23%、`--color-press #e2dacb` S:28%）；主色微调至 `--color-primary #44583b`、`--color-primary-soft #dde2d6`、`--color-on-primary #f6f5f1`；正文 `#25201b`（对比度 13.0:1）、次要文字 `#61564a`（5.76:1）、危险色 `--color-danger #964336`（5.96:1）。
+- **浅色（暖牛皮纸）**：纸底 `#e7deca`（H:40° S:38% L:85%，比上一版 `#ede6d8` 再深一点）；功能表面贴近纸底、仅留轻灰度差——`--color-surface #e9e1d3`（S:33%）、`--color-surface-2 #ebe6db`（S:28%）、`--color-press #dbccae`（按压更深一档）；主色 `--color-primary #44583b`、`--color-primary-soft #dde2d6`、`--color-on-primary #f6f5f1`；正文 `#25201b`（13.0:1）、次要 `#61564a`、危险色 `#964336`。
 - **深色（夜间书房）**：纸底、表面与橄榄苔绿主色维持原定值不变（`#141210` / `#211e1a` / `#26231e` / `#97ae7f` / `#2c3124` / `#131a10`），仅补充 `--color-danger #d68378`、`--color-card-border` 与统一阴影变量。
-- **注**：`src/theme.js` 的 `THEME_COLORS` 已同步新底色；若后续打包 APK，需同步更新 `index.html`、`public/manifest.webmanifest` 与安卓 `values/colors.xml` 的状态栏底色。
+- **状态栏同步**：`src/theme.js` 的 `THEME_COLORS`、`index.html` 的 `theme-color`、`public/manifest.webmanifest` 的 `background_color`/`theme_color`、安卓 `values/colors.xml` 的 `app_window_background`、`MainActivity` 的 `PAPER_LIGHT` 五处底色都跟随纸底；换浅色纸底时这五处必须一起改。
 
 ## 13 第三套主题「素笺」（`data-theme='mist'`，暂定名）
 

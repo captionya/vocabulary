@@ -13,7 +13,7 @@ import com.getcapacitor.BridgeActivity;
 public class MainActivity extends BridgeActivity {
 
     // 状态栏/系统栏区域底色：浅色用牛皮纸，深色跟随深色底，与网页底色保持统一
-    private static final int PAPER_LIGHT = Color.parseColor("#E3D2B4");
+    private static final int PAPER_LIGHT = Color.parseColor("#E7DECA");
     private static final int PAPER_DARK = Color.parseColor("#141210");
 
     @Override

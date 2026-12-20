@@ -1,14 +1,14 @@
 :root {
   color-scheme: light dark;
 
-  /* 颜色：浅色（暖宣纸 / 日光棉麻纸 + 墨褐文字 + 橄榄苔绿主色）
-     将原牛皮纸底 (#e3d2b4, L:80%) 提亮降浊至日光棉纸 (#ede6d8, L:89%)，
-     功能表面饱和度严格低于纸底（bg 37% > surface 29% > surface-2 23%），
-     避免亮黄贴片感；主色延续与暖纸同色相的橄榄苔绿。 */
-  --color-bg: #ede6d8;
-  --color-surface: #f5f2ed;
-  --color-surface-2: #faf9f7;
-  --color-press: #e2dacb;
+  /* 颜色：浅色（暖牛皮纸 + 墨褐文字 + 橄榄苔绿主色）
+     在日光棉纸版基础上把纸底与功能表面整体回调深一点：纸底 #ede6d8 → #e7deca，
+     功能表面不再明显比纸底更浅，只留一层很轻的灰度差（bg 38% > surface 33% > surface-2 28%），
+     让设置栏/卡片贴合牛皮纸、不显苍白贴片；主色延续与暖纸同色相的橄榄苔绿。 */
+  --color-bg: #e7deca;
+  --color-surface: #e9e1d3;
+  --color-surface-2: #ebe6db;
+  --color-press: #dbccae;
   --color-text: #25201b;
   --color-text-soft: #61564a;
   --color-line: rgba(97, 86, 74, 0.16);
@@ -21,11 +21,11 @@
   --color-danger-soft: rgba(150, 67, 54, 0.10);
   --color-scrim: rgba(34, 27, 19, 0.28);
   /* 状态栏区域底色：浅色跟随纸底，深色跟随深色底，素笺跟随素笺底 */
-  --color-statusbar: #ede6d8;
+  --color-statusbar: #e7deca;
 
   /* 主题预览色块（设置页外观选择器使用，组件内不写色值） */
-  --swatch-light-bg: #ede6d8;
-  --swatch-light-card: #f5f2ed;
+  --swatch-light-bg: #e7deca;
+  --swatch-light-card: #e9e1d3;
   --swatch-light-ink: #44583b;
   --swatch-dark-bg: #141210;
   --swatch-dark-card: #211e1a;

@@ -44,7 +44,7 @@ export class AIError extends Error {
 }
 export async function getDefaultService() {
   const id = await getSetting(DEFAULT_SERVICE_SETTING)
-  return getService(id) ? id : 'gemini'
+  return getService(id) ? id : 'deepseek'
 }
 export function setDefaultService(id) {
   if (!getService(id)) throw new Error(`未知的模型预设：${id}`)

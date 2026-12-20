@@ -1,5 +1,5 @@
 const THEME_COLORS = {
-  light: '#ede6d8',
+  light: '#e7deca',
   dark: '#141210',
   mist: '#f2f1ed',
 }

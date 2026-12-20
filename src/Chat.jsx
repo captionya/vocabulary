@@ -66,7 +66,7 @@ export function Chat({entryId,dueCount=0,onOpenEntry,onOpenSettings,defaultBookI
   const [messages,setMessages]=useState([])
   const scrollRef=useRef(null)
   const [away,setAway]=useState(false)
-  const [serviceId,setServiceId]=useState('gemini')
+  const [serviceId,setServiceId]=useState('deepseek')
   const [sentence,setSentence]=useState('')
   const [page,setPage]=useState('')
   const [selectedBookId,setSelectedBookId]=useState(defaultBookId)
@@ -94,7 +94,7 @@ export function Chat({entryId,dueCount=0,onOpenEntry,onOpenSettings,defaultBookI
     if(!entryId) {
       setEntry(null); setMessages([]); setLive(null); setError(null)
       setSentence(''); setPage(''); setSelectedBookId(defaultBookId); setEditingBack(false); setOverwritePrompt(null)
-      const defaultId=await getDefaultService().catch(()=>'gemini')
+      const defaultId=await getDefaultService().catch(()=>'deepseek')
       if(req!==loadReq.current) return
       setServiceId(defaultId)
       return

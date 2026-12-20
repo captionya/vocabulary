@@ -8,6 +8,18 @@
 
 视觉层修复，未碰契约，数据库仍为 v2。
 
+## v1.5.9（已发版，versionCode 11）· 浅色回调贴合牛皮纸、状态栏底色补齐、抽屉「更多」按钮对齐、默认模型改 DeepSeek
+
+**碰的层**：视觉（`src/tokens.css` 浅色块、`src/theme.js`、`src/records.css`、`index.html`、`public/manifest.webmanifest`、安卓 `values/colors.xml` 与 `MainActivity`）＋行为（默认模型兜底，`src/ai.js` / `src/Chat.jsx` / `src/ModelPicker.jsx`）＋文档（DESIGN §12）；未碰数据库结构、复习逻辑、`ai.js` 的请求/代理逻辑、`functions/`
+**改了什么**：
+- 浅色回调：纸底 `#ede6d8 → #e7deca`（再深一点、去苍白感），功能表面贴近纸底只留轻灰度差——`--color-surface #f5f2ed → #e9e1d3`、`--color-surface-2 #faf9f7 → #ebe6db`、`--color-press #e2dacb → #dbccae`；主色/正文/危险色不变，深色与「素笺」不变。
+- 状态栏底色补齐：`theme.js THEME_COLORS.light`、`index.html theme-color`、`manifest background_color/theme_color`、`values/colors.xml app_window_background`、`MainActivity PAPER_LIGHT` 五处统一到 `#e7deca`。
+- 抽屉词条行的「更多」按钮由整行垂直居中改为对齐首行词条（`.record-row` `align-items: flex-start` + `.record-row__more` `margin-top: -3px`），三点不再浮在词条与预览行之间。
+- 默认模型由 Gemini 改为 DeepSeek（`getDefaultService` 兜底、`Chat.jsx` 初始态与异常兜底、`ModelPicker` 兜底统一为 `'deepseek'`）。
+- 版本 1.5.9 / versionCode 11，APK 重新打包发布；一并带上同版本号内的「1.5.8 续」配色升级、设置页重排、素笺主题。
+**为什么**：用户复核认为浅色功能表面仍偏白不贴纸底、状态栏色未同步、抽屉更多按钮位偏、默认模型不应是 Gemini。
+**基线**：headless Edge 390×844 逐屏核对浅色/深色/素笺（设置页、模型选择器、抽屉与放大行、提示词/清空弹窗、词条对话、复习）。
+
 ## v1.5.8 续（待发版，版本号与发布物料未改）· 配色升级（浅色提亮降浊、深色微调）、设置页视觉重排、新增第三套主题「素笺」
 
 **碰的层**：视觉与界面层（`src/tokens.css`、`src/theme.js`、`src/strings.js`、`src/Icons.jsx`、`src/Settings.jsx`、`src/ModelSettings.jsx`、`src/PromptSettings.jsx`、`src/ModelPicker.jsx`、`src/settings.css`、`src/backup.css`、`src/app.css`、`src/chat.css`、`src/review.css`）＋文档（`docs/DESIGN.md`）；未碰数据库结构、复习逻辑、`ai.js`、`storage.js`、`functions/`、`android/`，版本号与发布物料未动

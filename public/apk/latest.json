@@ -1,7 +1,7 @@
 {
-  "versionCode": 10,
-  "versionName": "1.5.8",
+  "versionCode": 11,
+  "versionName": "1.5.9",
   "apkUrl": "https://vocabulary-a97.pages.dev/apk/vocabulary.apk",
-  "sha256": "000df14ea52195dbb422f1c79df2305737b5cdf9b93198a6d374caa52bb05073",
-  "notes": "色调贴合牛皮纸：弹窗与设置页的纸面换成更淡的象牙纸色，主色由青绿换成橄榄苔绿（浅色、深色同步）；设置页简化为四组卡片列表，提示词改为弹窗编辑，不再一碰就卡住下滑；主色更克制，线框更轻。"
+  "sha256": "efef508ab9da4c5b51129b55b7307fafc896961ec736e6278e6e422a9d29c401",
+  "notes": "浅色回调贴合牛皮纸（纸底与功能表面都调深、不再发白贴片），状态栏底色补齐，抽屉「更多」按钮对齐词条，默认模型改为 DeepSeek；新增第三套主题「素笺」，设置页视觉重排。"
 }
