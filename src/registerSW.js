@@ -1,9 +1,12 @@
+import { Capacitor } from '@capacitor/core'
+
 /**
  * 注册 service worker。
  * 有新版本在等待时调用 onUpdate(registration)，由界面提示用户刷新。
  * @param {(reg: ServiceWorkerRegistration) => void} onUpdate
  */
 export function registerSW(onUpdate) {
+  if (Capacitor.isNativePlatform()) return
   if (!('serviceWorker' in navigator)) return
   if (!import.meta.env.PROD) return
 
