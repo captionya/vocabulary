@@ -3,5 +3,5 @@
   "versionName": "1.5.17",
   "apkUrl": "https://vocabulary-a97.pages.dev/apk/vocabulary.apk",
   "sha256": "0dc391e3be437cc35f7d8d013860e6670b1039b6e183b258f72bb01f57e2c970",
-  "notes": "ci: 修复 Release APK 的 Android SDK 安装（不再依赖 setup-android，改用 runner 自带 SDK + 手动兜底）"
+  "notes": "验证云端自动发版流程：功能与 v1.5.16 相同，无界面与逻辑改动。"
 }

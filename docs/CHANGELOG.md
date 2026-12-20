@@ -8,7 +8,7 @@
 
 视觉层修复，未碰契约，数据库仍为 v2。
 
-## 未发版 · 云端自动发版（GitHub Actions `Release APK`）
+## v1.5.17（已发版，versionCode 19）· 云端自动发版（GitHub Actions `Release APK`）
 
 **碰的层**：CI / 发版流程（新增 `.github/workflows/release-apk.yml`；改 `docs/APK-BUILD.md`、`docs/CHANGELOG.md`）；未碰 `src/`、`android/` 源码、数据库（仍为 v2）
 **改了什么**：
@@ -17,7 +17,7 @@
 - 校验通过才发布：APK 存在、无 `assets/public/apk`、`apksigner verify` 通过 → 重算 sha256 → 覆盖 `public/apk/vocabulary.apk`、更新 `latest.json`（`versionCode` = 上一版 +1，`versionName` 取 `package.json`）→ 回写 `android/app/build.gradle` 默认版本号 → 提交推回 `main` → 建 GitHub Release（附件为 APK）→ 轮询线上 `latest.json` 确认 Cloudflare Pages 部署生效。失败则不发版、不动 `latest.json`。
 - 约定：发版只在 Actions 做；本地只开发 + push，回电脑先 `git pull --rebase`。
 **为什么**：手机上也能发版（改 `package.json` 版本号提交到 `main`，或在 Actions 手动 Run workflow），不再依赖 Mac 本地 SDK 与 keystore 文件。
-**基线**：仅新增 CI 与文档，APK 与线上版本仍为 v1.5.16 / versionCode 18。
+**基线**：APK 1,607,577 字节（约 1.6MB）；sha256 `0dc391e3be437cc35f7d8d013860e6670b1039b6e183b258f72bb01f57e2c970`；versionCode 19 / versionName 1.5.17；apksigner 校验通过且签名证书 SHA-256 与 v1.5.16 一致（`b5e9eeaa…69c7`，可覆盖安装）；unzip 无 `assets/public/apk`；线上 `latest.json` 与下载 APK 的 sha256 核对一致；GitHub Release `v1.5.17-vc19` 已创建
 
 ## v1.5.16（已发版，versionCode 18）· 学习统计（热力图 + 连续天数 + 未来 7 天到期）＋ 复习提醒
 
