@@ -11,8 +11,8 @@
   "dependencies": {
     "@capacitor/android": "^9.2.0",
     "@capacitor/core": "^9.2.0",
-    "@capacitor/filesystem": "^9.2.0",
-    "@capacitor/share": "^9.2.0",
+    "@capacitor/filesystem": "^9.0.0",
+    "@capacitor/share": "^9.0.0",
     "markdown-it": "^14.1.0",
     "preact": "^10.24.0"
   },
