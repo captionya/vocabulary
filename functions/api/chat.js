@@ -1,6 +1,7 @@
 /**
  * 同域模型代理。只允许白名单服务；不记录密钥、请求内容或响应内容。
  * 前端使用 X-Access-Token 与 X-Model-Key，请求体仅接受约定字段。
+ * 白名单来源（如 Capacitor 壳的 https://localhost）走跨域时，返回对应的 CORS 头并响应预检。
  */
 const UPSTREAMS = {
   glm:'https://open.bigmodel.cn/api/paas/v4/chat/completions',
@@ -15,6 +16,15 @@ const KEY_PATTERN=/^[\x21-\x7E]{1,500}$/
 const JSON_HEADERS={'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store'}
 function fail(httpStatus,kind,raw,upstreamStatus,extraHeaders) {
   return new Response(JSON.stringify({error:{kind,status:upstreamStatus ?? httpStatus,raw:String(raw).slice(0,MAX_RAW_CHARS)}}),{status:httpStatus,headers:{...JSON_HEADERS,...extraHeaders}})
+}
+function corsHeaders(origin) {
+  return {
+    'Access-Control-Allow-Origin':origin,
+    'Access-Control-Allow-Methods':'POST, OPTIONS',
+    'Access-Control-Allow-Headers':'Content-Type, X-Access-Token, X-Model-Key',
+    'Access-Control-Max-Age':'600',
+    'Vary':'Origin',
+  }
 }
 function originAllowed(origin,allowedList) {
   let o; try{o=new URL(origin)}catch{return false}
@@ -61,23 +71,29 @@ function checkBody(body) {
   return {value,service:body.service,disableThinking:body.disable_thinking===true}
 }
 export async function onRequest({request,env}) {
-  if(request.method!=='POST') return fail(405,'server','只接受 POST 请求',405,{Allow:'POST'})
   const missing=['ACCESS_TOKEN','ALLOWED_ORIGINS'].filter((name)=>!env[name])
   if(missing.length) return fail(500,'server',`代理缺少环境变量：${missing.join('、')}`)
   const origin=request.headers.get('Origin')||''
   const allowed=String(env.ALLOWED_ORIGINS).split(',').map((s)=>s.trim()).filter(Boolean)
-  if(!origin||!originAllowed(origin,allowed)) return fail(403,'badOrigin',`来源 ${origin?origin.slice(0,200):'（没有 Origin 头）'} 不在白名单里`)
+  const originOk=!!origin&&originAllowed(origin,allowed)
+  if(request.method==='OPTIONS') {
+    if(!originOk) return fail(403,'badOrigin',`来源 ${origin?origin.slice(0,200):'（没有 Origin 头）'} 不在白名单里`)
+    return new Response(null,{status:204,headers:{...corsHeaders(origin),'Cache-Control':'no-store'}})
+  }
+  if(request.method!=='POST') return fail(405,'server','只接受 POST 请求',405,{Allow:'POST'})
+  if(!originOk) return fail(403,'badOrigin',`来源 ${origin?origin.slice(0,200):'（没有 Origin 头）'} 不在白名单里`)
+  const cors=corsHeaders(origin)
   const token=request.headers.get('X-Access-Token')||''
-  if(!token||!(await tokenMatches(token,String(env.ACCESS_TOKEN)))) return fail(401,'badToken','访问口令不对，或没有提供')
+  if(!token||!(await tokenMatches(token,String(env.ACCESS_TOKEN)))) return fail(401,'badToken','访问口令不对，或没有提供',undefined,cors)
   const key=(request.headers.get('X-Model-Key')||'').trim()
-  if(!KEY_PATTERN.test(key)) return fail(400,'badKey','缺少模型密钥，或其中含有不能放进请求头的字符')
+  if(!KEY_PATTERN.test(key)) return fail(400,'badKey','缺少模型密钥，或其中含有不能放进请求头的字符',undefined,cors)
   const declared=Number(request.headers.get('Content-Length'))
-  if(declared>MAX_BODY_BYTES) return fail(400,'badKey',`请求体超过 ${MAX_BODY_BYTES/1024}KB 上限`)
+  if(declared>MAX_BODY_BYTES) return fail(400,'badKey',`请求体超过 ${MAX_BODY_BYTES/1024}KB 上限`,undefined,cors)
   const raw=await request.text()
-  if(new TextEncoder().encode(raw).length>MAX_BODY_BYTES) return fail(400,'badKey',`请求体超过 ${MAX_BODY_BYTES/1024}KB 上限`)
-  let parsed; try{parsed=JSON.parse(raw)}catch{return fail(400,'badKey','请求体不是有效的 JSON')}
+  if(new TextEncoder().encode(raw).length>MAX_BODY_BYTES) return fail(400,'badKey',`请求体超过 ${MAX_BODY_BYTES/1024}KB 上限`,undefined,cors)
+  let parsed; try{parsed=JSON.parse(raw)}catch{return fail(400,'badKey','请求体不是有效的 JSON',undefined,cors)}
   const checked=checkBody(parsed)
-  if(checked.problem) return fail(400,'badKey',checked.problem)
+  if(checked.problem) return fail(400,'badKey',checked.problem,undefined,cors)
   const payload={...checked.value}
   if(checked.disableThinking) {
     if(checked.service==='gemini') payload.reasoning_effort='minimal'
@@ -86,12 +102,12 @@ export async function onRequest({request,env}) {
   let upstream
   try {
     upstream=await fetch(UPSTREAMS[checked.service],{method:'POST',headers:{'Content-Type':'application/json',Authorization:`Bearer ${key}`},body:JSON.stringify(payload)})
-  } catch(e) { return fail(502,'server',`代理连不上上游服务：${e?.message||String(e)}`) }
+  } catch(e) { return fail(502,'server',`代理连不上上游服务：${e?.message||String(e)}`,undefined,cors) }
   if(!upstream.ok) {
     const text=(await upstream.text().catch(()=>'')).split(key).join('***')
-    if(upstream.status===429) return fail(429,'rateLimit',text,upstream.status)
-    if(upstream.status>=500) return fail(502,'server',text,upstream.status)
-    return fail(400,'badKey',text,upstream.status)
+    if(upstream.status===429) return fail(429,'rateLimit',text,upstream.status,cors)
+    if(upstream.status>=500) return fail(502,'server',text,upstream.status,cors)
+    return fail(400,'badKey',text,upstream.status,cors)
   }
-  return new Response(upstream.body,{status:200,headers:{'Content-Type':upstream.headers.get('Content-Type')||'application/json','Cache-Control':'no-store'}})
+  return new Response(upstream.body,{status:200,headers:{'Content-Type':upstream.headers.get('Content-Type')||'application/json','Cache-Control':'no-store',...cors}})
 }
