@@ -1,7 +1,7 @@
 {
-  "versionCode": 17,
-  "versionName": "1.5.15",
+  "versionCode": 18,
+  "versionName": "1.5.16",
   "apkUrl": "https://vocabulary-a97.pages.dev/apk/vocabulary.apk",
-  "sha256": "8d7792913e9b70b104544cc18a1267b654b1dc96580871b90606a19229563ce4",
-  "notes": "新增 FSRS 复习调度：设置里可在「经典阶梯」和「FSRS」之间切换；FSRS 支持忘记 / 模糊 / 认识 / 简单四键与目标记忆率。"
+  "sha256": "a6a2418926541b00cd28389a0d78666699a3df03fb994c814461f188bf50b703",
+  "notes": "新增学习统计与复习提醒：设置页可查看 20 周复习热力图、连续天数与未来 7 天到期预测；安卓安装包可开启每天一次的本地复习提醒。"
 }

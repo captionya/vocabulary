@@ -8,6 +8,16 @@
 
 视觉层修复，未碰契约，数据库仍为 v2。
 
+## v1.5.16（已发版，versionCode 18）· 学习统计（热力图 + 连续天数 + 未来 7 天到期）＋ 复习提醒
+
+**碰的层**：前端（新增 `src/schedule.js`、`src/stats.js`、`src/Stats.jsx`、`src/stats.css`、`src/reminder.js`、`src/ReminderSettings.jsx`；改 `src/storage.js`、`src/ReviewSettings.jsx`、`src/App.jsx`、`src/strings.js`、`src/Icons.jsx`、`src/tokens.css`、`src/settings.css`）＋依赖（`package.json` / `package-lock.json` 新增 `@capacitor/local-notifications@9.0.1`）＋安卓壳（Capacitor 同步自动接入本地通知插件）＋文档（`docs/SPEC.md`、`docs/DESIGN.md`、`docs/RULES.md`、`docs/CHANGELOG.md`）＋发版（`android/app/build.gradle`、`public/apk/vocabulary.apk`、`public/apk/latest.json`）；数据库版本仍为 2
+**改了什么**：
+- 设置页「复习」分组新增「学习统计」：全屏统计页（四张概览卡 + 20 周热力图 + 未来 7 天到期预测），入口只在设置页，不动抽屉。
+- 设置页「复习」分组新增「复习提醒」：安卓安装包可开关并选择提醒时间（默认 20:00），仅在有到期词的日期发当天一次本地通知，未来 14 天预排，点通知直接进复习页；网页版仅说明。
+- 新增依赖 `@capacitor/local-notifications@9.0.1`；版本 1.5.16 / versionCode 18，APK 重新打包发布。
+**为什么**：给复习提供可视化反馈和到期预测，并在当天有词到期时提醒一次，降低漏复习。
+**基线**：待 APK 构建后回填（APK 字节数、sha256、aapt2、apksigner、unzip、三主题截图、线上核对）
+
 ## v1.5.15（已发版，versionCode 17）· FSRS 双轨复习调度（经典阶梯 / FSRS 四键 + 目标记忆率）
 
 **碰的层**：前端调度与界面（新增 `src/fsrs.js`、`src/ReviewSettings.jsx`；改 `src/Review.jsx`、`src/Records.jsx`、`src/review.js`、`src/storage.js`、`src/Settings.jsx`、`src/strings.js`、`src/Icons.jsx`、`src/tokens.css`、`src/settings.css`、`src/review.css`）＋依赖（`package.json` / `package-lock.json` 新增 `ts-fsrs@5.4.2`）＋文档（`docs/SPEC.md`、`docs/DESIGN.md`、`docs/RULES.md`、`docs/CHANGELOG.md`）＋发版（`android/app/build.gradle`、`public/apk/vocabulary.apk`、`public/apk/latest.json`）；数据库版本仍为 2

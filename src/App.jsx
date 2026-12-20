@@ -9,6 +9,7 @@ import { Review } from './Review.jsx'
 import { Books } from './Books.jsx'
 import { PREF_DEFAULTS, loadPrefs, savePref } from './prefs.js'
 import { BackIcon, CheckIcon } from './Icons.jsx'
+import { listenReminderTap, syncReviewReminders } from './reminder.js'
 import './backup.css'
 import './drawer.css'
 
@@ -182,6 +183,7 @@ export function App() {
   async function refreshReviewDue() {
     try { setReviewDue((await getEntriesDue(todayLocal(), activeBookId ? { bookId: activeBookId } : {})).length) }
     catch (_) { setReviewDue(0) }
+    syncReviewReminders().catch(() => {})
   }
 
   useEffect(() => {
@@ -199,6 +201,22 @@ export function App() {
     document.addEventListener('visibilitychange', onVisible)
     return () => {
       document.removeEventListener('visibilitychange', onVisible)
+    }
+  }, [])
+
+  useEffect(() => {
+    let alive = true
+    let dispose = null
+    listenReminderTap(() => {
+      setSettingsOpen(false)
+      setReviewOpen(true)
+    }).then((off) => {
+      if (alive) dispose = off
+      else if (off) off()
+    }).catch(() => {})
+    return () => {
+      alive = false
+      if (dispose) dispose()
     }
   }, [])
 

@@ -293,3 +293,25 @@ export function ReviewIcon({ size = 18 }) {
     </svg>
   )
 }
+
+export function BellIcon({ size = 18 }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M6 9.5a6 6 0 0 1 12 0c0 4 1.6 5.5 2.2 6.2H3.8C4.4 15 6 13.5 6 9.5z" />
+      <path d="M9.8 19a2.3 2.3 0 0 0 4.4 0" />
+    </svg>
+  )
+}
+
+export function StatsIcon({ size = 18 }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M4 19.5h16" />
+      <path d="M7.5 19.5v-6" />
+      <path d="M12 19.5V7.5" />
+      <path d="M16.5 19.5v-9" />
+    </svg>
+  )
+}

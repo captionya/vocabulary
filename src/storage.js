@@ -2,6 +2,8 @@
  * IndexedDB 统一存储层。所有数据读写只能经过本模块。
  * V2：条目统一为单词/词组；AI 对话与背面分开保存。
  */
+import { effectiveDueOf } from './schedule.js'
+
 const DB_NAME = 'english-vocab'
 export const DB_VERSION = 2
 
@@ -150,8 +152,8 @@ export async function getEntriesDue(today, { bookId } = {}) {
     return rows.filter((e) => {
       if (e.status !== 'explained') return false
       if (bookId !== undefined && e.bookId !== bookId) return false
-      if (e.fsrs && typeof e.fsrs.due === 'string') return e.fsrs.due <= today
-      return Boolean(e.review && !e.review.graduated && e.review.nextDue && e.review.nextDue <= today)
+      const due = effectiveDueOf(e, 'fsrs')
+      return Boolean(due && due <= today)
     })
   }
   return runTransaction(['entries'], 'readonly', async (tx) => {
@@ -218,6 +220,9 @@ export function getReviewLogs(entryId) {
     const rows = await idbRequest(tx.objectStore('reviewLog').index('entryId').getAll(entryId))
     return rows.sort((a,b) => a.time-b.time)
   })
+}
+export function getAllReviewLogs() {
+  return runTransaction(['reviewLog'], 'readonly', (tx) => idbRequest(tx.objectStore('reviewLog').getAll()))
 }
 export function putBook(book) {
   const record = { ...book, id: book.id || newId(), createdAt: book.createdAt || Date.now() }

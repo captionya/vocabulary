@@ -141,6 +141,28 @@
   /* 确认框宽度、错误详情的最大高度 */
   --dialog-w: min(86vw, 360px);
   --detail-max-h: 30vh;
+
+  /* 学习统计：热力色阶由主色与纸底混出，浅色 / 深色 / 素笺自动适配 */
+  --heat-0: color-mix(in srgb, var(--color-text) 7%, transparent);
+  --heat-1: color-mix(in srgb, var(--color-primary) 22%, var(--color-bg));
+  --heat-2: color-mix(in srgb, var(--color-primary) 42%, var(--color-bg));
+  --heat-3: color-mix(in srgb, var(--color-primary) 64%, var(--color-bg));
+  --heat-4: color-mix(in srgb, var(--color-primary) 88%, var(--color-bg));
+  --stats-weeks: 20;
+  --stats-weekday-w: 14px;
+  --stats-heat-gap: 3px;
+  --stats-heat-radius: 3px;
+  --stats-legend-cell: 11px;
+  --stats-bar-h: 84px;
+  --stats-bar-radius: 4px;
+  --fs-stats-micro: 10px;
+
+  /* 复习提醒开关 */
+  --reminder-toggle-w: 46px;
+  --reminder-toggle-h: 28px;
+  --reminder-toggle-pad: 2px;
+  --reminder-toggle-dot: 22px;
+  --reminder-toggle-travel: 18px;
 }
 
 :root[data-theme='dark'] {

@@ -29,7 +29,7 @@
 7. 发音走独立模块；V1 不实现发音。
 8. 错误＝一句话点明具体原因＋可展开的原始报错；不写建议。
 9. 界面文案集中在 \`strings.js\`，键名固定；允许中英混排，但同一位置只用一种语言，不混写。
-10. 技术栈固定 Vite + Preact + JSDoc；唯一允许的额外依赖是 Markdown 解析库与 ts-fsrs@5.4.2（仅用于 FSRS 复习调度），必须过滤 HTML、不执行脚本。
+10. 技术栈固定 Vite + Preact + JSDoc；唯一允许的额外依赖是 Markdown 解析库、ts-fsrs@5.4.2（仅用于 FSRS 复习调度）与 @capacitor/local-notifications@9.0.1（仅用于 Android 本地复习提醒），必须过滤 HTML、不执行脚本；不得引入图表库。
 11. 提示词：首轮只在首轮请求发一次；个人提示词每轮作为系统消息带上、不入库；两者都可为空。
 12. SPEC 不写像素和排布顺序；界面数值一律进 tokens。SPEC 里禁止"暂定"的具体数值。
 
@@ -44,6 +44,7 @@
 - books、deletions（墓碑）、settings、密钥（每服务一个 key ＋ 代理口令）。
 - 索引：entries 的下次到期日／状态／bookId；messages、reviewLog 的 entryId；deletions 的 id。
 - 去重：单词小写去首尾空格精确匹配，只追加出处，不新建卡片、不重调 AI。
+- settings 表新增 reviewReminderEnabled / reviewReminderTime 两个键；不改 entries、reviewLog 结构与数据库版本。
 
 ## 3 接口契约（本轮不改）
 
@@ -56,7 +57,7 @@
 
 - 不改数据模型、数据库版本、迁移。
 - 不改 \`ai.js\`、\`functions/api/chat.js\` 的任何行为。
-- 本单唯一例外为 ts-fsrs@5.4.2；不新增其他运行时依赖；不引入新框架。
+- 本单唯一例外为 ts-fsrs@5.4.2 与 @capacitor/local-notifications@9.0.1；不新增其他运行时依赖；不引入图表库或新框架。
 - 不删对话页顶部的备份提醒。
 - 不改复习算法、复习日志写法。
 - 不把原型里的示例词条写进代码。

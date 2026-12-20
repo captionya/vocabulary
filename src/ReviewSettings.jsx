@@ -7,7 +7,9 @@ import {
 import { Modal } from './Modal.jsx'
 import { ErrorLine } from './Dialog.jsx'
 import { toUiError } from './uiError.js'
-import { ChevronIcon, CloseIcon, ReviewIcon } from './Icons.jsx'
+import { ChevronIcon, CloseIcon, ReviewIcon, StatsIcon } from './Icons.jsx'
+import { ReminderSettings } from './ReminderSettings.jsx'
+import { Stats } from './Stats.jsx'
 
 const SCHEDULERS = [
   { id: 'classic', title: S.reviewSchedulerClassic, desc: S.reviewSchedulerClassicDesc },
@@ -21,6 +23,7 @@ export function ReviewSettings({ onChanged }) {
   const [draftRetention, setDraftRetention] = useState(FSRS_DEFAULT_RETENTION)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState(null)
+  const [statsOpen, setStatsOpen] = useState(false)
 
   useEffect(() => {
     let alive = true
@@ -69,6 +72,12 @@ export function ReviewSettings({ onChanged }) {
           <span class="row__icon" aria-hidden="true"><ReviewIcon /></span>
           <span class="row__main"><span>{S.reviewSchedulerRow}</span></span>
           <span class="row__value">{currentValue}<ChevronIcon /></span>
+        </button>
+        <ReminderSettings onChanged={onChanged} />
+        <button type="button" class="row row--tap" aria-label={S.statsRow} onClick={() => setStatsOpen(true)}>
+          <span class="row__icon" aria-hidden="true"><StatsIcon /></span>
+          <span class="row__main"><span>{S.statsRow}</span></span>
+          <span class="row__value"><ChevronIcon /></span>
         </button>
       </div>
 
@@ -133,6 +142,8 @@ export function ReviewSettings({ onChanged }) {
           </section>
         </Modal>
       )}
+
+      {statsOpen && <Stats onClose={() => setStatsOpen(false)} />}
     </>
   )
 }

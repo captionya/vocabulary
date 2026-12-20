@@ -453,3 +453,69 @@
   padding-top: var(--sp-1);
 }
 .review-scheduler__footer button { min-height: var(--icon-hit); }
+
+/* 复习提醒弹窗：开关 + 时间 */
+.dialog.review-reminder {
+  width: min(100%, var(--dialog-max-w));
+  height: auto;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-4);
+}
+.dialog.review-reminder .dialog__title { margin: 0; }
+.reminder-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-3);
+}
+.reminder-row__label {
+  font-size: var(--fs-md);
+  color: var(--color-text);
+}
+.reminder-toggle {
+  flex: none;
+  width: var(--reminder-toggle-w);
+  height: var(--reminder-toggle-h);
+  padding: var(--reminder-toggle-pad);
+  display: flex;
+  align-items: center;
+  border: 1px solid var(--color-outline);
+  border-radius: var(--radius-pill);
+  background: var(--color-surface-2);
+  transition: background-color var(--motion) var(--ease-out), border-color var(--motion) var(--ease-out);
+}
+.reminder-toggle__dot {
+  width: var(--reminder-toggle-dot);
+  height: var(--reminder-toggle-dot);
+  border-radius: 50%;
+  background: var(--color-surface);
+  box-shadow: var(--shadow-card);
+  transition: transform var(--motion) var(--ease-out), background-color var(--motion) var(--ease-out);
+}
+.reminder-toggle[aria-checked='true'] {
+  background: var(--color-primary);
+  border-color: var(--color-primary);
+}
+.reminder-toggle[aria-checked='true'] .reminder-toggle__dot {
+  transform: translateX(var(--reminder-toggle-travel));
+  background: var(--color-on-primary);
+}
+.reminder-time {
+  min-height: var(--icon-hit);
+  padding: 0 var(--sp-3);
+  border: 1px solid var(--color-outline);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+  font-size: var(--fs-md);
+  font-variant-numeric: tabular-nums;
+}
+.reminder-time:disabled { opacity: .45; }
+.reminder-hint,
+.reminder-web-note {
+  color: var(--color-text-soft);
+  font-size: var(--fs-xs);
+  line-height: 1.55;
+}

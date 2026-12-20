@@ -121,6 +121,8 @@
 - **危险操作区分**：数据组里「导出备份」用 `.row__main`（标题 + `.row__sub` 副行「上次导出 · 时间」）；「清空数据」图标与动作按钮使用克制的暖砖红 `--color-danger`（按压 `--color-danger-soft`），避免与普通动作混淆。
 - **弹窗主按钮**：全局弹窗（模型选择器、提示词编辑、确认框等）的主确认按钮统一使用实底 `--color-primary` + `--color-on-primary` + `--radius-sm`，强化主次层级。
 - **页脚**：`.settings-meta` 居中一行小字（版本 · 数据库版本 · 持久存储），不用 mono。
+- **复习提醒行与弹窗**：行尾显示状态 + `ChevronIcon`；弹窗 `.dialog.review-reminder`，开关为 `role="switch"` 的胶囊滑块（关闭 `--color-surface-2` + `--color-outline`，开启 `--color-primary` + `--color-on-primary` 圆点），时间用原生 `input[type=time]`，按钮沿用弹窗底部主次按钮。
+- **学习统计页**：全屏 `.stats-screen`（z-index 35，盖在设置页之上，返回回到设置）；四张 `.stats-card` 2×2；热力图固定 20 列×7 行，格子用 `aspect-ratio: 1`，颜色只引用 `--heat-0..4`（由 `--color-primary` 与 `--color-bg` 动态混出，三套主题自动适配）；选中日 `is-selected` 用 1.5px 文本色描边；未来 7 天预测 7 列柱状，柱高按当天最大值百分比，今天柱不透明、其余 `.72`；禁止横向滚动。
 
 ## 12 色调（浅色贴合牛皮纸 · 深色保持稳定）
 
