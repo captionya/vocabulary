@@ -130,7 +130,6 @@ export function App() {
   const [bookMenuOpen, setBookMenuOpen] = useState(false)
   const [menuScrollable, setMenuScrollable] = useState(false)
   const [menuMaxH, setMenuMaxH] = useState(220)
-  const [dragging, setDragging] = useState(false)
   const [recordsKey, setRecordsKey] = useState(0)
   /** @type {{current: {x:number,y:number,time:number} | null}} */
   const start = useRef(null)
@@ -230,7 +229,8 @@ export function App() {
       if (!draggingRef.current) {
         if (Math.abs(dx) <= 12 || Math.abs(dx) <= 1.2 * Math.abs(dy)) return
         draggingRef.current = true
-        setDragging(true)
+        // 直接加类，不走 React state：拖动全程零重渲染
+        if (trackRef.current) trackRef.current.classList.add('track--dragging')
       }
       if (event.cancelable) event.preventDefault()
       const drawerW = dragWRef.current
@@ -280,10 +280,10 @@ export function App() {
 
   /** 松手：清掉拖动时写的内联 transform，交回 .track / .track--open 的类样式，过渡由 CSS 接管 */
   function snapTrack(target) {
-    setDragging(false)
+    const el = trackRef.current
+    if (el) el.classList.remove('track--dragging')
     requestAnimationFrame(() => {
       setPane(target)
-      const el = trackRef.current
       if (el) el.style.transform = ''
     })
   }
@@ -294,9 +294,11 @@ export function App() {
     const wasDragging = draggingRef.current
     draggingRef.current = false
     if (!s || settingsOpen || reviewOpen) {
-      setDragging(false)
       const el = trackRef.current
-      if (el) el.style.transform = ''
+      if (el) {
+        el.classList.remove('track--dragging')
+        el.style.transform = ''
+      }
       return
     }
     const t = e.changedTouches[0]
@@ -312,7 +314,7 @@ export function App() {
       snapTrack(target)
       return
     }
-    setDragging(false)
+    if (trackRef.current) trackRef.current.classList.remove('track--dragging')
     if (Math.abs(dx) < SWIPE_MIN) return
     if (Math.abs(dx) < Math.abs(dy) * SWIPE_RATIO) return
     if (Date.now() - s.time > LONG_PRESS_MS) return
@@ -324,9 +326,9 @@ export function App() {
   function onTouchCancel() {
     start.current = null
     draggingRef.current = false
-    setDragging(false)
+    const el = trackRef.current
+    if (el) el.classList.remove('track--dragging')
     requestAnimationFrame(() => {
-      const el = trackRef.current
       if (el) el.style.transform = ''
     })
   }
@@ -343,7 +345,7 @@ export function App() {
     >
             <div
         ref={trackRef}
-        class={dragging ? 'track track--dragging' : pane === 1 ? 'track track--open' : 'track'}
+        class={pane === 1 ? 'track track--open' : 'track'}
       >
         {/* 第一格：对话页 */}
         <section class="pane pane--chat">

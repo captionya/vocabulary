@@ -1,7 +1,7 @@
 {
-  "versionCode": 7,
-  "versionName": "1.5.6",
+  "versionCode": 8,
+  "versionName": "1.5.7",
   "apkUrl": "https://vocabulary-a97.pages.dev/apk/vocabulary.apk",
-  "sha256": "e6d511619d79993a99b74189e278310ac291da99abb6576b2dfce63053684c7e",
-  "notes": "设置页恢复导入备份/导出备份/上次导出；对话页的导出提醒已去掉；抽屉拖动卡顿与状态栏牛皮纸色同 1.5.5。"
+  "sha256": "b5d8fdc5228c384485c9d28abac165b7f8830287c4f3b46a911c84723c28f21c",
+  "notes": "修复 1.5.6 没修好的两处：状态栏/电量栏改为跟随日/夜主题的牛皮纸色（深色 #141210），不再被 Capacitor 插件盖回品牌绿；纸纹改为预生成 PNG 贴图并去掉拖动时的整页重渲染，拉抽屉不再卡。设置页保留导出备份/导入备份/上次导出，对话页导出提醒保持移除。"
 }

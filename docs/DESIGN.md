@@ -87,8 +87,10 @@
 ## 9 安卓外壳与第一档视觉统一（50002b5 起，后续改动必须保持）
 
 - **颜色**：浅色为牛皮纸系；`--color-statusbar` 状态栏区域底色跟随主题（浅色 `#e3d2b4` 牛皮纸、深色 `#141210`），不再用品牌绿；`MainActivity` 状态栏图标随系统深浅切（浅底深图标），`theme.js` 的 `THEME_COLORS` 与 `index.html` 的 theme-color 要和 tokens 保持一致。改浅色/深色任意一套颜色时两处（`[data-theme='dark']` 与 `@media prefers-color-scheme`）同步。
-- **外壳底色**：`body` 用 `background-color` + `--paper-texture`；`.pane` / `.overlay` 必须用 `background-color: var(--color-bg); background-image: var(--pane-bg-image); background-size: var(--pane-bg-size)`。`--pane-bg-image` 里包含安全区顶部的状态栏绿条和被 `--paper-texture` 铺底的渐变，**不许改回纯 `background: var(--color-bg)`**（会弄丢安卓状态栏绿条或把绿条染色）。`.review-screen` / `.review-footer` 用 `--paper-texture`。深色模式 `--paper-texture: none`。
-- **纸纹**：`--paper-texture` 为三层内联 SVG 噪点（311/260/373 互质尺寸），颗粒浓淡只调三个 `feColorMatrix` 的 alpha 与颜色值（在 `tokens.css`）。
+- **外壳底色**：`body` 用 `background-color` + `--paper-texture`；`.pane` / `.overlay` 必须用 `background-color: var(--color-bg); background-image: var(--pane-bg-image); background-size: var(--pane-bg-size)`。`--pane-bg-image` 里包含安全区顶部的状态栏底色条（`--color-statusbar`，已不是绿条）和 `--paper-texture`，**不许改回纯 `background: var(--color-bg)`**（会弄丢安卓状态栏区域的统一点色）。`.review-screen` / `.review-footer` 用 `--paper-texture`。深色模式 `--paper-texture: none`。
+- **状态栏底色（安卓）**：Capacitor 9 的 `SystemBars` 插件在初始化和配置变化时都会执行 `DecorView.setBackgroundColor(主题 android:windowBackground)`，会覆盖 `MainActivity.applySystemBarStyle()`。所以 `AppTheme.NoActionBar` 的 `android:windowBackground` 必须指向 `@color/app_window_background`（`values/colors.xml` 浅色 `#E3D2B4`、`values-night/colors.xml` 深色 `#141210`），**不许改回 `@color/ic_launcher_background`（品牌绿只留给启动页 `AppTheme.NoActionBarLaunch` 和桌面图标）**。`MainActivity` 的 `PAPER_LIGHT/PAPER_DARK` 改色时两处同步。
+- **纸纹**：`--paper-texture` 是预生成的 128px 可平铺 PNG 噪点（细颗粒 + 纸浆斑驳 + 横向纤维，`background-size` 256px 铺底，base64 内联在 `tokens.css`），**不许改回 `feTurbulence` SVG 滤镜**——安卓 WebView 要在抽屉滑入时现场栅格化三层滤镜，会把抽屉拖动拖卡。浓淡调 PNG 的 alpha 即可。
+- **抽屉拖动**：拖动全程不触发 React state（不调用 `setDragging`/`setPane`），直接写 `trackRef.current.style.transform` 和 `classList.add('track--dragging')`，松手再 `rAF` 里 `setPane` + 清内联 transform；`.track--dragging { transition: none }` 必须保留。
 - **图标**：`src/Icons.jsx` 提供 `CloseIcon` / `BackIcon`（24 viewBox、1.6 描边、圆端）。所有弹窗关闭按钮用 `<CloseIcon />`，不得改回字符 `×`；复习页返回/关闭用 `BackIcon` / `<CloseIcon size={21} />`。操作类 SVG 描边 1.6～1.7，`＋` 与发送 2.0。
 - **字重**：只用 400 / 500；等宽字体只用 `var(--font-mono)`。
 - **圆角 / 阴影**：只用 `--radius-sm 10 / --radius 12 / --radius-card 16 / --radius-dialog 18 / --radius-pill`、`--shadow-float / --shadow-menu / --shadow-dialog / --focus-ring`。

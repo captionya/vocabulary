@@ -13,8 +13,9 @@
         <item name="windowActionBar">false</item>
         <item name="windowNoTitle">true</item>
         <item name="android:background">@null</item>
-        <!-- 状态栏/系统栏后面露出的窗口底色，和服务栏、启动页同一品牌绿 -->
-        <item name="android:windowBackground">@color/ic_launcher_background</item>
+        <!-- 状态栏/系统栏后面露出的窗口底色：日/夜跟随主题的牛皮纸色（见 values/colors.xml、values-night/colors.xml）。
+             注意不能写 @color/ic_launcher_background（品牌绿）——Capacitor SystemBars 插件每次都会拿这个属性覆盖 DecorView 背景 -->
+        <item name="android:windowBackground">@color/app_window_background</item>
         <item name="android:statusBarColor">@android:color/transparent</item>
         <!-- 默认按浅色牛皮纸底配深色图标；深色模式由 MainActivity 在运行时切回浅色图标 -->
         <item name="android:windowLightStatusBar">true</item>

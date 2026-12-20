@@ -8,6 +8,18 @@
 
 视觉层修复，未碰契约，数据库仍为 v2。
 
+## v1.5.7 · 真正修好抽屉卡顿 + 状态栏牛皮纸色（1.5.5/1.5.6 的修法没打中根因）
+
+**碰的层**：视觉（纸纹资源、安卓主题底色）＋ 行为（抽屉拖动实现）；数据库不变、无迁移
+**改了什么**：
+- 状态栏仍显绿的根因：Capacitor 9 `SystemBars.setStyle()` 每次都会用主题 `android:windowBackground` 重设 `DecorView` 背景，而 `AppTheme.NoActionBar` 里该属性一直是 `@color/ic_launcher_background`（品牌绿 #4A6B5D），把 `MainActivity` 设的牛皮纸色盖掉了。
+  - 新增 `res/values/colors.xml`（`app_window_background` #E3D2B4）与 `res/values-night/colors.xml`（#141210），`AppTheme.NoActionBar` 的 `windowBackground` 改指向它；启动页 `AppTheme.NoActionBarLaunch` 仍保留品牌绿。
+- 抽屉卡顿的根因：浅色纸纹 `--paper-texture` 是三层 `feTurbulence` SVG 滤镜，抽屉滑入视口时 WebView 现场栅格化很慢（`will-change` 救不了）。
+  - 纸纹换为预生成的 128px 可平铺 PNG 噪点（细颗粒＋纸浆斑驳＋横向纤维，按 256px 平铺，base64 内联，12KB），视觉与原来一致。
+  - 抽屉拖动去掉 `dragging` React state：拖动开始直接 `classList.add('track--dragging')`，松手/取消再移除，拖动全程零重渲染。
+- 设置页「上次导出 / 导出备份 / 导入备份」与对话页去掉导出提醒保持 1.5.6 状态不变。
+- 版本号 1.5.7 / versionCode 8（APK 重新打包发布）。
+
 ## v1.5.6 · 恢复设置页的导入导出（只保留去掉对话页导出提醒）
 
 **碰的层**：行为（设置页），数据库不变、无迁移

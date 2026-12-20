@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 窗口底色（状态栏/导航栏后面露出的底）：浅色模式用牛皮纸色，和网页 statusbar 颜色变量一致。
+         深色模式覆盖值在 values-night/colors.xml。
+         Capacitor 9 的 SystemBars 插件会用主题的 android:windowBackground 重设 DecorView 背景，
+         所以这里必须给牛皮纸色，不能再挂启动页的品牌绿。 -->
+    <color name="app_window_background">#E3D2B4</color>
+</resources>
