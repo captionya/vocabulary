@@ -16,7 +16,7 @@
 - 设置页「复习」分组新增「复习提醒」：安卓安装包可开关并选择提醒时间（默认 20:00），仅在有到期词的日期发当天一次本地通知，未来 14 天预排，点通知直接进复习页；网页版仅说明。
 - 新增依赖 `@capacitor/local-notifications@9.0.1`；版本 1.5.16 / versionCode 18，APK 重新打包发布。
 **为什么**：给复习提供可视化反馈和到期预测，并在当天有词到期时提醒一次，降低漏复习。
-**基线**：待 APK 构建后回填（APK 字节数、sha256、aapt2、apksigner、unzip、三主题截图、线上核对）
+**基线**：APK 1,607,577 字节（约 1.6MB）；sha256 `a6a2418926541b00cd28389a0d78666699a3df03fb994c814461f188bf50b703`；aapt2 显示 versionCode 18 / versionName 1.5.16，含 POST_NOTIFICATIONS 与 RECEIVE_BOOT_COMPLETED 权限；apksigner 校验通过；unzip 无 assets/public/apk；390×844 与 360×740 浅色 / 深色 / 素笺三主题截图核对通过；线上 latest.json 与下载 APK 的 sha256 核对一致
 
 ## v1.5.15（已发版，versionCode 17）· FSRS 双轨复习调度（经典阶梯 / FSRS 四键 + 目标记忆率）
 
