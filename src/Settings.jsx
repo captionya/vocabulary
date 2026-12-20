@@ -12,6 +12,7 @@ import {
 } from './backup.js'
 import { clearAllData } from './clearData.js'
 import { ConfirmDialog, ErrorLine } from './Dialog.jsx'
+import { CloseIcon } from './Icons.jsx'
 import { ModelSettings } from './ModelSettings.jsx'
 import { PromptSettings } from './PromptSettings.jsx'
 import { toUiError } from './uiError.js'
@@ -294,7 +295,7 @@ export function Settings({ onClose, prefs, onPref, onDataChanged }) {
       {pending && (
         <Modal>
           <div class="dialog">
-            <button type="button" class="dialog__close" aria-label={S.close} title={S.close} onClick={() => setPending(null)}>×</button>
+            <button type="button" class="dialog__close" aria-label={S.close} title={S.close} onClick={() => setPending(null)}><CloseIcon /></button>
             <h2 class="dialog__title">{S.importConfirmTitle}</h2>
             <div class="dialog__line">
               {fmt(S.importSummary, { added: pending.added, skipped: pending.skipped })}
@@ -338,7 +339,7 @@ export function Settings({ onClose, prefs, onPref, onDataChanged }) {
       {update && update.phase === 'latest' && (
         <Modal onClose={() => setUpdate(null)}>
           <div class="dialog">
-            <button type="button" class="dialog__close" aria-label={S.close} title={S.close} onClick={() => setUpdate(null)}>×</button>
+            <button type="button" class="dialog__close" aria-label={S.close} title={S.close} onClick={() => setUpdate(null)}><CloseIcon /></button>
             <h2 class="dialog__title">{S.updateLatestTitle}</h2>
             <div class="dialog__line">
               {fmt(S.updateLatestLine, { version: update.current.versionName || update.current.versionCode })}
@@ -353,7 +354,7 @@ export function Settings({ onClose, prefs, onPref, onDataChanged }) {
       {update && update.phase === 'available' && (
         <Modal onClose={() => setUpdate(null)}>
           <div class="dialog">
-            <button type="button" class="dialog__close" aria-label={S.close} title={S.close} onClick={() => setUpdate(null)}>×</button>
+            <button type="button" class="dialog__close" aria-label={S.close} title={S.close} onClick={() => setUpdate(null)}><CloseIcon /></button>
             <h2 class="dialog__title">
               {fmt(S.updateFoundTitle, { version: update.latest.versionName || update.latest.versionCode })}
             </h2>
@@ -409,7 +410,7 @@ export function Settings({ onClose, prefs, onPref, onDataChanged }) {
       {update && update.phase === 'failed' && (
         <Modal onClose={() => setUpdate(null)}>
           <div class="dialog">
-            <button type="button" class="dialog__close" aria-label={S.close} title={S.close} onClick={() => setUpdate(null)}>×</button>
+            <button type="button" class="dialog__close" aria-label={S.close} title={S.close} onClick={() => setUpdate(null)}><CloseIcon /></button>
             <h2 class="dialog__title">{update.title}</h2>
             <div class="dialog__line">{update.message}</div>
             <div class="dialog__actions">

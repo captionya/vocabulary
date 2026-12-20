@@ -2,6 +2,7 @@ import { useEffect, useState } from 'preact/hooks'
 import { S, fmt } from './strings.js'
 import { deleteBook, getAllEntries, getBooks, getMessages, getReviewLogs, releaseBookEntries, putBook } from './storage.js'
 import { Modal } from './Modal.jsx'
+import { CloseIcon } from './Icons.jsx'
 import './books.css'
 
 export function Books({ onClose, onOpenBook, onChanged, onDeleted }) {
@@ -114,7 +115,7 @@ export function Books({ onClose, onOpenBook, onChanged, onDeleted }) {
       {target && (
         <Modal onClose={closeDialog}>
           <section class="dialog" role="dialog" aria-modal="true">
-            <button type="button" class="dialog__close" aria-label={S.close} title={S.close} onClick={closeDialog}>×</button>
+            <button type="button" class="dialog__close" aria-label={S.close} title={S.close} onClick={closeDialog}><CloseIcon /></button>
             <h2 class="dialog__title">
               {target.action === 'release' ? S.bookReleaseTitle : S.bookDeleteTitle}
             </h2>

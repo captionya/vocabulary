@@ -1,26 +1,45 @@
 :root {
   color-scheme: light dark;
 
-  /* 颜色：一个主色加中性色 */
-  --color-bg: #efe7d3;
-  --color-surface: #f6f1e3;
-  --color-surface-2: #fbf8ef;
-  --color-press: #e7dec8;
-  --color-text: #2c2925;
-  --color-text-soft: #6a6257;
-  --color-line: rgba(223, 214, 193, 0.55);
-  --color-primary-soft: #ece9db;
-  --color-outline: #dfd6c1;
-  --color-primary: #4a6b5d;
-  --color-on-primary: #ffffff;
-  --color-scrim: rgba(0, 0, 0, 0.26);
+  /* 颜色：牛皮纸浅色系（暖褐纸底 + 墨色文字 + 深苔绿主色） */
+  --color-bg: #e3d2b4;
+  --color-surface: #ede0c6;
+  --color-surface-2: #f4ead4;
+  --color-press: #d5c19e;
+  --color-text: #29221b;
+  --color-text-soft: #5c5042;
+  --color-line: rgba(179, 155, 118, 0.50);
+  --color-primary-soft: #d5d9cb;
+  --color-outline: #c8b38f;
+  --color-primary: #3b594b;
+  --color-on-primary: #f6f0e3;
+  --color-scrim: rgba(38, 28, 16, 0.30);
   /* 状态栏底色：和启动页、应用图标同一品牌绿（浅色/深色主题都不变） */
   --color-statusbar: #4a6b5d;
+
+  /* 牛皮纸肌理：三层互质尺寸的无缝噪点（颗粒 + 纸浆斑驳 + 细微横向纤维），无固定重复笔画 */
+  --paper-texture:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='311' height='311' viewBox='0 0 311 311'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.09 0.68' numOctaves='2' seed='29' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='0 0 0 0 0.36  0 0 0 0 0.25  0 0 0 0 0.13  0 0 0 0.042 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23f)'/%3E%3C/svg%3E"),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260' viewBox='0 0 260 260'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='0 0 0 0 0.34  0 0 0 0 0.24  0 0 0 0 0.12  0 0 0 0.062 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E"),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='373' height='373' viewBox='0 0 373 373'%3E%3Cfilter id='p'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.032 0.048' numOctaves='3' seed='13' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='0 0 0 0 0.40  0 0 0 0 0.27  0 0 0 0 0.13  0 0 0 0.058 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23p)'/%3E%3C/svg%3E");
+  --paper-texture-size: 311px 311px, 260px 260px, 373px 373px;
+
+  /* 外壳底色：安全区顶部保留品牌绿条（承接安卓状态栏），其余区域透出牛皮纸肌理 */
+  --pane-bg-image:
+    linear-gradient(
+      to bottom,
+      var(--color-statusbar) 0,
+      var(--color-statusbar) env(safe-area-inset-top),
+      transparent env(safe-area-inset-top)
+    ),
+    var(--paper-texture);
+  --pane-bg-size: 100% 100%, var(--paper-texture-size);
 
   /* 字体：系统字体栈，不依赖外部字体 */
   --font-sans: system-ui, -apple-system, 'PingFang SC', 'Noto Sans SC',
     'Microsoft YaHei', sans-serif;
   --font-serif: ui-serif, 'New York', Georgia, 'Songti SC', 'Noto Serif SC', serif;
+  --font-mono: ui-monospace, Menlo, Consolas, monospace;
 
   /* 字号 */
   --fs-xs: 12px;
@@ -40,42 +59,52 @@
   --sp-7: 28px;
   --sp-8: 32px;
 
+  /* 圆角：统一收拢为 4 档 + 胶囊 */
+  --radius-sm: 10px;
+  --radius: 12px;
+  --radius-card: 16px;
+  --radius-dialog: 18px;
+  --radius-pill: 999px;
+  --nav-radius: var(--radius-sm);
+  --row-radius: var(--radius-sm);
+  --composer-radius: 24px;
+
+  /* 尺寸 */
   --drawer-header-h: 56px;
   --drawer-pad-x: 8px;
   --drawer-brand-pad: 16px;
   --search-h: 38px;
   --nav-h: 40px;
-  --nav-radius: 10px;
-  --row-radius: 10px;
   --row-more: 36px;
-  --radius-card: 14px;
-  --radius-pill: 999px;
   --fs-brand: 21px;
   --fs-nav: 15px;
   --fs-row-word: 16px;
   --fs-row-note: 12.5px;
   --fs-empty: 19px;
   --fs-input: 16px;
-  --composer-radius: 24px;
   --send-size: 36px;
   --down-size: 34px;
   --btn-sm-h: 30px;
   --field-min-h: 104px;
   --list-empty-min-h: 130px;
   --dialog-max-w: 392px;
-  --shadow-float: 0 2px 10px rgba(0, 0, 0, 0.08);
   --empty-offset-y: 14vh;
   --down-pulse-duration: 1.8s;
 
+  /* 阴影：轻纸感、暖褐基调 */
+  --shadow-float: 0 2px 10px rgba(38, 28, 16, 0.10);
+  --shadow-menu: 0 6px 20px rgba(38, 28, 16, 0.13);
+  --shadow-dialog: 0 12px 36px rgba(38, 28, 16, 0.16);
+  --focus-ring: 0 0 0 3px color-mix(in srgb, var(--color-primary) 16%, transparent);
+
   /* 其他 */
-  --radius: 12px;
   --header-h: 48px;
   --icon-hit: 44px;
   --badge-size: 16px;
   --motion: 240ms;
   --ease-out: cubic-bezier(.22,.61,.36,1);
 
-  /* 第二格（抽屉）拉出来的宽度：屏幕的 80%，平板上最宽 420px */
+  /* 第二格（抽屉）拉出来的宽度：屏幕的 82%，平板上最宽 400px */
   --drawer-w: min(82vw, 400px);
 
   /* 确认框宽度、错误详情的最大高度 */
@@ -84,7 +113,7 @@
 }
 
 @supports (color: color-mix(in srgb, white 50%, transparent)) {
-  :root { --color-line: color-mix(in srgb, #dfd6c1 55%, transparent); }
+  :root { --color-line: color-mix(in srgb, #b39b76 50%, transparent); }
 }
 
 :root[data-theme='dark'] {
@@ -101,6 +130,10 @@
   --color-primary: #89b09e;
   --color-on-primary: #102019;
   --color-scrim: rgba(0, 0, 0, 0.45);
+  --paper-texture: none;
+  --shadow-float: 0 2px 10px rgba(0, 0, 0, 0.30);
+  --shadow-menu: 0 8px 24px rgba(0, 0, 0, 0.38);
+  --shadow-dialog: 0 14px 40px rgba(0, 0, 0, 0.44);
 }
 
 @media (prefers-color-scheme: dark) {
@@ -118,11 +151,17 @@
     --color-primary: #89b09e;
     --color-on-primary: #102019;
     --color-scrim: rgba(0, 0, 0, 0.45);
+    --paper-texture: none;
+    --shadow-float: 0 2px 10px rgba(0, 0, 0, 0.30);
+    --shadow-menu: 0 8px 24px rgba(0, 0, 0, 0.38);
+    --shadow-dialog: 0 14px 40px rgba(0, 0, 0, 0.44);
   }
 }
+
 :root[data-theme='light'] {
   color-scheme: light;
 }
+
 @media (prefers-reduced-motion: reduce) {
   :root {
     --motion: 0ms;

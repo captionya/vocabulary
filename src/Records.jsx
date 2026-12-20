@@ -4,6 +4,7 @@ import { getAllEntries, getEntry, getMessages, getReviewLogs, putEntry } from '.
 import { isRunning, removeEntry, subscribe } from './entries.js'
 import { resetReviewProgress } from './review.js'
 import { Modal } from './Modal.jsx'
+import { CloseIcon } from './Icons.jsx'
 import './records.css'
 
 function statusLabel(status) {
@@ -159,7 +160,7 @@ export function Records({ onOpenEntry, activeBookId = null, onDueChanged, refres
       {target && dialogStep > 0 && (
         <Modal onClose={closeDelete}>
           <section class="dialog records-delete-dialog" role="dialog" aria-modal="true" aria-labelledby="records-delete-title">
-            <button type="button" class="dialog__close" aria-label={S.close} title={S.close} onClick={closeDelete}>×</button>
+            <button type="button" class="dialog__close" aria-label={S.close} title={S.close} onClick={closeDelete}><CloseIcon /></button>
             <h2 class="dialog__title" id="records-delete-title">
               {dialogStep === 1 ? S.deleteTitle : S.deleteAgainTitle}
             </h2>

@@ -9,6 +9,7 @@ import { getBooks, getEntry, getEntriesDue, todayLocal } from './storage.js'
 import { Review } from './Review.jsx'
 import { Books } from './Books.jsx'
 import { PREF_DEFAULTS, loadPrefs, savePref } from './prefs.js'
+import { BackIcon } from './Icons.jsx'
 import './backup.css'
 import './drawer.css'
 
@@ -384,10 +385,7 @@ export function App() {
                   if (recordsView === 'shelf') setRecordsView('records')
                   else { setActiveBookId(null); setRecordsView('shelf') }
                 }}>
-                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                  stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <path d="M14.5 5.5 8 12l6.5 6.5" />
-                </svg>
+                <BackIcon />
               </button>
               <span class="drawer-head__title">
                 {recordsView === 'shelf' ? S.booksTitle : activeBook?.name}

@@ -8,6 +8,16 @@
 
 视觉层修复，未碰契约，数据库仍为 v2。
 
+## 未发布 · 第一档视觉统一（牛皮纸浅色配色、纸纹肌理、图标与圆角收拢）
+
+**碰的层**：视觉（tokens 与样式）＋ JSX 里的图标；未改数据库结构、数据逻辑、原生壳与版本号
+**改了什么**：
+- 浅色配色改为牛皮纸系：纸底 #e3d2b4、卡片 #ede0c6、高亮页 #f4ead4、按压 #d5c19e、主色深苔绿 #3b594b、文字 #29221b / #5c5042；index.html 与 manifest 的 theme/bg 同步。
+- 新增纯 SVG 无缝纸纹 `--paper-texture`（三层互质尺寸噪点），铺在 body、.pane、.overlay、.review-screen、.review-footer；外壳用 `--pane-bg-image` 保留安全区顶部品牌绿条，绿色条不被纸纹着色；深色模式纸纹为 none。
+- 圆角收拢为 --radius-sm/--radius/--radius-card/--radius-dialog/--radius-pill；阴影暖化减重为 --shadow-menu/--shadow-dialog；等宽字体统一为 --font-mono；粗体 600/650 收回 500。
+- 新增 Icons.jsx（CloseIcon / BackIcon），替换全部弹窗关闭符“×”（含更新弹窗三处）与复习页 CSS 伪元素图标；复习选中对勾由 #fff 改为 var(--color-on-primary)。
+- 抽屉搜索框与书架新建输入框保持 44px 触控高度（未采纳副本里把 min-height 44 删成 38 的改动）。
+
 ## v1.5.3 · 输入框即时清空、默认英文回复
 
 **碰的层**：行为（前端），不改数据库结构、不迁移

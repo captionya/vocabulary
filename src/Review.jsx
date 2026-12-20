@@ -4,6 +4,7 @@ import { getAllEntries, getBooks, getEntriesDue, newId, todayLocal } from './sto
 import { recordDueAnswer, recordFreeAnswer, resetReviewProgress } from './review.js'
 import { toUiError } from './uiError.js'
 import { S, fmt } from './strings.js'
+import { BackIcon, CloseIcon } from './Icons.jsx'
 import './review.css'
 
 const RECHECK_GAP = 7
@@ -192,11 +193,11 @@ export function Review({ dueCount, currentBookId = null, onClose, onOpenChat, on
       <div class="review-header">
         {phase === 'scope' ? (
           <button type="button" class="review-back" aria-label={S.reviewBack} onClick={() => setPhase('intro')}>
-            <span class="review-back__arrow" />
+            <BackIcon />
           </button>
         ) : (
           <button type="button" class="review-close" aria-label={S.reviewExit} onClick={onClose}>
-            <span class="review-close__x" />
+            <CloseIcon size={21} />
           </button>
         )}
         {phase !== 'intro' && phase !== 'scope' && phase !== 'finish' ? (

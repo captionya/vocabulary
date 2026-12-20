@@ -84,7 +84,7 @@
 .model-card__name {
   overflow: hidden;
   color: var(--color-text-soft);
-  font-family: ui-monospace, Menlo, Consolas, monospace;
+  font-family: var(--font-mono);
   font-size: var(--fs-xs);
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -138,6 +138,6 @@
   margin-top: var(--sp-6);
   opacity: 0.75;
   color: var(--color-text-soft);
-  font-family: ui-monospace, Menlo, Consolas, monospace;
+  font-family: var(--font-mono);
   font-size: var(--fs-xs);
 }
