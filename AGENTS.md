@@ -36,5 +36,5 @@
 
 ## 构建环境备注（只有要打包 APK 时才用）
 
-- `npx cap sync android` 需要 **Node ≥ 24**（本机 `/usr/local/bin/node` 是 v26；终端默认 PATH 可能先命中 v22，构建前 `PATH="/usr/local/bin:$PATH"`）。
+- 安卓同步用 `npm run sync:android`（不要裸跑 `npx cap sync android`，会把网站托管用的 `dist/apk/*.apk` 打进 APK，每版白涨约 1.25MB），它需要 **Node ≥ 24**（本机 `/usr/local/bin/node` 是 v26；终端默认 PATH 可能先命中 v22，构建前 `PATH="/usr/local/bin:$PATH"`）。
 - 按 `docs/APK-BUILD.md` 设置 `ANDROID_HOME="$HOME/Library/Android/sdk"`、`JAVA_HOME="/Applications/Android Studio.app/Contents/JBR/Contents/Home"`，然后 `cd android && ./gradlew assembleRelease`。

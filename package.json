@@ -1,11 +1,12 @@
 {
   "name": "english-tool",
   "private": true,
-  "version": "1.5.12",
+  "version": "1.5.13",
   "type": "module",
   "scripts": {
     "dev": "vite",
     "build": "vite build",
+    "sync:android": "cap sync android && node scripts/sync-android.mjs",
     "preview": "vite preview"
   },
   "dependencies": {

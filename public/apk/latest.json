@@ -1,7 +1,7 @@
 {
-  "versionCode": 14,
-  "versionName": "1.5.12",
+  "versionCode": 15,
+  "versionName": "1.5.13",
   "apkUrl": "https://vocabulary-a97.pages.dev/apk/vocabulary.apk",
-  "sha256": "7afb60c68c266f16e5a42d022eb8588dd12486c86884a02c39ee809b93276e46",
-  "notes": "词条栏右侧「≡」按书筛选菜单重做：更窄贴按钮展开、当前书目打勾高亮、打开书架带图标与分隔线、长列表只露整项并底部渐隐。"
+  "sha256": "64e8054b3525816fba2710f90a0ad7432872d5139ea5a616d2ff5aaeaf87c12d",
+  "notes": "修复安装包装包问题：前几版误把上一版 APK 一起打进自己，体积一路从 1.3MB 涨到 12MB；现在瘦身回约 1.5MB，功能与上一版一致。"
 }

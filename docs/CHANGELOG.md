@@ -8,6 +8,16 @@
 
 视觉层修复，未碰契约，数据库仍为 v2。
 
+## v1.5.13（已发版，versionCode 15）· 修复 APK 把上一版安装包打进自己（12MB → 约 1.3MB）
+
+**碰的层**：构建脚本与文档（新增 `scripts/sync-android.mjs`、`package.json` 增加 `sync:android`、`docs/APK-BUILD.md`、`AGENTS.md`）；未碰网页业务代码、数据库结构、复习逻辑、`ai.js`、`functions/`、主题色
+**改了什么**：
+- 根因：`public/apk/vocabulary.apk` 是给网站托管、供应用内更新下载的安装包；`vite build` 会把它随 `public/` 拷进 `dist/apk/`，而 `npx cap sync android` 又把整个 `dist/` 拷进 `android/app/src/main/assets/public/`，于是每一版 APK 都背着一份上一版 APK（上一版里又套着上上版），体积每发一版涨约 1.25MB：1.5.2 约 1.26MB → 1.5.6 4.10MB → 1.5.9 8.82MB → 1.5.12 12.58MB。
+- 新增 `scripts/sync-android.mjs`：`cap sync` 后删除 `android/app/src/main/assets/public/apk/`；`package.json` 增加 `npm run sync:android = cap sync android && node scripts/sync-android.mjs`；`docs/APK-BUILD.md` 与 `AGENTS.md` 改为必须走 `npm run sync:android` 并写明原因。
+- 版本 1.5.13 / versionCode 15，APK 重新打包发布（不再内嵌 `assets/public/apk/`，体积回到约 1.3MB）。
+**为什么**：用户问 APK 为什么从最初 1M 涨到 12M。
+**基线**：`unzip -l` 确认新 APK 没有 `assets/public/apk/` 条目、顶层最大项为 `classes.dex`；`aapt2` 显示 versionCode 15 / versionName 1.5.13，签名校验通过，线上 sha256 核对一致。
+
 ## v1.5.12（已发版，versionCode 14）· 词条栏右侧「≡」按书筛选菜单重做
 
 **碰的层**：视觉（`src/records.css` `.records-bar__menu*`、`src/Icons.jsx` 新增 `CheckIcon`、`src/App.jsx` 筛选菜单结构与限高计算）；未碰数据库结构、复习逻辑、`ai.js`、`functions/`、主题色

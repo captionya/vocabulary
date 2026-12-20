@@ -21,11 +21,13 @@ export PATH="$JAVA_HOME/bin:$ANDROID_HOME/platform-tools:$PATH"
 
 npm install
 VITE_PROXY_URL="https://vocabulary-a97.pages.dev/api/chat" npm run build
-npx cap sync android
+npm run sync:android
 
 cd android
 ./gradlew assembleRelease
 ```
+
+> **不要直接跑 `npx cap sync android`**：`vite build` 会把 `public/`（含托管用的 `public/apk/vocabulary.apk`）原样拷进 `dist/`，裸 `cap sync` 会把它再拷进 `android/app/src/main/assets/public/apk/`——等于把上一版整包打进新 APK 里，每发一版体积涨约 1.25MB（1.5.4～1.5.12 就这么从 1.3MB 涨到了 12MB）。`npm run sync:android` = `cap sync android` + `node scripts/sync-android.mjs`，同步完会删掉安卓资源里的 `apk/`；安装包只由网站托管给「应用内更新」下载。正常体积约 1.3MB，打完可用 `unzip -l ... | grep assets/public/apk` 确认为空。
 
 产物路径：
 
