@@ -4,7 +4,7 @@ import { getAllEntries, getEntry, getMessages, getReviewLogs, putEntry } from '.
 import { isRunning, removeEntry, subscribe } from './entries.js'
 import { resetReviewProgress } from './review.js'
 import { Modal } from './Modal.jsx'
-import { CloseIcon } from './Icons.jsx'
+import { CloseIcon, MoreIcon } from './Icons.jsx'
 import './records.css'
 
 function statusLabel(status) {
@@ -25,8 +25,7 @@ function searchableText(entry) {
 }
 
 function preview(entry) {
-  if (entry.status === 'pending') return S.recordPending
-  if (entry.status === 'failed') return S.recordFailed
+  if (entry.status !== 'explained') return S.recordPreviewEmpty
   const value = String(entry.back || '').replace(/[#>*_`~\[\]()]/g, ' ').replace(/\s+/g, ' ').trim()
   const firstSentence = value.match(/^.*?[.!?](?=\s|$)|^.*?[。！？]/u)
   return firstSentence ? firstSentence[0].trim() : value || S.recordExplained
@@ -135,7 +134,7 @@ export function Records({ onOpenEntry, activeBookId = null, onDueChanged, refres
               </button>
               <div class="message__menu-wrap">
                 <button type="button" class="icon-btn record-row__more" aria-label={S.morePlus} title={S.morePlus}
-                  aria-expanded={menuId === entry.id} onClick={() => setMenuId(menuId === entry.id ? null : entry.id)}>⋯</button>
+                  aria-expanded={menuId === entry.id} onClick={() => setMenuId(menuId === entry.id ? null : entry.id)}><MoreIcon /></button>
                 {menuId === entry.id && (
                   <>
                     <button type="button" class="message__menu-dismiss" aria-label={S.close} onClick={() => setMenuId(null)} />

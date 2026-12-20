@@ -42,7 +42,6 @@ export function ModelPicker({ selectedId, onSelect, onClose, applyDefault = fals
   return <Modal onClose={onClose}>
     <section class="dialog model-picker" role="dialog" aria-modal="true" aria-labelledby="model-picker-title">
       <button type="button" class="dialog__close" aria-label={S.close} title={S.close} onClick={onClose}><CloseIcon /></button>
-      <div class="model-picker__eyebrow">{S.modelSettingsEyebrow}</div>
       <h2 class="dialog__title" id="model-picker-title">{S.modelPickerTitle}</h2>
       <div class="model-picker__services">
         {SERVICES.map(s=><button type="button" key={s.id} class={id===s.id?'model-picker__service is-active':'model-picker__service'} aria-pressed={id===s.id} onClick={()=>{setId(s.id);setTest(null);setError(null)}}>{s.name}</button>)}

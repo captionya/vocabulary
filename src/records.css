@@ -43,7 +43,6 @@
   white-space: nowrap;
 }
 .record-row__status { flex: none; color: var(--color-text-soft); font-size: var(--fs-xs); }
-.record-row__status--explained { color: var(--color-primary); }
 .record-row__preview {
   overflow: hidden;
   color: var(--color-text-soft);
@@ -58,6 +57,7 @@
   height: var(--row-more);
   min-width: var(--icon-hit);
   min-height: var(--icon-hit);
+  color: var(--color-text-soft);
 }
 .record-row .message__menu { left: auto; right: 0; }
 .message__menu .record-row__delete {
@@ -98,7 +98,7 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font-size: var(--fs-md);
+  font-size: var(--fs-sm);
   font-weight: 400;
   color: var(--color-text-soft);
 }
@@ -120,9 +120,9 @@
   background: transparent;
   color: var(--color-text-soft);
 }
+.records-bar__icon-btn:active { background: var(--color-press); }
 .records-bar__icon-btn.is-active {
   color: var(--color-primary);
-  background: var(--color-primary-soft);
 }
 .records-bar__menu {
   display: flex;

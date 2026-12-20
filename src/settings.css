@@ -8,6 +8,7 @@
 .row--tap {
   cursor: pointer;
 }
+.row--tap:active { background: var(--color-press); }
 
 .row__status {
   color: var(--color-text-soft);

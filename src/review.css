@@ -174,7 +174,6 @@
   overflow-y: auto;
   overscroll-behavior: contain;
   -webkit-overflow-scrolling: touch;
-  border: 1px solid var(--color-line);
   border-radius: var(--radius-card);
   background: var(--color-surface);
 }
@@ -273,8 +272,7 @@
   width: 100%;
   max-width: 620px;
   padding: var(--sp-4) var(--sp-3) var(--sp-3);
-  border: 1px solid var(--color-line);
-  border-radius: var(--radius);
+  border-radius: var(--radius-card);
   background: var(--color-surface);
 }
 
@@ -367,7 +365,7 @@
   min-height: 52px;
   touch-action: manipulation;
   border: 0;
-  border-radius: var(--radius);
+  border-radius: var(--radius-card);
   background: var(--color-primary);
   color: var(--color-on-primary);
   font-size: var(--fs-md);

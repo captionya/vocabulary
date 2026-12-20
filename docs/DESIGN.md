@@ -96,3 +96,14 @@
 - **圆角 / 阴影**：只用 `--radius-sm 10 / --radius 12 / --radius-card 16 / --radius-dialog 18 / --radius-pill`、`--shadow-float / --shadow-menu / --shadow-dialog / --focus-ring`。
 - **触控**：`.drawer-search` 与 `.books__create input` 用 `min-height: var(--icon-hit)`（44px），不许为对齐视觉把它降到 38px。
 - **只读禁区**：`android/`、`capacitor.config.json`、`src/updater.js`、版本号（package.json / build.gradle）与发布物料只读不改；不引入新依赖、外部字体或图片。
+
+## 10 第二档审美统一（v1.5.8 起，后续改动必须保持）
+
+- **主色只落在可点重点**：发送键、主操作按钮、激活的筛选图标、到期徽标。以下一律用次要灰度 `--color-text-soft`：列表状态标签（已解释／生成中／未完成）、分组标题（`词条`）、对话页头部图标按钮、抽屉底部设置齿轮、行内"更多"、筛选图标的非激活态。不要给非可点的状态词上主色，也不要用浅色底块做激活态（只用图标变主色）。
+- **列表预览不重复状态词**：生成中／未完成的行，第二行预览写 `S.recordPreviewEmpty`（「还没有释义」），不再重复「未完成」。
+- **容器靠灰度分层**：用户气泡、复习释义卡、复习范围列表不描外框，用 `--color-surface` 与纸底的灰度差成块；分割线只在容器内部（行与行之间、卡头与正文之间）。
+- **主操作按钮圆角**：复习起始页、自由复习、释义页「下一个／完成」等 ≥52px 的主/次按钮统一 `--radius-card`（16）。
+- **卡片圆角**：模型卡、复习范围列表、复习释义卡、复习选择按钮统一 `--radius-card`（16）。
+- **图标归属**：`Icons.jsx` 收共享图标：`CloseIcon` / `BackIcon` / `CopyIcon` / `IdeaIcon` / `MoreIcon`。行内操作图标尺寸 18（写在组件默认 `size` 上，不进 CSS）；「更多」统一为三个竖排圆点（唯一允许填充的图标），不要再写字符 `⋯`。
+- **对话框标题只有一个**：弹窗不叠 eyebrow 小标题（不要"模型设置／选择模型"两层）。
+- **按压态**：`.icon-btn` 按压底色 `--color-press`；菜单项与消息操作按钮的按压底色用 `--color-press`，不要用 `--color-surface`（会和菜单底色糊在一起）。

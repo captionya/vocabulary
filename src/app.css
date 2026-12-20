@@ -139,6 +139,10 @@ button {
   background: none;
   border-radius: var(--radius);
 }
+.icon-btn:active { background: var(--color-press); }
+
+/* 对话页头部只有图标没有文字，压到次要灰度，不和空态句子抢注意力 */
+.pane--chat .header .icon-btn { color: var(--color-text-soft); }
 
 .icon-btn--text {
   font-size: var(--fs-sm);
@@ -185,6 +189,7 @@ button {
   padding: var(--sp-2);
   border-top: 1px solid var(--color-line);
 }
+.footer .icon-btn { color: var(--color-text-soft); }
 
 /* 设置页：盖在两格之上 */
 .overlay {
