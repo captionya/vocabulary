@@ -283,3 +283,13 @@ export function SoundIcon({ size = 18 }) {
     </svg>
   )
 }
+
+export function ReviewIcon({ size = 18 }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <rect x="4.5" y="7.5" width="10.8" height="12.2" rx="2" transform="rotate(-6 9.9 13.6)" />
+      <rect x="8.8" y="4.5" width="10.8" height="12.2" rx="2" />
+    </svg>
+  )
+}

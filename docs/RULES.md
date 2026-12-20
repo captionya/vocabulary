@@ -29,7 +29,7 @@
 7. 发音走独立模块；V1 不实现发音。
 8. 错误＝一句话点明具体原因＋可展开的原始报错；不写建议。
 9. 界面文案集中在 \`strings.js\`，键名固定；允许中英混排，但同一位置只用一种语言，不混写。
-10. 技术栈固定 Vite + Preact + JSDoc；唯一允许的额外依赖是 Markdown 解析库，必须过滤 HTML、不执行脚本。
+10. 技术栈固定 Vite + Preact + JSDoc；唯一允许的额外依赖是 Markdown 解析库与 ts-fsrs@5.4.2（仅用于 FSRS 复习调度），必须过滤 HTML、不执行脚本。
 11. 提示词：首轮只在首轮请求发一次；个人提示词每轮作为系统消息带上、不入库；两者都可为空。
 12. SPEC 不写像素和排布顺序；界面数值一律进 tokens。SPEC 里禁止"暂定"的具体数值。
 
@@ -38,6 +38,7 @@
 结构与 v1.4 第八章完全一致，数据库版本保持 2，**本轮不做任何迁移**：
 
 - entries：id、status（pending／explained／failed）、bookId、createdAt、updatedAt、schemaVersion、word、occurrences[]、note、back、backEdited、source（服务／型号／时间／首轮提示词快照）、复习状态。
+- entry.fsrs 为 FSRS 可选字段，不升数据库版本、不建索引，随 entries 原样存取与备份。
 - messages：id、entryId、role、content、model、createdAt。
 - reviewLog：id、entryId、时间、模式、结果（known／unknown／reset）、sessionId。
 - books、deletions（墓碑）、settings、密钥（每服务一个 key ＋ 代理口令）。
@@ -55,7 +56,7 @@
 
 - 不改数据模型、数据库版本、迁移。
 - 不改 \`ai.js\`、\`functions/api/chat.js\` 的任何行为。
-- 不新增运行时依赖；不引入新框架。
+- 本单唯一例外为 ts-fsrs@5.4.2；不新增其他运行时依赖；不引入新框架。
 - 不删对话页顶部的备份提醒。
 - 不改复习算法、复习日志写法。
 - 不把原型里的示例词条写进代码。

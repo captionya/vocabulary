@@ -96,6 +96,7 @@
 - **圆角 / 阴影**：只用 `--radius-sm 10 / --radius 12 / --radius-card 16 / --radius-dialog 18 / --radius-pill`、`--shadow-float / --shadow-menu / --shadow-dialog / --focus-ring`。
 - **触控**：`.drawer-search` 与 `.books__create input` 用 `min-height: var(--icon-hit)`（44px），不许为对齐视觉把它降到 38px。
 - **只读禁区**：`android/`、`capacitor.config.json`、`src/updater.js`、版本号（package.json / build.gradle）与发布物料只读不改；不引入新依赖、外部字体或图片。
+- **FSRS 四键与经典两键共用 `.review-choices` 2 列网格**：四键顺序固定 忘记 / 模糊 / 认识 / 简单（2×2），颜色只做文字语义区分（忘记 `--color-danger`、模糊 `--color-text-soft`、认识/简单 `--color-primary`）。
 
 ## 10 第二档审美统一（v1.5.8 起，后续改动必须保持）
 
@@ -110,7 +111,8 @@
 
 ## 11 设置页（v1.5.8 续：排版与视觉升级）
 
-- **首页只放列表**：设置首页是单列分组卡片（`.group` + `.row`，行高 ≥52px），分组顺序调整为：**模型与口令／对话／外观／数据**（低频且含危险清空的数据区收在底部）。首页不出现大段说明文字，不展开任何大输入框——输入框会吃掉页面滚动。
+- **首页只放列表**：设置首页是单列分组卡片（`.group` + `.row`，行高 ≥52px），分组顺序调整为：**模型与口令／对话／复习／外观／数据**（低频且含危险清空的数据区收在底部）。首页不出现大段说明文字，不展开任何大输入框——输入框会吃掉页面滚动。
+- **复习调度行与弹窗**：行尾显示当前调度 + `ChevronIcon`，弹窗使用 `.dialog.review-scheduler`，两个调度选项用卡片式单选（激活态 `--color-primary` 1.5px 边框 + `--color-primary-soft` 底），FSRS 时显示三档目标记忆率（等宽三列），全部只用 `tokens.css` 变量，自动适配浅色 / 深色 / 素笺。
 - **头部**：居中标题 `设置` 用主色文字 `--color-text`（字重 500），右侧放 44×44 的 `CloseIcon`，左侧对称留空，与全局弹窗一致。
 - **分组卡片**：`.group` 用 `--color-surface` + `1px --color-card-border` + `--shadow-card` + `--radius-card` + `overflow: hidden` 成块；行首放统一 18px 单色线性图标（`Icons.jsx`），卡片内分割线收进内容文字起点（`--row-inset`）；分区标题 `.section-title` 用 `--fs-xs` 字重 500 次要灰度与轻微字距。
 - **模型行**：模型区是一行 `.row.model-row`（服务名 `--fs-md` 字重 500 + 型号 mono `--fs-xs` 次要灰度），右侧「已选择」+ `ChevronIcon` 主色 `--fs-xs`，整行可点；缺少 key 时提示行用克制的 `--color-danger`。访问口令是同一组的下一行。

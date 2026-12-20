@@ -17,6 +17,7 @@ import {
 } from './Icons.jsx'
 import { ModelSettings } from './ModelSettings.jsx'
 import { PromptSettings } from './PromptSettings.jsx'
+import { ReviewSettings } from './ReviewSettings.jsx'
 import { toUiError } from './uiError.js'
 import {
   canInstallPackages,
@@ -227,6 +228,8 @@ export function Settings({ onClose, prefs, onPref, onDataChanged }) {
         <ModelSettings />
 
         <PromptSettings />
+
+        <ReviewSettings onChanged={onDataChanged} />
 
         <div class="section-title">{S.themeTitle}</div>
         <div class="group theme-card">

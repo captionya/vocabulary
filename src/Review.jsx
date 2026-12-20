@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'preact/hooks'
 import { Markdown } from './Markdown.jsx'
 import { getAllEntries, getBooks, getEntriesDue, newId, todayLocal } from './storage.js'
 import { recordDueAnswer, recordFreeAnswer, resetReviewProgress } from './review.js'
+import { FSRS_GRADES, getReviewSchedule, recordFsrsAnswer, recordFsrsFreeAnswer } from './fsrs.js'
 import { toUiError } from './uiError.js'
 import { S, fmt } from './strings.js'
 import { BackIcon, CloseIcon } from './Icons.jsx'
@@ -37,6 +38,9 @@ export function Review({ dueCount, currentBookId = null, onClose, onOpenChat, on
   const [resetNotice, setResetNotice] = useState('')
   const [remaining, setRemaining] = useState(0)
   const [emptyNotice, setEmptyNotice] = useState('')
+  const [scheduler, setScheduler] = useState('classic')
+  const [retention, setRetention] = useState(0.9)
+  const [scheduleReady, setScheduleReady] = useState(false)
 
   /** 点击后正在写库：防止连点重复记日志、重复加过关数 */
   const [busy, setBusy] = useState(false)
@@ -64,9 +68,26 @@ export function Review({ dueCount, currentBookId = null, onClose, onOpenChat, on
     return () => { alive = false }
   }, [current?.id])
 
+  useEffect(() => {
+    let alive = true
+    getReviewSchedule()
+      .then((s) => {
+        if (alive) {
+          setScheduler(s.scheduler)
+          setRetention(s.retention)
+        }
+      })
+      .catch(() => {})
+      .finally(() => { if (alive) setScheduleReady(true) })
+    return () => { alive = false }
+  }, [])
+
   function begin(rows, nextMode) {
+    const dueOf = (entry) => (scheduler === 'fsrs'
+      ? (entry.fsrs?.due || entry.review?.nextDue)
+      : entry.review?.nextDue) || ''
     const ordered = nextMode === 'due'
-      ? [...rows].sort((a, b) => (a.review?.nextDue || '').localeCompare(b.review?.nextDue || '') || (a.createdAt || 0) - (b.createdAt || 0))
+      ? [...rows].sort((a, b) => dueOf(a).localeCompare(dueOf(b)) || (a.createdAt || 0) - (b.createdAt || 0))
       : [...rows]
     setMode(nextMode)
     setTotal(ordered.length)
@@ -155,7 +176,37 @@ export function Review({ dueCount, currentBookId = null, onClose, onOpenChat, on
     } finally { unlock() }
   }
 
+  async function chooseFsrs(grade) {
+    if (!current || busyRef.current) return
+    lock()
+    setError(null)
+    try {
+      const outcome = mode === 'due'
+        ? await recordFsrsAnswer(current.id, sessionId, grade.rating, retention)
+        : await recordFsrsFreeAnswer(current.id, sessionId, grade.rating)
+      if (outcome.missing) {
+        await advance()
+        return
+      }
+      setPassed((n) => n + 1)
+      const rest = { ...attemptsRef.current }
+      delete rest[current.id]
+      attemptsRef.current = rest
+      if (grade.id === 'again') {
+        setResetNotice(mode === 'free' ? S.reviewFsrsFreeAgainNote : S.reviewFsrsAgainNote)
+      } else if (mode === 'due' && outcome.due) {
+        setResetNotice(fmt(S.reviewFsrsNextNote, { label: S[grade.labelKey], date: outcome.due }))
+      } else {
+        setResetNotice('')
+      }
+      setPhase('definition')
+    } catch (e) {
+      reportError(e, S.reviewSaveFailed)
+    } finally { unlock() }
+  }
+
   async function markUnknown() {
+    if (scheduler === 'fsrs') return
     if (!current || busyRef.current) return
     lock()
     setError(null)
@@ -241,9 +292,14 @@ export function Review({ dueCount, currentBookId = null, onClose, onOpenChat, on
           <div class="review-intro">
             <h1 class="review-title">{S.reviewTitle}</h1>
             <div class="review-subtitle">{dueCount === 0 ? S.reviewDoneToday : S.reviewDueCount.replace('{n}', String(dueCount))}</div>
+            <div class="review-mode-note">
+              {scheduler === 'fsrs'
+                ? fmt(S.reviewMetaFsrs, { n: String(Math.round(retention * 100)) })
+                : S.reviewMetaClassic}
+            </div>
             <div class="review-actions">
-              <button type="button" class="review-primary" disabled={dueCount === 0} onClick={startDue}>{S.reviewStart}</button>
-              <button type="button" class="review-outline" onClick={openScope}>{S.reviewFreeStart}</button>
+              <button type="button" class="review-primary" disabled={!scheduleReady || dueCount === 0} onClick={startDue}>{S.reviewStart}</button>
+              <button type="button" class="review-outline" disabled={!scheduleReady} onClick={openScope}>{S.reviewFreeStart}</button>
             </div>
           </div>
         )}
@@ -252,7 +308,7 @@ export function Review({ dueCount, currentBookId = null, onClose, onOpenChat, on
           <div class="review-scope">
             <div class="review-scope__head">
               <h1 class="review-title review-title--left">{S.reviewFreeTitle}</h1>
-              <div class="review-scope__desc">{S.reviewFreeDesc}</div>
+              <div class="review-scope__desc">{scheduler === 'fsrs' ? S.reviewFreeDescFsrs : S.reviewFreeDesc}</div>
             </div>
             <div class="review-scope__list">
               <button
@@ -297,10 +353,26 @@ export function Review({ dueCount, currentBookId = null, onClose, onOpenChat, on
           <>
             <div class="review-word">{current.word}</div>
             <Pronounce word={current.word} phonetic={current.phonetic || ''} align="center" />
-            <div class="review-choices">
-              <button type="button" class="review-choice" disabled={busy} onClick={() => choose('unknown')}>{S.reviewUnknown}</button>
-              <button type="button" class="review-choice review-choice--known" disabled={busy} onClick={() => choose('known')}>{S.reviewKnown}</button>
-            </div>
+            {scheduler === 'fsrs' ? (
+              <div class="review-choices review-choices--fsrs">
+                {FSRS_GRADES.map((grade) => (
+                  <button
+                    key={grade.id}
+                    type="button"
+                    class={'review-choice review-choice--' + grade.id}
+                    disabled={busy}
+                    onClick={() => chooseFsrs(grade)}
+                  >
+                    {S[grade.labelKey]}
+                  </button>
+                ))}
+              </div>
+            ) : (
+              <div class="review-choices">
+                <button type="button" class="review-choice" disabled={busy} onClick={() => choose('unknown')}>{S.reviewUnknown}</button>
+                <button type="button" class="review-choice review-choice--known" disabled={busy} onClick={() => choose('known')}>{S.reviewKnown}</button>
+              </div>
+            )}
           </>
         )}
 
@@ -311,7 +383,9 @@ export function Review({ dueCount, currentBookId = null, onClose, onOpenChat, on
                 <div class="review-definition__word">{current.word}</div>
                 <Pronounce word={current.word} phonetic={current.phonetic || ''} />
               </div>
-              <button type="button" class="review-unknown" disabled={busy} onClick={markUnknown}>{S.reviewManualUnknown}</button>
+              {scheduler !== 'fsrs' && (
+                <button type="button" class="review-unknown" disabled={busy} onClick={markUnknown}>{S.reviewManualUnknown}</button>
+              )}
             </div>
             {resetNotice && <div class="review-reset-note">{resetNotice}</div>}
             <div class="review-definition__body" ref={bodyRef}><Markdown value={current.back || ''} /></div>
@@ -325,7 +399,9 @@ export function Review({ dueCount, currentBookId = null, onClose, onOpenChat, on
             {emptyNotice && <div class="review-subtitle">{emptyNotice}</div>}
             <div class="review-subtitle">{mode === 'free'
               ? S.reviewFreeSummary.replace('{passed}', String(passed))
-              : S.reviewFinishSummary.replace('{passed}', String(passed)).replace('{remaining}', String(remaining))}</div>
+              : (scheduler === 'fsrs'
+                  ? S.reviewFinishSummaryFsrs.replace('{passed}', String(passed)).replace('{remaining}', String(remaining))
+                  : S.reviewFinishSummary.replace('{passed}', String(passed)).replace('{remaining}', String(remaining)))}</div>
             <button type="button" class="review-primary" onClick={onClose}>{S.reviewClose}</button>
           </div>
         )}

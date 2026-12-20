@@ -1,4 +1,5 @@
 import { addReviewLog, getEntry, getReviewLogs, newId, putEntry, todayLocal } from './storage.js'
+import { getReviewSchedule, resetFsrsProgress } from './fsrs.js'
 
 export const REVIEW_INTERVALS = [1, 2, 4, 7, 15, 30, 60, 120]
 
@@ -112,6 +113,8 @@ export async function recordFreeAnswer(entryId, sessionId, result, attempt) {
 
 /** 手动标记不认识：立即退回第一级，明天到期。 */
 export async function resetReviewProgress(entryId) {
+  const { scheduler } = await getReviewSchedule()
+  if (scheduler === 'fsrs') return resetFsrsProgress(entryId)
   const entry = await getEntry(entryId)
   if (!entry || entry.status !== 'explained') return false
   await addReviewLog({ entryId, mode: 'due', result: 'reset', sessionId: newId() })

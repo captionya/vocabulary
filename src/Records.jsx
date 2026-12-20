@@ -3,6 +3,7 @@ import { S, fmt } from './strings.js'
 import { getAllEntries, getEntry, getMessages, getReviewLogs, putEntry } from './storage.js'
 import { isRunning, removeEntry, subscribe } from './entries.js'
 import { resetReviewProgress } from './review.js'
+import { getReviewSchedule } from './fsrs.js'
 import { Modal } from './Modal.jsx'
 import { CloseIcon, MoreIcon } from './Icons.jsx'
 import './records.css'
@@ -149,7 +150,11 @@ export function Records({ onOpenEntry, activeBookId = null, onDueChanged, refres
                       {entry.status === 'explained' && <button type="button" aria-label={S.reviewManualUnknown} title={S.reviewManualUnknown} onClick={async () => {
                         setMenuId(null)
                         const ok = await resetReviewProgress(entry.id)
-                        if (ok) { setNotice(S.reviewResetNotice); onDueChanged?.() }
+                        if (ok) {
+                          const { scheduler } = await getReviewSchedule()
+                          setNotice(scheduler === 'fsrs' ? S.reviewFsrsAgainNote : S.reviewResetNotice)
+                          onDueChanged?.()
+                        }
                       }}>{S.reviewManualUnknown}</button>}
                       <button type="button" class="record-row__delete" aria-label={fmt(S.recordDeleteLabel, { word: entry.word })} title={S.recordDelete}
                         disabled={deleting || isRunning(entry.id)} onClick={() => { setMenuId(null); askDelete(entry) }}>{S.recordDelete}</button>

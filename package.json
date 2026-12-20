@@ -1,7 +1,7 @@
 {
   "name": "english-tool",
   "private": true,
-  "version": "1.5.14",
+  "version": "1.5.15",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -15,7 +15,8 @@
     "@capacitor/filesystem": "^9.0.0",
     "@capacitor/share": "^9.0.0",
     "markdown-it": "^14.1.0",
-    "preact": "^10.24.0"
+    "preact": "^10.24.0",
+    "ts-fsrs": "5.4.2"
   },
   "devDependencies": {
     "@capacitor/cli": "^9.2.0",

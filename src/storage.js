@@ -6,7 +6,7 @@ const DB_NAME = 'english-vocab'
 export const DB_VERSION = 2
 
 /**
- * @typedef {{id:string,status:'pending'|'explained'|'failed',bookId:string|null,word:string,phonetic?:string,occurrences:Array<{sentence?:string,bookId:string|null,pageNumber?:string,createdAt:number}>,note:string,back:string,backEdited:boolean,source?:{service:string,model:string,generatedAt:number,firstTurnPrompt:string},review?:{level:number,nextDue:string|null,graduated:boolean},createdAt:number,updatedAt:number,schemaVersion:number}} Entry
+ * @typedef {{id:string,status:'pending'|'explained'|'failed',bookId:string|null,word:string,phonetic?:string,fsrs?:{due:string,card:{due:string,stability:number,difficulty:number,elapsed_days:number,scheduled_days:number,learning_steps:number,reps:number,lapses:number,state:number,last_review:string|null},lastRating?:string,updatedAt?:number},occurrences:Array<{sentence?:string,bookId:string|null,pageNumber?:string,createdAt:number}>,note:string,back:string,backEdited:boolean,source?:{service:string,model:string,generatedAt:number,firstTurnPrompt:string},review?:{level:number,nextDue:string|null,graduated:boolean},createdAt:number,updatedAt:number,schemaVersion:number}} Entry
  */
 const MIGRATIONS = {
   1(db) {
@@ -143,7 +143,17 @@ export function getEntry(id) {
 }
 export function getAllEntries() { return runTransaction(['entries'], 'readonly', (tx) => idbRequest(tx.objectStore('entries').getAll())) }
 export function getEntriesByStatus(status) { return runTransaction(['entries'], 'readonly', (tx) => idbRequest(tx.objectStore('entries').index('status').getAll(status))) }
-export function getEntriesDue(today, { bookId } = {}) {
+export async function getEntriesDue(today, { bookId } = {}) {
+  const scheduler = await getSetting('reviewScheduler', 'classic')
+  if (scheduler === 'fsrs') {
+    const rows = await getAllEntries()
+    return rows.filter((e) => {
+      if (e.status !== 'explained') return false
+      if (bookId !== undefined && e.bookId !== bookId) return false
+      if (e.fsrs && typeof e.fsrs.due === 'string') return e.fsrs.due <= today
+      return Boolean(e.review && !e.review.graduated && e.review.nextDue && e.review.nextDue <= today)
+    })
+  }
   return runTransaction(['entries'], 'readonly', async (tx) => {
     const rows = await idbRequest(tx.objectStore('entries').index('nextDue').getAll(IDBKeyRange.upperBound(today)))
     return rows.filter((e) => e.status === 'explained' && e.review && !e.review.graduated && (bookId === undefined || e.bookId === bookId))

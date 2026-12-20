@@ -1,7 +1,7 @@
 {
-  "versionCode": 16,
-  "versionName": "1.5.14",
+  "versionCode": 17,
+  "versionName": "1.5.15",
   "apkUrl": "https://vocabulary-a97.pages.dev/apk/vocabulary.apk",
-  "sha256": "62a59a30f84b29d3fb268ab50a56960737ebe90a3f50d4ce74b75e45bfc71b95",
-  "notes": "新增音标显示与点按朗读：已解释的词条在复习和对话里显示音标，点喇叭即可听单词发音。"
+  "sha256": "8d7792913e9b70b104544cc18a1267b654b1dc96580871b90606a19229563ce4",
+  "notes": "新增 FSRS 复习调度：设置里可在「经典阶梯」和「FSRS」之间切换；FSRS 支持忘记 / 模糊 / 认识 / 简单四键与目标记忆率。"
 }

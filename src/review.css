@@ -394,3 +394,16 @@
   flex-direction: column;
   gap: var(--sp-1);
 }
+
+.review-outline:disabled { opacity: .4; }
+.review-mode-note {
+  margin-top: var(--sp-3);
+  color: var(--color-text-soft);
+  font-size: var(--fs-xs);
+  line-height: 1.6;
+}
+.review-choices--fsrs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.review-choice--again { color: var(--color-danger); font-weight: 500; }
+.review-choice--hard { color: var(--color-text-soft); }
+.review-choice--good,
+.review-choice--easy { color: var(--color-primary); font-weight: 500; }

@@ -8,6 +8,16 @@
 
 视觉层修复，未碰契约，数据库仍为 v2。
 
+## v1.5.15（已发版，versionCode 17）· FSRS 双轨复习调度（经典阶梯 / FSRS 四键 + 目标记忆率）
+
+**碰的层**：前端调度与界面（新增 `src/fsrs.js`、`src/ReviewSettings.jsx`；改 `src/Review.jsx`、`src/Records.jsx`、`src/review.js`、`src/storage.js`、`src/Settings.jsx`、`src/strings.js`、`src/Icons.jsx`、`src/tokens.css`、`src/settings.css`、`src/review.css`）＋依赖（`package.json` / `package-lock.json` 新增 `ts-fsrs@5.4.2`）＋文档（`docs/SPEC.md`、`docs/DESIGN.md`、`docs/RULES.md`、`docs/CHANGELOG.md`）＋发版（`android/app/build.gradle`、`public/apk/vocabulary.apk`、`public/apk/latest.json`）；数据库版本仍为 2
+**改了什么**：
+- 新增「复习调度」设置：只有经典阶梯（默认）与 FSRS 两种可选；FSRS 支持忘记 / 模糊 / 认识 / 简单四键与目标记忆率 85% / 90% / 95%（默认 90%）。
+- FSRS 状态存 `entry.fsrs`，到期日走 `entry.fsrs.due`；经典 `entry.review` 完全不动，两条轨道独立可来回切换，旧词首次 FSRS 评分时惰性初始化。
+- 版本 1.5.15 / versionCode 17，APK 重新打包发布。
+**为什么**：让复习调度可选 FSRS，以记忆稳定度和目标记忆率安排复习，同时完整保留原来的经典阶梯。
+**基线**：待 APK 构建后回填（APK 字节数、sha256、aapt2、apksigner、unzip、三主题截图、线上核对）
+
 ## v1.5.14（已发版，versionCode 16）· 音标显示 + 点按朗读
 
 **碰的层**：安卓本地插件（新增 `SpeakPlugin`、`MainActivity` 注册、`AndroidManifest` 的 TTS `<queries>`）＋前端（新增 `src/phonetic.js`、`src/speech.js`、`src/Pronounce.jsx`、`src/pronounce.css`；改 `src/entries.js`、`src/Review.jsx`、`src/Chat.jsx`、`src/Icons.jsx`、`src/tokens.css`、`src/storage.js` 注释、`src/review.css`、`src/chat.css`、`docs/SPEC.md`）＋发版（`package.json`、`android/app/build.gradle`、`public/apk/vocabulary.apk`、`public/apk/latest.json`）；未碰数据库结构、复习逻辑、`ai.js`、`functions/`、主题色
