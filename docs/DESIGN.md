@@ -117,3 +117,13 @@
 - **两行行的写法**：数据组里「导出备份」用 `.row__main`（标题 + `.row__sub` 副行「上次导出 · 时间」），右侧仍是文字动作按钮；不再为「上次导出」单独占一行。
 - **主题胶囊热区**：`.opt-group button` 视觉 30px，用 `::after`（高 `--icon-hit`、垂直居中）把点击热区补到 44px。
 - **页脚**：`.settings-meta` 居中一行小字（版本、数据库版本、持久存储），不用 mono，不加 opacity。
+
+## 12 色调（v1.5.8 拍板，后续改动必须保持）
+
+起因：弹窗与设置页功能区的奶油黄（`#ede0c6` / `#f4ead4`，饱和度 52%／59%）比纸底（`#e3d2b4`，46%）更黄更亮，贴在牛皮纸上像贴片；主色 `#3b594b` 是偏冷青绿（H≈155°），和暖纸不同色相。定版方向：**表面降饱和成羊皮纸象牙色（不比纸底更黄），主色换成与暖纸同色相的橄榄苔绿（H≈100°）**。
+
+- **浅色表面**：`--color-surface #eae0cc`、`--color-surface-2 #f2ebdc`、`--color-press #d9caad`、`--color-outline #c8b695`。规则：功能表面的饱和度不得高于纸底；不要再往更黄的方向调（`#ede0c6` 那一档已否）。
+- **浅色主色**：`--color-primary #4a5a3f`、`--color-primary-soft #d9dabd`（模型选择器激活块）、`--color-on-primary #f6f0e3`。
+- **深色主色**：`--color-primary #97ae7f`、`--color-primary-soft #2c3124`、`--color-on-primary #131a10`；深色纸底与表面（`#141210` / `#211e1a` / `#26231e`）不变。
+- **不变**：`--color-bg #e3d2b4`、`--color-text #29221b`、`--color-text-soft #5c5042`、`--color-line rgba(179,155,118,0.50)`、`--color-scrim rgba(38,28,16,0.30)`、`--color-statusbar #e3d2b4`（`theme.js` 的 `THEME_COLORS`、`index.html` theme-color、`manifest.webmanifest` 随纸底不变）。
+- **只改 tokens**：所有颜色仍在 `src/tokens.css` 的浅色／`[data-theme='dark']`／`@media prefers-color-scheme: dark` 三处同步，组件里不写颜色字面量。

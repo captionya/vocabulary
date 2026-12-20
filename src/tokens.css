@@ -1,17 +1,18 @@
 :root {
   color-scheme: light dark;
 
-  /* 颜色：牛皮纸浅色系（暖褐纸底 + 墨色文字 + 深苔绿主色） */
+  /* 颜色：牛皮纸浅色系（暖褐纸底 + 墨色文字 + 橄榄苔绿主色）
+     功能表面降饱和成羊皮纸象牙色（比纸底更淡、不更黄），主色由偏冷的青绿换成与暖纸同色相的橄榄苔绿 */
   --color-bg: #e3d2b4;
-  --color-surface: #ede0c6;
-  --color-surface-2: #f4ead4;
-  --color-press: #d5c19e;
+  --color-surface: #eae0cc;
+  --color-surface-2: #f2ebdc;
+  --color-press: #d9caad;
   --color-text: #29221b;
   --color-text-soft: #5c5042;
   --color-line: rgba(179, 155, 118, 0.50);
-  --color-primary-soft: #d5d9cb;
-  --color-outline: #c8b38f;
-  --color-primary: #3b594b;
+  --color-primary-soft: #d9dabd;
+  --color-outline: #c8b695;
+  --color-primary: #4a5a3f;
   --color-on-primary: #f6f0e3;
   --color-scrim: rgba(38, 28, 16, 0.30);
   /* 状态栏区域底色：浅色用牛皮纸，深色跟随深色底，和页面统一（不再用品牌绿） */
@@ -127,13 +128,13 @@
   --color-surface: #211e1a;
   --color-surface-2: #26231e;
   --color-press: #2d2924;
-  --color-primary-soft: #28332d;
+  --color-primary-soft: #2c3124;
   --color-text: #ede8df;
   --color-text-soft: #968f84;
   --color-line: #34302a;
   --color-outline: #3c3730;
-  --color-primary: #89b09e;
-  --color-on-primary: #102019;
+  --color-primary: #97ae7f;
+  --color-on-primary: #131a10;
   --color-scrim: rgba(0, 0, 0, 0.45);
   --color-statusbar: #141210;
   --paper-texture: none;
@@ -149,13 +150,13 @@
     --color-surface: #211e1a;
     --color-surface-2: #26231e;
     --color-press: #2d2924;
-    --color-primary-soft: #28332d;
+    --color-primary-soft: #2c3124;
     --color-text: #ede8df;
     --color-text-soft: #968f84;
     --color-line: #34302a;
     --color-outline: #3c3730;
-    --color-primary: #89b09e;
-    --color-on-primary: #102019;
+    --color-primary: #97ae7f;
+    --color-on-primary: #131a10;
     --color-scrim: rgba(0, 0, 0, 0.45);
     --color-statusbar: #141210;
     --paper-texture: none;

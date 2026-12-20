@@ -8,6 +8,17 @@
 
 视觉层修复，未碰契约，数据库仍为 v2。
 
+## v1.5.8（已发版，versionCode 10）· 色调贴合牛皮纸（象牙表面＋橄榄苔绿主色）
+
+**碰的层**：仅视觉 tokens（`src/tokens.css` 浅色／`[data-theme='dark']`／`@media prefers-color-scheme` 三处同步）＋文档（DESIGN §12）＋版本与发布物料；组件、数据库、逻辑、`ai.js`、`functions/` 均未动
+**改了什么**：
+- 浅色表面降饱和去黄：`--color-surface #ede0c6 → #eae0cc`、`--color-surface-2 #f4ead4 → #f2ebdc`、`--color-press #d5c19e → #d9caad`、`--color-outline #c8b38f → #c8b695`（原表面饱和度 52%／59% 高于纸底 46%，比纸底更黄更亮，像奶油黄贴片）。
+- 主色由偏冷青绿换为与暖纸同色相的橄榄苔绿：浅色 `--color-primary #3b594b → #4a5a3f`、`--color-primary-soft #d5d9cb → #d9dabd`；深色 `--color-primary #89b09e → #97ae7f`、`--color-primary-soft #28332d → #2c3124`、`--color-on-primary #102019 → #131a10`。
+- 纸底 `#e3d2b4`、墨色文字、深色纸底与表面、状态栏底色不变；`theme.js` / `index.html` theme-color / `manifest` 随纸底不用改。
+- 版本 1.5.8 / versionCode 10，APK 重新打包发布；一并带上同版本号里的前两条（审美第二轮、设置页简化）。
+**为什么**：用户反馈设置页与弹窗的功能区色调不好看、不贴合牛皮纸底；根因是表面比纸底更黄、主色偏冷青绿。定版口径写进 DESIGN §12。
+**基线**：已提交并推送 main；headless Edge 390×844 逐屏核对浅色／深色（首页、设置页四组卡片、首轮提示词弹窗、未保存确认、清空数据确认、模型选择器、词条对话、复习起始页、复习释义卡、抽屉、书架）。
+
 ## v1.5.8 续（待发版，版本号与发布物料未改）· 设置页简化：首页改分组列表，提示词进编辑弹窗
 
 **碰的层**：视觉（`settings.css` 重写、`ModelSettings.jsx` / `PromptSettings.jsx` / `Settings.jsx` 结构）＋文案（strings 增删）＋行为（SPEC R-6.4／6.5／6.6／6.7 改写）；RULES 未动，数据库仍为 v2，`ai.js` / `storage.js` / `functions/` 未动
