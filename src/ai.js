@@ -13,7 +13,7 @@ export const SERVICES = [
 export const ACCESS_TOKEN_SECRET = 'accessToken'
 export const keySecretName = (id) => `key.${id}`
 const DEFAULT_SERVICE_SETTING = 'defaultService'
-const PROXY_PATH = '/api/chat'
+const PROXY_PATH = import.meta.env.VITE_PROXY_URL || '/api/chat'
 const STREAM_IDLE_MS = 90000
 const TEST_TIMEOUT_MS = 30000
 const HEADER_SAFE = /^[\x21-\x7E]+$/
