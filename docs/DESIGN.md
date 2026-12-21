@@ -100,8 +100,7 @@
 
 ## 10 第二档审美统一（v1.5.8 起，后续改动必须保持）
 
-- **主色只落在可点重点**：发送键、主操作按钮、激活的筛选图标、到期徽标。以下一律用次要灰度 `--color-text-soft`：列表状态标签（已解释／生成中／未完成）、分组标题（`词条`）、对话页头部图标按钮、抽屉底部设置齿轮、行内"更多"、筛选图标的非激活态。不要给非可点的状态词上主色，也不要用浅色底块做激活态（只用图标变主色）。
-- **列表预览不重复状态词**：生成中／未完成的行，第二行预览写 `S.recordPreviewEmpty`（「还没有释义」），不再重复「未完成」。
+- **主色只落在可点重点**：发送键、主操作按钮、激活的筛选图标、到期徽标。以下一律用次要灰度 `--color-text-soft`：词条行尾状态文字（生成中／未完成）、分组标题（`词条`）、对话页头部图标按钮、抽屉底部设置齿轮、筛选图标的非激活态。不要给非可点的状态词上主色，也不要用浅色底块做激活态（只用图标变主色）。
 - **容器靠灰度分层**：用户气泡、复习释义卡、复习范围列表不描外框，用 `--color-surface` 与纸底的灰度差成块；分割线只在容器内部（行与行之间、卡头与正文之间）。
 - **主操作按钮圆角**：复习起始页、自由复习、释义页「下一个／完成」等 ≥52px 的主/次按钮统一 `--radius-card`（16）。
 - **卡片圆角**：模型卡、复习范围列表、复习释义卡、复习选择按钮统一 `--radius-card`（16）。
@@ -115,7 +114,7 @@
 - **首页只放列表**：设置首页是单列分组卡片（`.group` + `.row`，行高 ≥52px），分组顺序调整为：**模型与口令／对话／复习／外观／数据**（低频且含危险清空的数据区收在底部）。首页不出现大段说明文字，不展开任何大输入框——输入框会吃掉页面滚动。
 - **复习调度行与弹窗**：行尾显示当前调度 + `ChevronIcon`，弹窗使用 `.dialog.review-scheduler`，两个调度选项用卡片式单选（激活态 `--color-primary` 1.5px 边框 + `--color-primary-soft` 底），FSRS 时显示三档目标记忆率（等宽三列），全部只用 `tokens.css` 变量，自动适配浅色 / 深色 / 素笺。
 - **头部**：居中标题 `设置` 用主色文字 `--color-text`（字重 500），右侧放 44×44 的 `CloseIcon`，左侧对称留空，与全局弹窗一致。
-- **分组卡片**：`.group` 用 `--color-surface` + `1px --color-card-border` + `--shadow-card` + `--radius-card` + `overflow: hidden` 成块；行首放统一 18px 单色线性图标（`Icons.jsx`），卡片内分割线收进内容文字起点（`--row-inset`）；分区标题 `.section-title` 用 `--fs-xs` 字重 500 次要灰度与轻微字距。
+- **分组卡片**：`.group` 用 `--color-surface` + `1px --color-card-border` + `--shadow-card` + `--radius-card` + `overflow: hidden` 成块；行首放统一 18px 单色线性图标（`Icons.jsx`），卡片内分割线收进内容文字起点（`--row-inset`）；分区标题 `.section-title` 用 `--fs-section-title`（14px）、字重 500、次要灰度 `--color-text-soft`、字距 `--section-title-ls`、行高 `--section-title-lh`，与抽屉「词条」标签 `.records-bar__title` 同一层级。
 - **模型行**：模型区是一行 `.row.model-row`（服务名 `--fs-md` 字重 500 + 型号 mono `--fs-xs` 次要灰度），右侧「已选择」+ `ChevronIcon` 主色 `--fs-xs`，整行可点；缺少 key 时提示行用克制的 `--color-danger`。访问口令是同一组的下一行。
 - **提示词进弹窗**：首轮提示词、个人提示词在首页只占一行入口，行尾显示状态（默认／已自定义／未填写／已填写）+ `ChevronIcon`。点行打开 `.dialog.prompt-editor`。首页不再放 textarea。
 - **可视化外观选择器**：`外观` 组采用四列迷你纸样卡片（跟随系统／浅色／深色／素笺），预览色块全部引用 `tokens.css` 的 `--swatch-*` 变量，选中项用 `--color-primary` 边框与 `--color-primary-soft` 底色提示，点击热区远大于 44×44。
@@ -141,3 +140,11 @@
 - **配色**：哑光石纸底 `#f2f1ed`（零刺眼、去黄感）、清透浮纸卡 `#fbfbfa`、`--color-surface-2 #f5f5f2`、`--color-press #e6e5e0`、石青黑正文 `#1d232a`（14.0:1）、次要灰 `#5a636d`（5.4:1）、钢笔蓝黑主色 `#2c5170`（8.05:1）、浅蓝雾激活底 `#e2eaf0`、`--color-on-primary #f7f9fb`、危险色 `#a34144`（5.97:1）。
 - **界面质感差异（不仅换色）**：关闭纸纹噪点（`--paper-texture: none`）让英文与音标更锐利；阅读行高微放至 `1.78`；输入框采用轻浮阴影（`--composer-shadow: var(--shadow-float)`）与极细边线；用户气泡、复习释义卡、选择卡采用柔和多层纸感阴影（`--shadow-card`）。
 - **媒体查询保护**：`@media (prefers-color-scheme: dark)` 使用 `:root:not([data-theme='light']):not([data-theme='mist'])`，确保深色系统下选中「素笺」不会被暗色覆盖。
+
+## 14 词条行与分区标题（v1.5.19）
+
+- **词条行只显示单词**：每行一个 17px（`--fs-record-word`）衬线单词，单行省略；行高取 `--record-row-h`（52px），左右内边距 `--sp-2`，圆角 `--row-radius`。已解释的行不加任何标签、不显示释义预览；待解释在行尾显示「生成中」（呼吸），失败显示「未完成」，状态文字 12px 次要灰度、无底色无边框，同时该行单词降为次要灰度。行与行之间用 1px `--record-rule` 细线分隔（左右各缩 `--sp-2`），首行上方不画线。
+- **按压与菜单态**：触摸/手写笔按下超过 120ms 才进按压态（`--color-press` 底 + `scale(--record-press-scale)`），移动超过 10px、滚动或松手即取消；鼠标按压即时反馈。菜单打开期间该行保持 `--color-press` 底（不缩放）标识所在行。
+- **长按管理菜单**：不提供常驻「更多」按钮；长按 500ms、鼠标右键、键盘 ContextMenu／Shift+F10 打开同一个 `.record-row__menu`（`role="menu"`，菜单项 `role="menuitem"`，命中高度 `--icon-hit` 44px，最小宽 `--record-menu-min-w`）。菜单贴在行下方展开，`.content` 可视区下方放不下且上方空间更大时加 `.record-row__menu--up` 向上翻。删除项用 `--color-danger`，上方 1px `--color-line` 分隔，按压 `--color-danger-soft`，禁用 0.35 透明度。
+- **分区标题统一**：设置页 `.section-title` 与抽屉 `.records-bar__title` 共用 `--fs-section-title`（14px）、字重 500、`--color-text-soft`、`--section-title-ls`、`--section-title-lh`；设置页标题上 24px（`--sp-6`）下 8px（`--sp-2`），首个子标题上 8px；只统一字体，不统一两处几何。
+- **减少动画与无障碍**：`prefers-reduced-motion: reduce` 下 `--motion` 为 0、待解释呼吸与菜单出现动效关闭；行按钮带 `aria-haspopup="menu"`、`aria-expanded`，全列表只渲染一条 `.records__sr-only` 提示（`S.recordMenuHint`）由每行 `aria-describedby` 引用。
