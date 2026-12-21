@@ -169,11 +169,26 @@ button.stats-heat__cell {
 }
 .stats-heat__cell.is-selected {
   outline: 1.5px solid var(--color-text);
-  outline-offset: 1px;
+  outline-offset: 0;
 }
+.stats-heat__detail-row {
+  display: grid;
+  grid-template-columns: var(--icon-hit) minmax(0, 1fr) var(--icon-hit);
+  align-items: center;
+  gap: var(--sp-1);
+  margin-top: var(--sp-2);
+}
+.stats-heat__step {
+  width: 100%;
+  padding: 0;
+  color: var(--color-text-soft);
+}
+.stats-heat__step--prev svg { transform: scaleX(-1); }
+.stats-heat__step:disabled { opacity: .35; }
 .stats-heat__detail {
-  margin-top: var(--sp-3);
+  margin-top: 0;
   min-height: var(--sp-5);
+  text-align: center;
   color: var(--color-text);
   font-size: var(--fs-sm);
   font-variant-numeric: tabular-nums;
@@ -222,12 +237,14 @@ button.stats-heat__cell {
 .stats-forecast__bar {
   width: 100%;
   max-width: var(--sp-7);
+  min-height: var(--sp-1);
   margin: 0 auto;
   border-radius: var(--stats-bar-radius) var(--stats-bar-radius) 0 0;
   background: var(--color-primary);
   opacity: .72;
 }
 .stats-forecast__bar--today { opacity: 1; }
+.stats-forecast__bar--empty { min-height: 0; }
 .stats-forecast__day {
   color: var(--color-text-soft);
   font-size: var(--fs-stats-micro);

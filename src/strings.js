@@ -96,6 +96,8 @@ export const S = {
   statsHeatTitle: '近 {n} 周',
   statsHeatAria: '近 {n} 周复习热力图',
   statsTapHint: '点方格看当天',
+  statsPrevDay: '前一天',
+  statsNextDay: '后一天',
   statsDayDetail: '{date} · 复习 {n} 个词',
   statsDayEmpty: '{date} · 没有复习',
   statsCellAria: '{date}，复习 {n} 个词',
@@ -109,6 +111,7 @@ export const S = {
   statsWeekdayFri: '五',
   statsForecastTitle: '未来 7 天到期',
   statsForecastNote: '按当前调度与到期日估算，逾期词计入今天。',
+  statsForecastEmpty: '未来 7 天没有到期的词。',
   statsTodayShort: '今天',
 
   // 复习提醒

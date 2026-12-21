@@ -56,6 +56,8 @@
   text-align: left;
   transition: background-color var(--motion) var(--ease-out);
 }
+/* 带行尾动作按钮的行：上下不留内边距，44px 按钮与 52px 行高对齐 */
+.group .row--action { padding-top: 0; padding-bottom: 0; }
 .group .row__value {
   flex: none;
   display: inline-flex;
@@ -92,8 +94,9 @@
   padding: 0 var(--sp-2);
   margin-right: calc(-1 * var(--sp-2));
   border-radius: var(--radius-sm);
-  color: var(--color-text-soft);
+  color: var(--color-text);
   font-size: var(--fs-sm);
+  font-weight: 500;
   transition: background-color var(--motion) var(--ease-out), color var(--motion) var(--ease-out);
 }
 .row__action:active { background: var(--color-press); color: var(--color-text); }
@@ -164,7 +167,8 @@
   transition: border-color var(--motion) var(--ease-out), transform 140ms var(--ease-out);
 }
 .theme-tile.is-active .theme-swatch {
-  border: 1.5px solid var(--color-primary);
+  border-color: var(--color-primary);
+  box-shadow: inset 0 0 0 0.5px var(--color-primary);
 }
 .theme-swatch--system {
   background: linear-gradient(135deg, var(--swatch-light-bg) 50%, var(--swatch-dark-bg) 50%);
@@ -186,7 +190,7 @@
   justify-content: space-between;
   gap: var(--sp-1);
   padding: 0 var(--sp-1);
-  border-radius: 5px 5px 2px 2px;
+  border-radius: var(--swatch-card-radius);
   border: 1px solid var(--color-card-border);
 }
 .theme-swatch--system .theme-swatch__card {
@@ -351,7 +355,7 @@
   height: auto;
   display: flex;
   flex-direction: column;
-  gap: var(--sp-3);
+  gap: var(--sp-4);
 }
 .dialog.review-scheduler .dialog__title { margin: 0; }
 .review-scheduler__options {
@@ -374,7 +378,8 @@
 }
 .review-scheduler__option:active { background: var(--color-press); }
 .review-scheduler__option.is-active {
-  border: 1.5px solid var(--color-primary);
+  border-color: var(--color-primary);
+  box-shadow: inset 0 0 0 0.5px var(--color-primary);
   background: var(--color-primary-soft);
 }
 .review-scheduler__radio {
@@ -382,7 +387,7 @@
   width: var(--scheduler-radio-size);
   height: var(--scheduler-radio-size);
   margin-top: var(--scheduler-radio-offset);
-  border: 1px solid var(--color-outline);
+  border: 1px solid var(--color-switch-off);
   border-radius: 50%;
   background: var(--color-surface);
 }
@@ -435,7 +440,8 @@
 }
 .review-scheduler__retention-btn:active { background: var(--color-press); }
 .review-scheduler__retention-btn.is-active {
-  border: 1.5px solid var(--color-primary);
+  border-color: var(--color-primary);
+  box-shadow: inset 0 0 0 0.5px var(--color-primary);
   background: var(--color-primary-soft);
   color: var(--color-primary);
   font-weight: 500;
@@ -468,29 +474,40 @@
   align-items: center;
   justify-content: space-between;
   gap: var(--sp-3);
+  min-height: var(--icon-hit);
 }
 .reminder-row__label {
   font-size: var(--fs-md);
   color: var(--color-text);
 }
 .reminder-toggle {
+  position: relative;
   flex: none;
   width: var(--reminder-toggle-w);
   height: var(--reminder-toggle-h);
   padding: var(--reminder-toggle-pad);
   display: flex;
   align-items: center;
-  border: 1px solid var(--color-outline);
+  border: 1px solid var(--color-switch-off);
   border-radius: var(--radius-pill);
-  background: var(--color-surface-2);
+  background: var(--color-switch-off);
   transition: background-color var(--motion) var(--ease-out), border-color var(--motion) var(--ease-out);
+}
+.reminder-toggle::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  height: var(--icon-hit);
+  transform: translateY(-50%);
 }
 .reminder-toggle__dot {
   width: var(--reminder-toggle-dot);
   height: var(--reminder-toggle-dot);
   border-radius: 50%;
-  background: var(--color-surface);
-  box-shadow: var(--shadow-card);
+  background: var(--color-switch-knob);
+  box-shadow: var(--shadow-float);
   transition: transform var(--motion) var(--ease-out), background-color var(--motion) var(--ease-out);
 }
 .reminder-toggle[aria-checked='true'] {
@@ -519,3 +536,4 @@
   font-size: var(--fs-xs);
   line-height: 1.55;
 }
+.reminder-hint { margin-top: calc(-1 * var(--sp-2)); }

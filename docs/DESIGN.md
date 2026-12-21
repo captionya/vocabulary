@@ -36,7 +36,7 @@
 
 ## 5 底线（与审美无关，不许碰）
 
-1. 可点区域不小于 44×44；视觉可以小，热区不能小。
+1. 可点区域不小于 44×44；视觉可以小，热区不能小。唯一例外：统计页 20×7 热力格是密集网格的快捷点选入口（单格约 10–13px），完整的 44×44 触控入口由详情行两侧「前一天 / 后一天」按钮承担（SPEC R-11.7）；不得移除这两个按钮。
 2. 正文对比度不低于 4.5:1；次要文字不低于 3:1。
 3. 不出现横向滚动。
 4. AI 输出时不自动滚动，不抢用户的位置。
@@ -108,6 +108,7 @@
 - **图标归属**：`Icons.jsx` 收共享图标：`CloseIcon` / `BackIcon` / `CopyIcon` / `IdeaIcon` / `MoreIcon`。行内操作图标尺寸 18（写在组件默认 `size` 上，不进 CSS）；「更多」统一为三个竖排圆点（唯一允许填充的图标），不要再写字符 `⋯`。
 - **对话框标题只有一个**：弹窗不叠 eyebrow 小标题（不要"模型设置／选择模型"两层）。
 - **按压态**：`.icon-btn` 按压底色 `--color-press`；菜单项与消息操作按钮的按压底色用 `--color-press`，不要用 `--color-surface`（会和菜单底色糊在一起）。
+- **模型行「已选择」**：它是模型入口的当前值提示，按 §11 保留 `--color-primary`，不按状态标签处理。
 
 ## 11 设置页（v1.5.8 续：排版与视觉升级）
 
@@ -121,15 +122,15 @@
 - **危险操作区分**：数据组里「导出备份」用 `.row__main`（标题 + `.row__sub` 副行「上次导出 · 时间」）；「清空数据」图标与动作按钮使用克制的暖砖红 `--color-danger`（按压 `--color-danger-soft`），避免与普通动作混淆。
 - **弹窗主按钮**：全局弹窗（模型选择器、提示词编辑、确认框等）的主确认按钮统一使用实底 `--color-primary` + `--color-on-primary` + `--radius-sm`，强化主次层级。
 - **页脚**：`.settings-meta` 居中一行小字（版本 · 数据库版本 · 持久存储），不用 mono。
-- **复习提醒行与弹窗**：行尾显示状态 + `ChevronIcon`；弹窗 `.dialog.review-reminder`，开关为 `role="switch"` 的胶囊滑块（关闭 `--color-surface-2` + `--color-outline`，开启 `--color-primary` + `--color-on-primary` 圆点），时间用原生 `input[type=time]`，按钮沿用弹窗底部主次按钮。
-- **学习统计页**：全屏 `.stats-screen`（z-index 35，盖在设置页之上，返回回到设置）；四张 `.stats-card` 2×2；热力图固定 20 列×7 行，格子用 `aspect-ratio: 1`，颜色只引用 `--heat-0..4`（由 `--color-primary` 与 `--color-bg` 动态混出，三套主题自动适配）；选中日 `is-selected` 用 1.5px 文本色描边；未来 7 天预测 7 列柱状，柱高按当天最大值百分比，今天柱不透明、其余 `.72`；禁止横向滚动。
+- **复习提醒行与弹窗**：行尾显示状态 + `ChevronIcon`；弹窗 `.dialog.review-reminder`，开关为 `role="switch"` 的胶囊滑块（关闭态轨道 `--color-switch-off`、圆点 `--color-switch-knob`，开启 `--color-primary` + `--color-on-primary` 圆点；视觉 46×28，外层补 44px 高触控热区），时间用原生 `input[type=time]`，按钮沿用弹窗底部主次按钮。关闭态三主题均满足轨道对弹窗底 ≥3:1、圆点对轨道 ≥3:1。
+- **学习统计页**：全屏 `.stats-screen`（z-index 35，盖在设置页之上，返回回到设置）；四张 `.stats-card` 2×2；热力图固定 20 列×7 行，格子用 `aspect-ratio: 1`，颜色只引用 `--heat-0..4`（由 `--color-primary` 与 `--color-surface` 按主题 `--heat-mix-1..4` 动态混出，三套主题自动适配）；选中日 `is-selected` 用 1.5px 文本色描边、offset 0；热力图详情行两侧放 44×44 前一天/后一天按钮（`.stats-heat__step`）；未来 7 天预测 7 列柱状，柱高按当天最大值百分比，今天柱不透明、其余 `.72`，非零柱最小高度 `--sp-1`；禁止横向滚动。
 
 ## 12 色调（浅色贴合牛皮纸 · 深色保持稳定）
 
 保留橄榄苔绿（H≈101°）与暖纸同色相的原则。浅色经过三轮回调：先「提亮降浊」被用户判为功能表面偏白、不贴纸底；随后两次「再深一点」，最终定版为**纸底与功能表面都深到贴近牛皮纸、表面只比纸底轻一个很浅的灰度差**（不更浅也不更黄）：
 
 - **浅色（暖牛皮纸）**：纸底 `#ede6d8 → #e7deca → #e3d7bf → #decfaf`（H:41° S:42% L:78%，1.5.11 再深几档回到牛皮纸本色）；其余表面只比纸底浅一档——`--color-surface #dfd1b7`（L:80%）、`--color-surface-2 #e0d5c0`（L:82%）、`--color-press #d6c29a`（L:72%，按压更深一档）；主色 `--color-primary #44583b`、`--color-primary-soft #c6d4bf`、`--color-on-primary #f6f5f1`；正文 `#25201b`、次要 `#574b3e`、危险色 `#8d3b2f`。
-- **深色（夜间书房）**：纸底、表面与橄榄苔绿主色维持原定值不变（`#141210` / `#211e1a` / `#26231e` / `#97ae7f` / `#2c3124` / `#131a10`），仅补充 `--color-danger #d68378`、`--color-card-border` 与统一阴影变量。
+- **深色（夜间书房）**：纸底、表面与橄榄苔绿主色维持原定值不变（`#141210` / `#211e1a` / `#26231e` / `#97ae7f` / `#2c3124` / `#131a10`），次要文字 `--color-text-soft` 为 `#a09a8f`（保证在 `--color-primary-soft` 上 ≥4.5:1）；补充 `--color-danger #d68378`、`--color-card-border`、`--color-switch-off #756a5b`、`--color-switch-knob #d8d2c6` 与统一阴影变量。
 - **状态栏配色（三套外观 + 跟随系统都适配）**：`src/theme.js` 的 `applyTheme()` 每次切主题（含「跟随系统」监听 `prefers-color-scheme` 变化）都调原生插件 `ThemeBars.set({ color, lightIcons })`（`android/.../ThemeBarsPlugin.java`）：浅色 → `#decfaf`（与纸底同色）深图标、深色 → `#141210` 浅图标、素笺 → `#f2f1ed` 深图标、跟随系统按系统深浅解析为浅色/深色。`MainActivity.onResume/onConfigurationChanged` 会按插件记住的主题重新刷一遍，避免 Capacitor SystemBars 按系统 night 模式把状态栏刷回不对应的配色；插件还没被网页调用前，兜底用 `values/colors.xml` 与 `PAPER_LIGHT/PAPER_DARK`。
 - **换纸底时要一起改**：`theme.js THEME_COLORS`、`index.html theme-color`、`manifest background_color/theme_color`、`capacitor.config.json backgroundColor`、安卓 `values/colors.xml app_window_background`、`MainActivity PAPER_LIGHT`、`tokens.css --swatch-light-*`。
 

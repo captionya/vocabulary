@@ -264,7 +264,7 @@ export function Settings({ onClose, prefs, onPref, onDataChanged }) {
 
         <div class="section-title">{S.sectionData}</div>
         <div class="group group--icons">
-          <div class="row">
+          <div class="row row--action">
             <span class="row__icon" aria-hidden="true"><ExportIcon /></span>
             <span class="row__main">
               <span>{S.exportRow}</span>
@@ -278,7 +278,7 @@ export function Settings({ onClose, prefs, onPref, onDataChanged }) {
               {S.exportAction}
             </button>
           </div>
-          <div class="row">
+          <div class="row row--action">
             <span class="row__icon" aria-hidden="true"><ImportIcon /></span>
             <span class="row__main"><span>{S.importRow}</span></span>
             <button
@@ -296,7 +296,7 @@ export function Settings({ onClose, prefs, onPref, onDataChanged }) {
             hidden
             onChange={onPickFile}
           />
-          <div class="row row--danger">
+          <div class="row row--action row--danger">
             <span class="row__icon row__icon--danger" aria-hidden="true"><TrashIcon /></span>
             <span class="row__main"><span>{S.clearRow}</span></span>
             <button class="row__action row__action--danger" disabled={busy} onClick={onClearClick}>
@@ -309,7 +309,7 @@ export function Settings({ onClose, prefs, onPref, onDataChanged }) {
 
         {nativeApp && (
           <div class="group group--icons group--spaced">
-            <div class="row">
+            <div class="row row--action">
               <span class="row__icon" aria-hidden="true"><UpdateIcon /></span>
               <span class="row__main"><span>{S.updateRowLabel}</span></span>
               <button

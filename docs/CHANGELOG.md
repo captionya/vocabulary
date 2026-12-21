@@ -8,6 +8,18 @@
 
 视觉层修复，未碰契约，数据库仍为 v2。
 
+## v1.5.18（已发版，versionCode 20）· 美术打磨：开关状态、弹窗间距、热力色阶与设置页细节
+
+**碰的层**：视觉（`src/tokens.css`、`src/settings.css`、`src/stats.css`、`src/backup.css`、`src/Settings.jsx`、`src/Stats.jsx`、`src/strings.js`）＋文档（`docs/DESIGN.md`、`docs/SPEC.md`、`docs/CHANGELOG.md`）；未碰数据库（仍为 v2）、复习/统计/提醒逻辑、`ai.js`、`functions/`、`android/`
+**改了什么**：
+- 复习提醒开关：关闭态新增高对比 `--color-switch-off` / `--color-switch-knob`（三主题圆点对轨道、轨道对弹窗底均 ≥3:1），补 44px 触控热区；未选复习调度单选圈复用同一轨道色。
+- 调度/提醒弹窗：统一 `gap: var(--sp-4)`、基础 `.dialog` 内边距改用间距 token；选中态由 1px→1.5px 边框改为 1px 边框 + 0.5px inset 阴影，消除点选位移；提醒 hint 与上一行归组。
+- 学习统计：热力色阶改由 `--color-primary` 与 `--color-surface` 按主题 `--heat-mix-1..4` 混出，三主题五档均可分辨；选中环 offset 收至 0；详情行两侧新增 44×44 前一天/后一天按钮（R-11.7）；非零预测柱最小高度 `--sp-1`，全零时显示空态文案；标签字号 `--fs-stats-micro` 10→11px。
+- 设置页：浅色卡片边框/阴影略加强；行尾动作按钮改为主文字色 500 字重；带动作按钮的行统一 52px；外观色卡圆角收进 token。
+- 深色 `--color-text-soft` 调为 `#a09a8f`，选中调度卡说明文字对比度 ≥4.5:1；模型行「已选择」按 DESIGN §11 保留主色并补充说明。
+**为什么**：Sonnet 美术评审第一轮（无截图/代码层）定位出开关状态不可读、热力色阶断层、弹窗节奏不统一、设置页按钮与信息文字层级混淆等细节，按三主题统一修正。
+**基线**：待云端 Release APK 完成后回填（预期 versionCode 20 / versionName 1.5.18）
+
 ## v1.5.17（已发版，versionCode 19）· 云端自动发版（GitHub Actions `Release APK`）
 
 **碰的层**：CI / 发版流程（新增 `.github/workflows/release-apk.yml`；改 `docs/APK-BUILD.md`、`docs/CHANGELOG.md`）；未碰 `src/`、`android/` 源码、数据库（仍为 v2）

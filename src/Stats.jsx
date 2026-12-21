@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'preact/hooks'
 import { S, fmt } from './strings.js'
-import { BackIcon } from './Icons.jsx'
+import { BackIcon, ChevronIcon } from './Icons.jsx'
 import { toUiError } from './uiError.js'
 import { loadStats, STATS_WEEKS } from './stats.js'
 import './stats.css'
@@ -43,6 +43,15 @@ export function Stats({ onClose }) {
 
   const selectedCell = data ? data.heatmap.cells.find((cell) => cell.date === selected) : null
   const maxForecast = data ? Math.max(1, ...data.forecast.map((day) => day.count)) : 1
+  const selectableCells = data ? data.heatmap.cells.filter((cell) => !cell.future) : []
+  const selectedIndex = selectableCells.findIndex((cell) => cell.date === selected)
+  const hasForecast = data ? data.forecast.some((day) => day.count > 0) : false
+
+  function stepDay(delta) {
+    if (selectedIndex < 0) return
+    const next = selectableCells[selectedIndex + delta]
+    if (next) setSelected(next.date)
+  }
 
   return (
     <div class="stats-screen" role="dialog" aria-modal="true" aria-labelledby="stats-title">
@@ -132,10 +141,32 @@ export function Stats({ onClose }) {
                     )
                   })}
                 </div>
-                <div class="stats-heat__detail">
-                  {selectedCell && selectedCell.count > 0
-                    ? fmt(S.statsDayDetail, { date: monthDay(selected), n: String(selectedCell.count) })
-                    : fmt(S.statsDayEmpty, { date: monthDay(selected || data.today) })}
+                <div class="stats-heat__detail-row">
+                  <button
+                    type="button"
+                    class="icon-btn stats-heat__step stats-heat__step--prev"
+                    aria-label={S.statsPrevDay}
+                    title={S.statsPrevDay}
+                    disabled={selectedIndex <= 0}
+                    onClick={() => stepDay(-1)}
+                  >
+                    <ChevronIcon size={18} />
+                  </button>
+                  <div class="stats-heat__detail" aria-live="polite">
+                    {selectedCell && selectedCell.count > 0
+                      ? fmt(S.statsDayDetail, { date: monthDay(selected), n: String(selectedCell.count) })
+                      : fmt(S.statsDayEmpty, { date: monthDay(selected || data.today) })}
+                  </div>
+                  <button
+                    type="button"
+                    class="icon-btn stats-heat__step"
+                    aria-label={S.statsNextDay}
+                    title={S.statsNextDay}
+                    disabled={selectedIndex < 0 || selectedIndex >= selectableCells.length - 1}
+                    onClick={() => stepDay(1)}
+                  >
+                    <ChevronIcon size={18} />
+                  </button>
                 </div>
                 <div class="stats-heat__legend" aria-hidden="true">
                   <span>{S.statsLess}</span>
@@ -156,21 +187,21 @@ export function Stats({ onClose }) {
               <div class="stats-forecast">
                 {data.forecast.map((day, index) => {
                   const pct = Math.round((day.count / maxForecast) * 100)
+                  const barClass = 'stats-forecast__bar'
+                    + (index === 0 ? ' stats-forecast__bar--today' : '')
+                    + (day.count === 0 ? ' stats-forecast__bar--empty' : '')
                   return (
                     <div key={day.date} class="stats-forecast__col">
                       <span class="stats-forecast__count">{day.count > 0 ? day.count : ''}</span>
                       <span class="stats-forecast__track">
-                        <span
-                          class={index === 0 ? 'stats-forecast__bar stats-forecast__bar--today' : 'stats-forecast__bar'}
-                          style={{ height: pct + '%' }}
-                        />
+                        <span class={barClass} style={{ height: pct + '%' }} />
                       </span>
                       <span class="stats-forecast__day">{index === 0 ? S.statsTodayShort : shortDay(day.date)}</span>
                     </div>
                   )
                 })}
               </div>
-              <div class="stats-forecast__note">{S.statsForecastNote}</div>
+              <div class="stats-forecast__note">{hasForecast ? S.statsForecastNote : S.statsForecastEmpty}</div>
             </div>
           </>
         )}
