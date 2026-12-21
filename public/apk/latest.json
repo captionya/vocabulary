@@ -1,7 +1,7 @@
 {
-  "versionCode": 20,
-  "versionName": "1.5.18",
+  "versionCode": 21,
+  "versionName": "1.5.19",
   "apkUrl": "https://vocabulary-a97.pages.dev/apk/vocabulary.apk",
-  "sha256": "73ed57212c790c6b214dbdbb619a1a3e40fd2679f0f783ed7acf6fa4409bcf18",
-  "notes": "v1.5.18 美术打磨：开关状态、弹窗节奏、热力色阶与设置页细节"
+  "sha256": "b0f23b7bfc6dddb941e794ef6b94a1b579fe76fa8c8db91d1f83ddfe761b0cd8",
+  "notes": "v1.5.19 词条列表精简与分区标题统一"
 }
