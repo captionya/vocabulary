@@ -18,7 +18,7 @@
 - 设置页：浅色卡片边框/阴影略加强；行尾动作按钮改为主文字色 500 字重；带动作按钮的行统一 52px；外观色卡圆角收进 token。
 - 深色 `--color-text-soft` 调为 `#a09a8f`，选中调度卡说明文字对比度 ≥4.5:1；模型行「已选择」按 DESIGN §11 保留主色并补充说明。
 **为什么**：Sonnet 美术评审第一轮（无截图/代码层）定位出开关状态不可读、热力色阶断层、弹窗节奏不统一、设置页按钮与信息文字层级混淆等细节，按三主题统一修正。
-**基线**：待云端 Release APK 完成后回填（预期 versionCode 20 / versionName 1.5.18）
+**基线**：APK 1,608,121 字节（约 1.6MB）；sha256 `73ed57212c790c6b214dbdbb619a1a3e40fd2679f0f783ed7acf6fa4409bcf18`；versionCode 20 / versionName 1.5.18；云端 Release APK 校验通过，线上 latest.json 与下载 APK 的 sha256 一致。
 
 ## v1.5.17（已发版，versionCode 19）· 云端自动发版（GitHub Actions `Release APK`）
 
