@@ -65,6 +65,10 @@
   --fs-mdlg: 18px;
   --fs-lg: 20px;
   --fs-xl: 28px;
+  --fs-section-title: 14px;
+  --section-title-ls: 0.04em;
+  --section-title-lh: 1.4;
+  --fs-record-word: 17px;
   --reading-lh: 1.7;
 
   /* 间距 */
@@ -93,7 +97,6 @@
   --drawer-brand-pad: 16px;
   --search-h: 38px;
   --nav-h: 40px;
-  --row-more: 36px;
   --pronounce-btn: 32px;
   --scheduler-radio-size: 18px;
   --scheduler-radio-inset: 3px;
@@ -114,6 +117,10 @@
   --btn-sm-h: 30px;
   --field-min-h: 104px;
   --row-min-h: 52px;
+  --record-row-h: 52px;
+  --record-menu-min-w: 156px;
+  --record-rule: var(--color-line);
+  --record-press-scale: 0.985;
   --prompt-editor-w: min(100%, 640px);
   --prompt-editor-h: min(72dvh, 600px);
   --list-empty-min-h: 130px;
