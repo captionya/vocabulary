@@ -11,10 +11,11 @@
 
 /* 分区标题：克制的小号灰度标题，视觉对齐卡片内文字 */
 .section-title {
-  padding: var(--sp-5) var(--sp-2) var(--sp-2);
-  font-size: var(--fs-xs);
+  padding: var(--sp-6) var(--sp-2) var(--sp-2);
+  font-size: var(--fs-section-title);
   font-weight: 500;
-  letter-spacing: 0.04em;
+  letter-spacing: var(--section-title-ls);
+  line-height: var(--section-title-lh);
   color: var(--color-text-soft);
 }
 .content--settings > .section-title:first-child { padding-top: var(--sp-2); }
