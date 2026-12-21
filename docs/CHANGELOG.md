@@ -8,6 +8,17 @@
 
 视觉层修复，未碰契约，数据库仍为 v2。
 
+## v1.5.19（已发版，versionCode 21）· 词条列表精简与分区标题统一
+
+**碰的层**：视觉与交互（`src/tokens.css`、`src/settings.css`、`src/records.css`、`src/drawer.css`、`src/Records.jsx`、`src/App.jsx`、`src/strings.js`）＋文档（`docs/SPEC.md`、`docs/DESIGN.md`、`docs/CHECKLIST.md`、`docs/CHANGELOG.md`）；未碰数据库（仍为 v2）、复习算法与统计口径、`src/ai.js`、`functions/`、`android/`、版本号与发布物料
+**改了什么**：
+- 词条行去掉释义预览、「已解释」标签与行尾三点按钮：每行只显示 17px 衬线单词（`--fs-record-word`），行高 52px（`--record-row-h`），行间 1px `--record-rule` 细线；待解释／失败只在行尾显示「生成中」／「未完成」并降低单词灰度。
+- 行内管理菜单改为长按（500ms）／右键／键盘菜单键打开：`.record-row__menu` 挂在行内向下展开、贴底自动上翻；菜单项 44px 热区；`role="menu"`／`menuitem`、Escape 与点外关闭、焦点回到行按钮；`Records` 新增 `open` prop，抽屉关闭时清掉菜单与计时器。
+- 分区标题统一：设置页 `.section-title` 与抽屉 `.records-bar__title` 均为 `--fs-section-title`（14px）／500／次要灰度；设置页标题上间距 20→24px。
+- 清理：删除 `preview()`、`recordExplained`、`recordPreviewEmpty`、`--row-more`、无引用的 `.drawer-sec`。
+**为什么**：词条列表两行＋预览＋「已解释」＋三点按钮信息过载，目录感不足；分区标题在设置页与抽屉两处字号／字重不一致。
+**基线**：待云端 Release APK 完成后回填（预期 versionCode 21 / versionName 1.5.19）
+
 ## v1.5.18（已发版，versionCode 20）· 美术打磨：开关状态、弹窗间距、热力色阶与设置页细节
 
 **碰的层**：视觉（`src/tokens.css`、`src/settings.css`、`src/stats.css`、`src/backup.css`、`src/Settings.jsx`、`src/Stats.jsx`、`src/strings.js`）＋文档（`docs/DESIGN.md`、`docs/SPEC.md`、`docs/CHANGELOG.md`）；未碰数据库（仍为 v2）、复习/统计/提醒逻辑、`ai.js`、`functions/`、`android/`
