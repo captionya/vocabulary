@@ -17,7 +17,7 @@
 - 分区标题统一：设置页 `.section-title` 与抽屉 `.records-bar__title` 均为 `--fs-section-title`（14px）／500／次要灰度；设置页标题上间距 20→24px。
 - 清理：删除 `preview()`、`recordExplained`、`recordPreviewEmpty`、`--row-more`、无引用的 `.drawer-sec`。
 **为什么**：词条列表两行＋预览＋「已解释」＋三点按钮信息过载，目录感不足；分区标题在设置页与抽屉两处字号／字重不一致。
-**基线**：待云端 Release APK 完成后回填（预期 versionCode 21 / versionName 1.5.19）
+**基线**：APK 1,610,073 字节（约 1.6MB）；sha256 `b0f23b7bfc6dddb941e794ef6b94a1b579fe76fa8c8db91d1f83ddfe761b0cd8`；versionCode 21 / versionName 1.5.19；云端 Release APK 校验通过，线上 latest.json 与下载 APK 的 sha256 一致；unzip 无 `assets/public/apk`；390×844 与 360×740 浅色 / 深色 / 素笺三主题截图核对通过；GitHub Release `v1.5.19-vc21` 已创建。
 
 ## v1.5.18（已发版，versionCode 20）· 美术打磨：开关状态、弹窗间距、热力色阶与设置页细节
 
