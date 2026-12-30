@@ -8,12 +8,12 @@
 
 视觉层修复，未碰契约，数据库仍为 v2。
 
-## v1.6.1（versionCode 23）· 「改写词汇卡」图标定稿
+## v1.6.1（已发版，versionCode 23）· 「改写词汇卡」图标定稿
 
 **碰的层**：视觉图标（`src/Icons.jsx`）＋文档（`docs/DESIGN.md`、`docs/CHANGELOG.md`）；未碰数据库（仍为 v2）、交互、复习逻辑、`src/ai.js`、`functions/`、`android/`、`public/apk/`
 **改了什么**：`EditIcon` 由羽毛笔换成「斜笔＋笔尾线＋一条墨线」的改稿符号；按钮、无障碍标签与文案不变。
 **为什么**：18px 实际尺寸下羽毛笔更接近叶片，辨识度不如改稿符号；斜笔＋墨线与方框铅笔（新建条目）区分明确，也更贴近「改写词汇卡」。
-**基线**：待 CI 发版后回填。
+**基线**：APK 1,610,525 字节（约 1.6MB）；sha256 `51e7e6090a138d819c37edac386c4cd3057edff995d13ea071731f8e9d24496b`；versionCode 23 / versionName 1.6.1；线上 latest.json 与下载 APK 的 sha256 一致。
 
 ## v1.6.0（已发版，versionCode 22）· 词条移入书籍与「改写词汇卡」
 
