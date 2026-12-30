@@ -1,7 +1,7 @@
 {
-  "versionCode": 21,
-  "versionName": "1.5.19",
+  "versionCode": 22,
+  "versionName": "1.6.0",
   "apkUrl": "https://vocabulary-a97.pages.dev/apk/vocabulary.apk",
-  "sha256": "b0f23b7bfc6dddb941e794ef6b94a1b579fe76fa8c8db91d1f83ddfe761b0cd8",
-  "notes": "v1.5.19 词条列表精简与分区标题统一"
+  "sha256": "af91fc45e91886a6920154ad13214f103a6008364d38d066fac05141dc12a955",
+  "notes": "release: v1.6.0 (versionCode 22)"
 }
