@@ -8,6 +8,16 @@
 
 视觉层修复，未碰契约，数据库仍为 v2。
 
+## v1.6.0（versionCode 22）· 词条移入书籍与「改写词汇卡」
+
+**碰的层**：交互（`src/Records.jsx`、`src/App.jsx`、`src/records.css`、`src/strings.js`）＋视觉图标（`src/Icons.jsx`、`src/Chat.jsx`）＋文档（`docs/SPEC.md`、`docs/DESIGN.md`、`docs/CHECKLIST.md`、`docs/CHANGELOG.md`）；未碰数据库（仍为 v2）、复习逻辑、`src/ai.js`、`functions/`、`android/`、`public/apk/`
+**改了什么**：
+- 词条长按菜单新增「移到书籍…」：弹窗列出「未分类」与全部书籍，当前项主色＋勾；点其他项立即移动并提示去向，当前列表与到期数量立即刷新；从书内移出或换书后该行从当前书内列表消失。移动只改 `entry.bookId`（`putEntry(..., { touch: false })`），不改 `updatedAt`、词条内容、复习进度、对话与出处。删除旧的「移出书籍」菜单项与 `bookMoveOut` 文案。
+- 「改写词汇卡」：AI 首条回复下的编辑按钮图标由灯泡 `IdeaIcon` 换成羽毛笔 `EditIcon`（带羽纹细节，与新建条目的方框铅笔区分）；按钮辅助文案「编辑背面」改为「改写词汇卡」，保存失败、覆盖询问等文案中的「背面」统一为「词汇卡」。
+- 文档同步：SPEC R-2.7／R-3.6／R-5.6，DESIGN §10／§14，CHECKLIST 对应条目。
+**为什么**：此前只有书内「移出书籍」，没有把已有词条放进或换到另一本书的入口；灯泡图标不贴合「改写词汇卡」，方框铅笔又和新建条目重复；「背面」叫法与日常称呼不统一。
+**基线**：待 CI 发版后回填。
+
 ## v1.5.19（已发版，versionCode 21）· 词条列表精简与分区标题统一
 
 **碰的层**：视觉与交互（`src/tokens.css`、`src/settings.css`、`src/records.css`、`src/drawer.css`、`src/Records.jsx`、`src/App.jsx`、`src/strings.js`）＋文档（`docs/SPEC.md`、`docs/DESIGN.md`、`docs/CHECKLIST.md`、`docs/CHANGELOG.md`）；未碰数据库（仍为 v2）、复习算法与统计口径、`src/ai.js`、`functions/`、`android/`、版本号与发布物料

@@ -282,3 +282,52 @@
   background: var(--color-line);
 }
 .records-bar__menu .records-bar__shelf-btn:active { background: var(--color-press); }
+
+/* 移到书籍弹窗：未分类 + 各书单选，点一下即移动 */
+.dialog.move-book {
+  width: min(100%, var(--dialog-max-w));
+  height: auto;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-4);
+}
+.dialog.move-book .dialog__title { margin: 0; }
+.move-book__list {
+  display: flex;
+  flex-direction: column;
+  max-height: min(48dvh, 20rem);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border: 1px solid var(--color-card-border);
+  border-radius: var(--radius);
+  background: var(--color-surface-2);
+}
+.move-book__option {
+  width: 100%;
+  min-height: var(--icon-hit);
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  padding: 0 var(--sp-3);
+  border: 0;
+  border-bottom: 1px solid var(--color-line);
+  border-radius: 0;
+  background: transparent;
+  color: var(--color-text);
+  font-size: var(--fs-sm);
+  text-align: left;
+}
+.move-book__option:last-child { border-bottom: 0; }
+.move-book__option:active { background: var(--color-press); }
+.move-book__option:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+.move-book__option:disabled { opacity: 0.55; }
+.move-book__option.is-current { color: var(--color-primary); }
+.move-book__name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.move-book__check { flex: none; display: inline-flex; color: var(--color-primary); }
+.move-book__error { margin: 0; color: var(--color-danger); font-size: var(--fs-xs); line-height: 1.5; }

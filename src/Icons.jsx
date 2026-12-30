@@ -57,7 +57,7 @@ export function CopyIcon({ size = 18 }) {
   )
 }
 
-export function IdeaIcon({ size = 18 }) {
+export function EditIcon({ size = 18 }) {
   return (
     <svg
       width={size}
@@ -70,9 +70,9 @@ export function IdeaIcon({ size = 18 }) {
       stroke-linejoin="round"
       aria-hidden="true"
     >
-      <path d="M9 18h6M10 21h4" />
-      <path d="M8.2 14.8a7 7 0 1 1 7.6 0c-.9.7-1.3 1.5-1.3 2.2h-5c0-.7-.4-1.5-1.3-2.2z" />
-      <path d="M12 1.8v1.5M4.7 4.7l1.1 1.1M19.3 4.7l-1.1 1.1" />
+      <path d="M12.7 19a2 2 0 0 0 1.4-.6l6.2-6.2a6 6 0 0 0-8.5-8.5L5.6 9.9A2 2 0 0 0 5 11.3V18a1 1 0 0 0 1 1z" />
+      <path d="M16 8 4.5 19.5" />
+      <path d="M13.8 9.2c.9.3 1.6 1 1.9 1.9" />
     </svg>
   )
 }

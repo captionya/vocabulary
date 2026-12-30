@@ -5,7 +5,7 @@ import { isRunning, removeEntry, subscribe } from './entries.js'
 import { resetReviewProgress } from './review.js'
 import { getReviewSchedule } from './fsrs.js'
 import { Modal } from './Modal.jsx'
-import { CloseIcon } from './Icons.jsx'
+import { CheckIcon, CloseIcon } from './Icons.jsx'
 import './records.css'
 
 const RECORD_LONG_PRESS_MS = 500       // 与 App.jsx 的 LONG_PRESS_MS 保持相同
@@ -31,7 +31,7 @@ function searchableText(entry) {
   ].join(' ').toLocaleLowerCase()
 }
 
-export function Records({ onOpenEntry, activeBookId = null, onDueChanged, refreshKey = 0, query = '', open = false }) {
+export function Records({ onOpenEntry, activeBookId = null, onDueChanged, refreshKey = 0, query = '', open = false, books = [] }) {
   const [entries, setEntries] = useState([])
   const [target, setTarget] = useState(null)
   const [dialogStep, setDialogStep] = useState(0)
@@ -41,10 +41,14 @@ export function Records({ onOpenEntry, activeBookId = null, onDueChanged, refres
   const [menuId, setMenuId] = useState(null)
   const [menuUp, setMenuUp] = useState(false)
   const [pressingId, setPressingId] = useState(null)
+  const [moveTarget, setMoveTarget] = useState(null)
+  const [moving, setMoving] = useState(false)
+  const [moveError, setMoveError] = useState('')
 
   const menuRef = useRef(null)
   const rowBtnRef = useRef(null)
   const dialogRef = useRef(null)
+  const moveDialogRef = useRef(null)
   const suppressClickRef = useRef(false)
   const suppressTimerRef = useRef(null)
   const pressRef = useRef(null)
@@ -306,15 +310,38 @@ export function Records({ onOpenEntry, activeBookId = null, onDueChanged, refres
     }
   }
 
-  async function moveOut(entry) {
+  function openMoveBook(entry) {
+    setMoveTarget(entry)
+    setMoveError('')
+  }
+
+  function closeMoveBook() {
+    if (moving) return
+    setMoveTarget(null)
+    setMoveError('')
+    if (rowBtnRef.current?.isConnected) rowBtnRef.current.focus({ preventScroll: true })
+  }
+
+  async function moveToBook(bookId) {
+    if (!moveTarget || moving) return
+    const nextBookId = bookId ?? null
+    if ((moveTarget.bookId ?? null) === nextBookId) { closeMoveBook(); return }
+    setMoving(true)
+    setMoveError('')
     try {
-      const current = await getEntry(entry.id)
-      if (!current || current.bookId !== activeBookId) return
-      await putEntry({ ...current, bookId: null })
-      setNotice(S.bookReleased)
+      const fresh = await getEntry(moveTarget.id)
+      if (!fresh) throw new Error('Entry not found')
+      await putEntry({ ...fresh, bookId: nextBookId }, { touch: false })
+      const book = books.find((row) => row.id === nextBookId)
+      setNotice(book ? fmt(S.moveBookDone, { name: book.name }) : S.moveBookOut)
+      setMoveTarget(null)
       await refresh()
       onDueChanged?.()
-    } catch (_) { setNotice(S.bookOperationFailed) }
+    } catch (_) {
+      setMoveError(S.bookOperationFailed)
+    } finally {
+      setMoving(false)
+    }
   }
 
   async function askDelete(entry) {
@@ -421,6 +448,10 @@ export function Records({ onOpenEntry, activeBookId = null, onDueChanged, refres
   }, [dialogStep])
 
   useEffect(() => {
+    if (moveTarget) moveDialogRef.current?.focus()
+  }, [moveTarget])
+
+  useEffect(() => {
     return () => resetAll()
   }, [])
 
@@ -470,9 +501,9 @@ export function Records({ onOpenEntry, activeBookId = null, onDueChanged, refres
                       ref={menuRef}
                       onKeyDown={onMenuKeyDown}
                     >
-                      {activeBookId && (
+                      {(books.length > 0 || entry.bookId) && (
                         <button type="button" role="menuitem" tabIndex={-1}
-                          onClick={() => { closeMenu(); moveOut(entry) }}>{S.bookMoveOut}</button>
+                          onClick={() => { closeMenu(); openMoveBook(entry) }}>{S.moveBook}</button>
                       )}
                       {entry.status === 'explained' && (
                         <button type="button" role="menuitem" tabIndex={-1} onClick={async () => {
@@ -517,6 +548,32 @@ export function Records({ onOpenEntry, activeBookId = null, onDueChanged, refres
                 {deleting ? S.saving : dialogStep === 1 ? S.next : S.confirmAgain}
               </button>
             </div>
+          </section>
+        </Modal>
+      )}
+
+      {moveTarget && (
+        <Modal onClose={closeMoveBook}>
+          <section class="dialog move-book" role="dialog" aria-modal="true" aria-labelledby="move-book-title"
+            tabIndex={-1} ref={moveDialogRef}>
+            <button type="button" class="dialog__close" aria-label={S.close} title={S.close}
+              onClick={closeMoveBook}><CloseIcon /></button>
+            <h2 class="dialog__title" id="move-book-title">{S.moveBookTitle}</h2>
+            <div class="move-book__list">
+              {[{ id: null, name: S.bookUncategorized }, ...books.map((book) => ({ id: book.id, name: book.name }))].map((option) => {
+                const current = (moveTarget.bookId ?? null) === option.id
+                return (
+                  <button type="button" key={option.id ?? 'uncategorized'} disabled={moving}
+                    class={'move-book__option' + (current ? ' is-current' : '')}
+                    aria-current={current ? 'true' : undefined}
+                    onClick={() => moveToBook(option.id)}>
+                    <span class="move-book__name">{option.name}</span>
+                    {current && <span class="move-book__check"><CheckIcon size={16} /></span>}
+                  </button>
+                )
+              })}
+            </div>
+            {moveError && <p class="move-book__error" role="alert">{moveError}</p>}
           </section>
         </Modal>
       )}

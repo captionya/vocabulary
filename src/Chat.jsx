@@ -8,7 +8,7 @@ import { Markdown } from './Markdown.jsx'
 import { ErrorLine } from './Dialog.jsx'
 import { toUiError } from './uiError.js'
 import { Modal } from './Modal.jsx'
-import { CloseIcon, CopyIcon, IdeaIcon, MoreIcon } from './Icons.jsx'
+import { CloseIcon, CopyIcon, EditIcon, MoreIcon } from './Icons.jsx'
 import { Pronounce } from './Pronounce.jsx'
 import { ensurePhonetic } from './phonetic.js'
 import './chat.css'
@@ -49,7 +49,7 @@ function Message({message,onRegenerate,onEditBack,firstAssistant,disabled,pronou
           disabled={disabled} onClick={copyMessage}><CopyIcon />{(copied||copyFailed)&&<span class="message__copy-feedback">{copied?S.copied:S.copyFailed}</span>}</button>
         {firstAssistant && !message.failed && (
           <button type="button" class="message__icon-btn" aria-label={S.editBack} title={S.editBack}
-            disabled={disabled} onClick={onEditBack}><IdeaIcon /></button>
+            disabled={disabled} onClick={onEditBack}><EditIcon /></button>
         )}
         <div class="message__menu-wrap">
           <button type="button" class="message__icon-btn" aria-label={S.morePlus} title={S.morePlus}

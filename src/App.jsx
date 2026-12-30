@@ -523,6 +523,7 @@ export function App() {
                   onDueChanged={refreshReviewDue}
                   refreshKey={recordsKey}
                   open={pane === 1}
+                  books={books}
                   onOpenEntry={(id) => { setEntryId(id); setPane(0) }}
                 />
               </div>
