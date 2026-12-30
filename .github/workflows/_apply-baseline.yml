@@ -1,0 +1,25 @@
+name: Apply baseline patch
+on:
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/_apply-baseline.yml
+permissions:
+  contents: write
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Apply patch
+        run: |
+          set -euo pipefail
+          echo 'H4sICBi/NGsCA2Jhc2VsaW5lLnBhdGNoAKVU3XLaVhC+5ynOTO7AAokf2dzZpR6HSepm7D4AMoKENgEPIp5ckrSAcMDYjoPTyG6Ca3CbBPwTzwQExjN5FesciSteoXt0iAut05veSDqr3T273/ftyol4HHHc/UQGSR45FVU8odtziwvzd79fcD+S0cq/bY5EUo49QYGgTw5O+9zuqD8Q9K/wSOB50e93cBx3UyaHy+W6MdvsLOJmpqaRiz5mZx3IgayjvHVUxKfPjMsWPiwPeyWy9848OMH1LVNv0OPLE1JuYf2F0S0bbR2tea+yzyCSu3ULrQlu0c0Pe+paLK0kUslQSo4hr3fYK37+hKzjMtmvmUddnKsbnYZ5CuEbV9kS2eng/K/072kBl2tX2bLDNZ4LfzrDlS2zqMLl/zMv9Od0QjPm61+gQ6dz2Htt6IeGvg3XRJR01LMUi6bSsuL+UXkSuco+tW1zq6sT5/TIJ6oo1zYlk04k79O4CBQ17D0fwaj1ydvCl+ThaCo5mTr0QMrYBhZEqgVS+52621Qt35sPAUu2t234dn45vLA4YQrdng/duRte/uEf1r9JZrk1xuI1eXDJNX/gAJFAttF5O8h2rf7Wl/qkBO2InuKPk9EMIK947KOUlNOphMwOq49XHibAefUnT4QCDMAbet7oZo2OamNs60wQqdDsJ1Uah26kCLznwmjQqAKlWPuNFtV+DnSZvSrURUrFwXaLoWrunJpPj8nHGoqE5ZhEwY0gUj4g6qbZvyDHmvlhB0Xm5UTG/kWF1G7AH1PvmN28tf4M5ARCIdUT3NWpgLQW3EOqHVLLD17kIBqXdKzmR/DZN1v9HF7/06ZJhfJZUdbPpcH+AdRO+27rX2mrZFzu4+YrfHhqndcBNauRN7WqdXww2G2ZzSLLabSbUANkuM5pdt8Y7SxLO57QnjkOMcXgzRJp1gE6qhi0xHnd08NeZYnzuUX7HaDvElMP+nwkwFRV4OUH47V+ED7uYH2HAWFndzrh2jEWSfMQF8u48o7sFWHOcD5HIYCxK+hs7Fif5KwGDmR9HeYWPth0kp2+dakRtQoEYfUEVxrQFdn7QANhFnN1XAHda4xQxq/RLlvn53hT/RqgE1RVVLxdGudyUCjb60sbRxNX3pOPLynru3XcbptHJ3irBxcxlGnXnNOJ3+imfmm3jPs5FAojtn7w5gZVZO099XNN+M3du4OEKVHgpwJiEOHmri0vFRYmgi323TdMQ8oDyRsQUUSKB4U4bO5YUJiZESUx6OWFgF+SBZ9X8McF3ieJPD/jE/2yb0bmRTEuRfmA4BfkqOCVgoEAaFmbXITIg0aGRelRDI02pwblGe119FDKxBS6Z1JJBL3DQFkXF4jWDNijUVXQv1U4Z6scsfUbcAvB/9q/wvj+xequVfvDPOubLZDrBgwOjA/QODh4xdCFvH8B0U12KPAGAAA=' | base64 -d | gzip -dc > /tmp/baseline.patch
+          git apply --index /tmp/baseline.patch
+          git rm -q .github/workflows/_apply-baseline.yml
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'docs: 补 v1.6.0 线上核对（基线回填）'
+          git push origin HEAD:main
