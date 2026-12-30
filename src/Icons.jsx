@@ -70,9 +70,9 @@ export function EditIcon({ size = 18 }) {
       stroke-linejoin="round"
       aria-hidden="true"
     >
-      <path d="M12.7 19a2 2 0 0 0 1.4-.6l6.2-6.2a6 6 0 0 0-8.5-8.5L5.6 9.9A2 2 0 0 0 5 11.3V18a1 1 0 0 0 1 1z" />
-      <path d="M16 8 4.5 19.5" />
-      <path d="M13.8 9.2c.9.3 1.6 1 1.9 1.9" />
+      <path d="M15.6 4.9a2.1 2.1 0 0 1 3 3L8.3 18.2l-4 .9.9-4z" />
+      <path d="M13.5 7l3 3" />
+      <path d="M4.5 20.8h15" />
     </svg>
   )
 }
