@@ -8,7 +8,7 @@
 
 视觉层修复，未碰契约，数据库仍为 v2。
 
-## v1.6.2（待发版）· 热区、一致性与书架多选释放
+## v1.6.2（已发版，versionCode 24）· 热区、一致性与书架多选释放
 
 **碰的层**：视觉（`src/tokens.css`、`src/pronounce.css`、`src/books.css`、`src/records.css`、`src/review.css`、`src/chat.css`、`src/app.css`、`src/settings.css`）＋交互（`src/App.jsx`、`src/Review.jsx`、`src/Chat.jsx`、`src/Books.jsx`、新增 `src/ReleaseWordsDialog.jsx`、`src/strings.js`）＋数据层新增函数（`src/storage.js` 的 `releaseEntries`，未改表结构与库版本）＋文档（`docs/DESIGN.md`、`docs/SPEC.md`、`docs/CHECKLIST.md`、`docs/CHANGELOG.md`）；未碰数据库版本与结构（仍为 v2）、复习算法、`src/ai.js`、`functions/`、`android/`
 **改了什么**：
@@ -18,7 +18,7 @@
 - 复习范围页：0 个词的书不可选（禁用、名称转灰、不画圆圈）；「全部对话」为 0 时底部按钮改提示「所选范围里还没有可复习的词。」，不再误写「先选一个范围」。
 - 文档：`DESIGN.md` §2 记入书架书名衬线例外与复习中文页标题无衬线、§10 容器边框口径改为以代码为准、新增 §15；`SPEC.md` R-5.5 与 `CHECKLIST.md` 第二步验收项同步。
 **为什么**：代码层审查发现热区、字重、禁用态与动效和 DESIGN 底线不一致；书架释放此前只能整本释放，无法只挑几个词移出。
-**基线**：待发版（本地提交，未推送）；发版后回填 APK 字节数、sha256、versionCode / versionName。
+**基线**：APK 1,611,681 字节（约 1.6MB）；sha256 `b0daf2cdaa3406d717ce671692d2f43cc418cd2d1783c024e9e33de0b6a9511e`；versionCode 24 / versionName 1.6.2；云端 Release APK 校验通过，线上 latest.json 与下载 APK 的 sha256 一致；GitHub Release `v1.6.2-vc24` 已创建。
 
 ## v1.6.1（已发版，versionCode 23）· 「改写词汇卡」图标定稿
 
