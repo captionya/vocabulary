@@ -8,6 +8,17 @@
 
 视觉层修复，未碰契约，数据库仍为 v2。
 
+## v1.6.3（未发版）· 复习提醒可靠性、状态反馈与全站一致性
+
+**碰的层**：交互与提醒逻辑（`src/reminder.js`、`src/ReminderSettings.jsx`、`src/App.jsx`、`src/strings.js`）＋视觉（`src/settings.css`、`src/tokens.css`、`src/backup.css`、`src/review.css`、`src/books.css`、`src/chat.css`）＋原生（`android/app/src/main/res/drawable/ic_stat_vocab.xml`、`capacitor.config.json`，单独提交）＋文档（`docs/SPEC.md`、`docs/DESIGN.md`、`docs/CHANGELOG.md`）；未碰数据库（仍为 v2）、复习算法与统计口径、`src/ai.js`、`functions/`、版本号与发布物料
+**改了什么**：
+- 修复：逾期词在当天提醒时刻过后不再漏排——排程计划按 `getUpcomingDueCounts(30)` 每天累计，当天累计有到期或逾期词就排，未来 30 天每天最多一条；打开的当天不再取消延迟中的当天提醒（先排新计划，再清理不在计划里的旧通知，保存设置除外）；通知 id 按日期固定为 `7300 + epochDay % 64`，改时间或跨天重排不会叠出旧通知。
+- 改进：同步按「设置 → 权限 → 渠道 → 准时授权 → 计划 → 排程 → 清理 → 复核」执行，排程失败保留旧提醒；复核已排条数时只计未来时刻（安卓插件会把已触发或已取消但仍在通知栏的记录也留在 `getPending` 里），并兼容插件把日期序列化成 `Date.toString()` 的字符串；未获准时闹钟授权时降级为非精确提醒并告知，系统授权页只由弹窗里的「允许准时提醒」按钮打开；排程结果（`off / ok / ok_inexact / no_due / no_permission / channel_blocked / error`）通过 `onReminderStatus` 推给界面，行尾显示实际生效状态或原因。
+- 界面：提醒弹窗改为「设置卡 + 状态卡 + 折叠帮助」；时间提供 08:00 / 12:30 / 20:00 / 22:00 预设与原生时间输入；新增发送测试通知（60 秒冷却）与「收不到提醒？」四步排查；`tokens.css` 新增 `--reminder-status-dot`、`--radius-xs`；统一弹窗主按钮禁用态、复习主按钮按压反馈、未选勾选圈对比度、对话链接热区与 Markdown 内圆角；点通知打开复习时把书籍筛选清回全部词书。
+- 原生：新增通知小图标 `ic_stat_vocab.xml`，`capacitor.config.json` 增加 `plugins.LocalNotifications` 的 `smallIcon` / `iconColor`。
+**为什么**：逾期词只计入当天，提醒时刻一过就排不出任何通知；延迟中的当天提醒会被回前台的同步取消；排程结果全部静默，无法分辨没排上还是没收到；顺带修正审查发现的禁用态与对比度问题。
+**基线**：未发版、未升版本号与 versionCode；基线 main `7d026a2` / v1.6.2。
+
 ## v1.6.2（已发版，versionCode 24）· 热区、一致性与书架多选释放
 
 **碰的层**：视觉（`src/tokens.css`、`src/pronounce.css`、`src/books.css`、`src/records.css`、`src/review.css`、`src/chat.css`、`src/app.css`、`src/settings.css`）＋交互（`src/App.jsx`、`src/Review.jsx`、`src/Chat.jsx`、`src/Books.jsx`、新增 `src/ReleaseWordsDialog.jsx`、`src/strings.js`）＋数据层新增函数（`src/storage.js` 的 `releaseEntries`，未改表结构与库版本）＋文档（`docs/DESIGN.md`、`docs/SPEC.md`、`docs/CHECKLIST.md`、`docs/CHANGELOG.md`）；未碰数据库版本与结构（仍为 v2）、复习算法、`src/ai.js`、`functions/`、`android/`

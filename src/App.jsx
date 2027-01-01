@@ -209,6 +209,7 @@ export function App() {
     let dispose = null
     listenReminderTap(() => {
       setSettingsOpen(false)
+      setActiveBookId(null)
       setReviewOpen(true)
     }).then((off) => {
       if (alive) dispose = off

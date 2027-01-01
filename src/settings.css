@@ -71,6 +71,9 @@
 .group .row__value > svg {
   opacity: 0.65;
 }
+.group .row__value.is-danger {
+  color: var(--color-danger);
+}
 .row__icon {
   flex: none;
   width: var(--row-icon-slot);
@@ -461,15 +464,21 @@
 }
 .review-scheduler__footer button { min-height: var(--icon-hit); }
 
-/* 复习提醒弹窗：开关 + 时间 */
+/* 复习提醒：设置卡 + 状态卡 + 折叠帮助 */
 .dialog.review-reminder {
   width: min(100%, var(--dialog-max-w));
   height: auto;
   display: flex;
   flex-direction: column;
-  gap: var(--sp-4);
+  gap: var(--sp-3);
 }
 .dialog.review-reminder .dialog__title { margin: 0; }
+.reminder-card {
+  padding: var(--sp-2) var(--sp-3);
+  border: 1px solid var(--color-card-border);
+  border-radius: var(--radius);
+  background: var(--color-surface-2);
+}
 .reminder-row {
   display: flex;
   align-items: center;
@@ -480,6 +489,18 @@
 .reminder-row__label {
   font-size: var(--fs-md);
   color: var(--color-text);
+}
+.reminder-time-block {
+  padding-top: var(--sp-2);
+  border-top: 1px solid var(--color-line);
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+}
+.reminder-presets {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--sp-2);
 }
 .reminder-toggle {
   position: relative;
@@ -529,12 +550,98 @@
   font: inherit;
   font-size: var(--fs-md);
   font-variant-numeric: tabular-nums;
+  color-scheme: inherit;
+  transition: border-color var(--motion) var(--ease-out), box-shadow var(--motion) var(--ease-out);
 }
-.reminder-time:disabled { opacity: .45; }
+.reminder-time:focus-visible {
+  outline: none;
+  border-color: var(--color-primary);
+  box-shadow: var(--focus-ring);
+}
+
+.reminder-status {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+  padding: var(--sp-3);
+  border: 1px solid var(--color-card-border);
+  border-radius: var(--radius);
+  background: var(--color-surface-2);
+}
+.reminder-status__head {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+}
+.reminder-status__dot {
+  flex: none;
+  width: var(--reminder-status-dot);
+  height: var(--reminder-status-dot);
+  border-radius: 50%;
+  background: var(--color-primary);
+}
+.reminder-status[data-tone='warn'] .reminder-status__dot { background: var(--color-text-soft); }
+.reminder-status[data-tone='bad'] .reminder-status__dot { background: var(--color-danger); }
+.reminder-status__main {
+  font-size: var(--fs-sm);
+  font-weight: 500;
+  line-height: 1.5;
+  color: var(--color-text);
+}
+.reminder-status[data-tone='bad'] .reminder-status__main { color: var(--color-danger); }
+.reminder-status__extra,
+.reminder-status__meta,
+.reminder-status__note {
+  color: var(--color-text-soft);
+  font-size: var(--fs-xs);
+  line-height: 1.55;
+}
+.reminder-status__meta {
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.reminder-status__action {
+  width: 100%;
+  min-height: var(--icon-hit);
+  border: 1px solid var(--color-outline);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font-size: var(--fs-sm);
+  font-weight: 500;
+  transition: background-color var(--motion) var(--ease-out), color var(--motion) var(--ease-out);
+}
+.reminder-status__action:active { background: var(--color-press); }
+.reminder-status__action:disabled {
+  color: var(--color-text-soft);
+  background: var(--color-press);
+}
+
 .reminder-hint,
 .reminder-web-note {
   color: var(--color-text-soft);
   font-size: var(--fs-xs);
   line-height: 1.55;
 }
-.reminder-hint { margin-top: calc(-1 * var(--sp-2)); }
+.reminder-help summary {
+  min-height: var(--icon-hit);
+  display: flex;
+  align-items: center;
+  font-size: var(--fs-sm);
+  color: var(--color-text-soft);
+  cursor: pointer;
+}
+.reminder-help ol {
+  margin: 0;
+  padding-left: var(--sp-5);
+  color: var(--color-text-soft);
+  font-size: var(--fs-xs);
+  line-height: 1.55;
+}
+.reminder-help li + li { margin-top: var(--sp-1); }
+.dialog.review-reminder .review-scheduler__footer {
+  position: sticky;
+  bottom: 0;
+  padding: var(--sp-2) 0;
+  background: var(--color-surface);
+}

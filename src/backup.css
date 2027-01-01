@@ -117,4 +117,13 @@
   color: var(--color-on-primary);
 }
 .dialog .icon-btn--primary:active { opacity: 0.88; background: var(--color-primary); }
-.dialog .icon-btn--primary:disabled { opacity: 0.42; }
+.dialog .icon-btn--primary:disabled {
+  opacity: 1;
+  border: 1px solid var(--color-outline);
+  background: var(--color-press);
+  color: var(--color-text-soft);
+}
+.dialog .block {
+  color: var(--color-danger);
+  border-bottom: 0;
+}

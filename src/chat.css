@@ -402,7 +402,7 @@
 .markdown blockquote { margin: .8em 0; padding-left: var(--sp-3); padding-right: var(--sp-3); border-left: 2px solid var(--color-line); color: var(--color-text-soft); }
 .markdown pre { max-width: 100%; overflow-x: auto; padding: var(--sp-3); border-radius: var(--radius); background: var(--color-surface); font-size: var(--fs-sm); }
 .markdown code { font-family: var(--font-mono); font-size: .92em; }
-.markdown :not(pre) > code { padding: 1px 4px; border-radius: 4px; background: var(--color-surface); }
+.markdown :not(pre) > code { padding: 1px 4px; border-radius: var(--radius-xs); background: var(--color-surface); }
 .markdown table { display: block; max-width: 100%; overflow-x: auto; border-collapse: collapse; font-size: var(--fs-sm); }
 .markdown th,.markdown td { padding: var(--sp-2); border: 1px solid var(--color-line); text-align: left; }
 .markdown strong,.markdown b,.markdown th,.markdown h5,.markdown h6 { font-weight: 500; }
@@ -464,7 +464,7 @@
 
 /* M1 polish: consistent modal system and stronger, calmer controls */
 .message__actions .message__icon-btn::after { content: ''; position: absolute; inset: -4px; }
-.message__copy-feedback { position: absolute; top: -25px; left: 0; padding: 3px 8px; border-radius: 6px; background: var(--color-surface); border: 1px solid var(--color-line); color: var(--color-text); font-size: var(--fs-xs); white-space: nowrap; }
+.message__copy-feedback { position: absolute; top: -25px; left: 0; padding: var(--sp-1) var(--sp-2); border-radius: var(--radius-sm); background: var(--color-surface); border: 1px solid var(--color-line); color: var(--color-text); font-size: var(--fs-xs); white-space: nowrap; }
 .dialog.back-editor { width: min(100%, 760px); height: min(86dvh, 820px); display: flex; flex-direction: column; gap: var(--sp-3); padding: var(--sp-7) var(--sp-5) var(--sp-5); background: var(--color-surface); }
 .dialog.back-editor .dialog__title { margin: 0; }
 .back-editor__input { flex: 1; min-height: 180px; width: 100%; resize: none; padding: var(--sp-4); border: 1px solid var(--color-outline); border-radius: var(--radius); background: var(--color-surface-2); color: var(--color-text); font: inherit; font-size: var(--fs-md); line-height: 1.7; outline: none; }

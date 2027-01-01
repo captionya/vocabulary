@@ -87,6 +87,7 @@
   --radius-card: 16px;
   --radius-dialog: 18px;
   --radius-pill: 999px;
+  --radius-xs: 4px;
   --nav-radius: var(--radius-sm);
   --row-radius: var(--radius-sm);
   --composer-radius: 24px;
@@ -180,6 +181,7 @@
   --reminder-toggle-pad: 2px;
   --reminder-toggle-dot: 22px;
   --reminder-toggle-travel: 18px;
+  --reminder-status-dot: 8px;
 }
 
 :root[data-theme='dark'] {
