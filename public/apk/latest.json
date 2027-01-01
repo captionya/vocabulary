@@ -1,7 +1,7 @@
 {
-  "versionCode": 23,
-  "versionName": "1.6.1",
+  "versionCode": 24,
+  "versionName": "1.6.2",
   "apkUrl": "https://vocabulary-a97.pages.dev/apk/vocabulary.apk",
-  "sha256": "51e7e6090a138d819c37edac386c4cd3057edff995d13ea071731f8e9d24496b",
-  "notes": "release: v1.6.1 (versionCode 23)"
+  "sha256": "b0daf2cdaa3406d717ce671692d2f43cc418cd2d1783c024e9e33de0b6a9511e",
+  "notes": "v1.6.2 热区与一致性修正、书架多选释放"
 }
