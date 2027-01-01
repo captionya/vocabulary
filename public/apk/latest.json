@@ -1,7 +1,7 @@
 {
-  "versionCode": 24,
-  "versionName": "1.6.2",
+  "versionCode": 25,
+  "versionName": "1.6.3",
   "apkUrl": "https://vocabulary-a97.pages.dev/apk/vocabulary.apk",
-  "sha256": "b0daf2cdaa3406d717ce671692d2f43cc418cd2d1783c024e9e33de0b6a9511e",
-  "notes": "v1.6.2 热区与一致性修正、书架多选释放"
+  "sha256": "e245005b381f82ba020d6697323df7cf272c150182df012c55afb066df88885d",
+  "notes": "v1.6.3：复习提醒修复——有词没复习就每天提醒，能看到是否排上，新增测试通知与收不到排查"
 }
