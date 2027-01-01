@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'preact/hooks'
 import { S, fmt } from './strings.js'
-import { deleteBook, getAllEntries, getBooks, getMessages, getReviewLogs, releaseBookEntries, putBook } from './storage.js'
+import { deleteBook, getAllEntries, getBooks, getMessages, getReviewLogs, putBook } from './storage.js'
 import { Modal } from './Modal.jsx'
+import { ReleaseWordsDialog } from './ReleaseWordsDialog.jsx'
 import { CloseIcon } from './Icons.jsx'
 import './books.css'
 
@@ -11,6 +12,7 @@ export function Books({ onClose, onOpenBook, onChanged, onDeleted }) {
   const [name, setName] = useState('')
   const [notice, setNotice] = useState('')
   const [target, setTarget] = useState(null)
+  const [release, setRelease] = useState(null)
   const [step, setStep] = useState(0)
   const [busy, setBusy] = useState(false)
 
@@ -43,48 +45,59 @@ export function Books({ onClose, onOpenBook, onChanged, onDeleted }) {
     setBusy(true)
     try {
       const entries = (await getAllEntries()).filter((entry) => entry.bookId === book.id)
-      let messages = 0
-      let reviews = 0
-      if (action === 'delete') {
-        const rows = await Promise.all(entries.map(async (entry) => {
-          const [m, r] = await Promise.all([getMessages(entry.id), getReviewLogs(entry.id)])
-          return { messages: m.length, reviews: r.length }
-        }))
-        messages = rows.reduce((n, row) => n + row.messages, 0)
-        reviews = rows.reduce((n, row) => n + row.reviews, 0)
+      if (action === 'release') {
+        if (!entries.length) { setNotice(S.bookReleaseEmpty); return }
+        // 与抽屉一致：按 (updatedAt || createdAt) 倒序
+        entries.sort((a, b) => (b.updatedAt || b.createdAt || 0) - (a.updatedAt || a.createdAt || 0))
+        setRelease({ book, entries })
+        setNotice('')
+        return
       }
-      setTarget({ action, book, counts: { entries: entries.length, messages, reviews } })
+      const rows = await Promise.all(entries.map(async (entry) => {
+        const [m, r] = await Promise.all([getMessages(entry.id), getReviewLogs(entry.id)])
+        return { messages: m.length, reviews: r.length }
+      }))
+      setTarget({
+        book,
+        counts: {
+          entries: entries.length,
+          messages: rows.reduce((n, row) => n + row.messages, 0),
+          reviews: rows.reduce((n, row) => n + row.reviews, 0),
+        },
+      })
       setStep(1)
       setNotice('')
     } catch (_) { setNotice(S.bookOperationFailed) }
     finally { setBusy(false) }
   }
 
-  function closeDialog() {
+  function closeDelete() {
     if (busy) return
     setTarget(null)
     setStep(0)
   }
 
-  async function confirm() {
+  async function confirmDelete() {
     if (!target || busy) return
     if (step === 1) { setStep(2); return }
     setBusy(true)
     try {
-      if (target.action === 'release') {
-        await releaseBookEntries(target.book.id)
-        setNotice(S.bookReleased)
-      } else {
-        await deleteBook(target.book.id)
-        onDeleted?.(target.book.id)
-        setNotice(S.bookDeleted)
-      }
+      await deleteBook(target.book.id)
+      onDeleted?.(target.book.id)
+      setNotice(S.bookDeleted)
       setTarget(null)
       setStep(0)
       await refresh()
       onChanged?.()
     } catch (_) { setNotice(S.bookOperationFailed) }
     finally { setBusy(false) }
+  }
+
+  async function finishRelease(count) {
+    setRelease(null)
+    setNotice(fmt(S.releaseDone, { n: String(count) }))
+    try { await refresh() } catch (_) { setNotice(S.bookOperationFailed) }
+    onChanged?.()
   }
 
   return (
@@ -112,25 +125,26 @@ export function Books({ onClose, onOpenBook, onChanged, onDeleted }) {
           ))}
         </div>
       )}
+      {release && (
+        <ReleaseWordsDialog
+          book={release.book}
+          entries={release.entries}
+          onClose={() => setRelease(null)}
+          onDone={finishRelease} />
+      )}
       {target && (
-        <Modal onClose={closeDialog}>
+        <Modal onClose={closeDelete}>
           <section class="dialog" role="dialog" aria-modal="true">
-            <button type="button" class="dialog__close" aria-label={S.close} title={S.close} onClick={closeDialog}><CloseIcon /></button>
-            <h2 class="dialog__title">
-              {target.action === 'release' ? S.bookReleaseTitle : S.bookDeleteTitle}
-            </h2>
+            <button type="button" class="dialog__close" aria-label={S.close} title={S.close} onClick={closeDelete}><CloseIcon /></button>
+            <h2 class="dialog__title">{S.bookDeleteTitle}</h2>
             <div class="dialog__line">
               {step === 1
-                ? (target.action === 'release'
-                  ? fmt(S.bookReleaseLine, { entries: target.counts.entries })
-                  : fmt(S.bookDeleteLine, { name: target.book.name, ...target.counts }))
-                : (target.action === 'release'
-                  ? fmt(S.bookReleaseAgain, { name: target.book.name, entries: target.counts.entries })
-                  : fmt(S.bookDeleteAgain, { name: target.book.name }))}
+                ? fmt(S.bookDeleteLine, { name: target.book.name, ...target.counts })
+                : fmt(S.bookDeleteAgain, { name: target.book.name })}
             </div>
             <div class="dialog__actions">
-              <button type="button" class="icon-btn icon-btn--text" onClick={closeDialog}>{S.cancel}</button>
-              <button type="button" class="icon-btn icon-btn--primary" disabled={busy} onClick={confirm}>
+              <button type="button" class="icon-btn icon-btn--text" onClick={closeDelete}>{S.cancel}</button>
+              <button type="button" class="icon-btn icon-btn--primary" disabled={busy} onClick={confirmDelete}>
                 {step === 1 ? S.next : S.confirmAgain}
               </button>
             </div>

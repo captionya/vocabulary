@@ -248,6 +248,25 @@ export function releaseBookEntries(id) {
     return rows.length
   })
 }
+/**
+ * 将一本书中指定的若干词条释放回未分类，书籍本身保留。
+ * 单个只读-改写事务：事务内读到的 bookId 仍等于传入 bookId 的词条才处理；返回实际释放数量。
+ */
+export function releaseEntries(bookId, entryIds) {
+  const ids = [...new Set(entryIds || [])]
+  return runTransaction(['entries'], 'readwrite', async (tx) => {
+    const store = tx.objectStore('entries')
+    const now = Date.now()
+    let count = 0
+    for (const id of ids) {
+      const entry = await idbRequest(store.get(id))
+      if (!entry || entry.bookId !== bookId) continue
+      await idbRequest(store.put({ ...entry, bookId: null, updatedAt: now, schemaVersion: DB_VERSION }))
+      count += 1
+    }
+    return count
+  })
+}
 
 export async function getSetting(key, fallback = undefined) {
   const row = await runTransaction(['settings'], 'readonly', (tx) => idbRequest(tx.objectStore('settings').get(key)))
