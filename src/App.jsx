@@ -130,7 +130,7 @@ export function App() {
   const [readinessKey, setReadinessKey] = useState(0)
   const [bookMenuOpen, setBookMenuOpen] = useState(false)
   const [menuScrollable, setMenuScrollable] = useState(false)
-  const [menuMaxH, setMenuMaxH] = useState(200)
+  const [menuMaxH, setMenuMaxH] = useState(220)
   const [recordsKey, setRecordsKey] = useState(0)
   /** @type {{current: {x:number,y:number,time:number} | null}} */
   const start = useRef(null)
@@ -165,9 +165,9 @@ export function App() {
     const host = btn ? btn.closest('.content') : null
     const bottom = host ? host.getBoundingClientRect().bottom : window.innerHeight
     const space = btn ? bottom - btn.getBoundingClientRect().bottom - 12 : 240
-    // 菜单每项 40px，最多露 5 项；放不下就按整项高度裁，避免滚到一半卡一条半截
-    const rows = Math.max(3, Math.min(5, Math.floor((space - 64) / 40)))
-    setMenuMaxH(rows * 40)
+    // 菜单每项 44px，最多露 5 项；放不下就按整项高度裁，避免滚到一半卡一条半截
+    const rows = Math.max(3, Math.min(5, Math.floor((space - 64) / 44)))
+    setMenuMaxH(rows * 44)
     setBookMenuOpen(true)
   }
 

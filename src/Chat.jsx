@@ -275,7 +275,8 @@ export function Chat({entryId,dueCount=0,onOpenEntry,onOpenSettings,defaultBookI
             title={running ? S.replying : S.scrollDown}
             onClick={() => {
               const el = scrollRef.current
-              if (el) el.scrollTo({ top: el.scrollHeight, behavior: 'smooth' })
+              const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+              if (el) el.scrollTo({ top: el.scrollHeight, behavior: reduce ? 'auto' : 'smooth' })
             }}>
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
               stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">

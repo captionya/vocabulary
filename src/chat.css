@@ -405,6 +405,7 @@
 .markdown :not(pre) > code { padding: 1px 4px; border-radius: 4px; background: var(--color-surface); }
 .markdown table { display: block; max-width: 100%; overflow-x: auto; border-collapse: collapse; font-size: var(--fs-sm); }
 .markdown th,.markdown td { padding: var(--sp-2); border: 1px solid var(--color-line); text-align: left; }
+.markdown strong,.markdown b,.markdown th,.markdown h5,.markdown h6 { font-weight: 500; }
 .markdown a { color: var(--color-primary); text-decoration: underline; overflow-wrap: anywhere; }
 .markdown hr { border: 0; border-top: 1px solid var(--color-line); margin: var(--sp-4) 0; }
 .skeleton { display: grid; gap: var(--sp-2); padding: var(--sp-2) 0; }
@@ -489,7 +490,7 @@
 .model-current__provider { font-size: var(--fs-md); color: var(--color-text); }
 .model-current__name { margin-top: 3px; color: var(--color-text-soft); font-size: var(--fs-xs); overflow-wrap: anywhere; }
 .model-token-row { width: 100%; border: 0; background: none; text-align: left; font: inherit; }
-.composer__model-change { width: 100%; display: flex; justify-content: space-between; align-items: center; padding: 10px 2px; border: 0; border-bottom: 1px solid var(--color-line); background: none; color: var(--color-text); font: inherit; text-align: left; }
+.composer__model-change { width: 100%; min-height: var(--icon-hit); display: flex; justify-content: space-between; align-items: center; padding: 10px 2px; border: 0; border-bottom: 1px solid var(--color-line); background: none; color: var(--color-text); font: inherit; text-align: left; }
 @media (max-width: 560px) {
   .dialog.back-editor { width: 100%; height: min(88dvh, 820px); padding: 28px 17px 16px; }
   .dialog.model-picker { width: 100%; }

@@ -88,12 +88,12 @@
   color: var(--color-text-soft);
   font-size: var(--fs-row-note);
 }
-.books__actions { display: flex; gap: 5px; }
-.books__actions button { min-height: 34px; }
+.books__actions { display: flex; gap: var(--sp-2); }
 .books__actions .books__delete { color: var(--color-text-soft); }
 
 .books__actions button {
   position: relative;
+  min-width: var(--icon-hit);
   min-height: var(--btn-sm-h);
   padding: 0 var(--sp-2);
   border: 0;
@@ -102,5 +102,5 @@
   font-size: var(--fs-xs);
 }
 .books__create button { position: relative; min-height: var(--search-h); }
-.books__actions button::after,
+.books__actions button::after { content: ''; position: absolute; inset: calc(-1 * var(--sp-2)) 0; }
 .books__create button::after { content: ''; position: absolute; inset: calc(-1 * var(--sp-2)); }

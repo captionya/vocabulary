@@ -15,6 +15,7 @@
   overflow-wrap: anywhere;
 }
 .pronounce__btn {
+  position: relative;
   flex: none;
   width: var(--pronounce-btn);
   height: var(--pronounce-btn);
@@ -29,6 +30,11 @@
 .pronounce__btn:active {
   background: var(--color-press);
   color: var(--color-primary);
+}
+.pronounce__btn::after {
+  content: '';
+  position: absolute;
+  inset: calc((var(--pronounce-btn) - var(--icon-hit)) / 2);
 }
 .pronounce__note {
   flex-basis: 100%;

@@ -144,6 +144,7 @@
   --icon-hit: 44px;
   --badge-size: 16px;
   --motion: 220ms;
+  --motion-press: 120ms;
   --ease-out: cubic-bezier(.22,.61,.36,1);
 
   /* 第二格（抽屉）拉出来的宽度：屏幕的 82%，平板上最宽 400px */
@@ -299,5 +300,6 @@
 @media (prefers-reduced-motion: reduce) {
   :root {
     --motion: 0ms;
+    --motion-press: 0ms;
   }
 }

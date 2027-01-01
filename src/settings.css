@@ -165,7 +165,7 @@
   border-radius: var(--radius-sm);
   border: 1px solid var(--color-outline);
   overflow: hidden;
-  transition: border-color var(--motion) var(--ease-out), transform 140ms var(--ease-out);
+  transition: border-color var(--motion) var(--ease-out), transform var(--motion-press) var(--ease-out);
 }
 .theme-tile.is-active .theme-swatch {
   border-color: var(--color-primary);

@@ -418,7 +418,7 @@ export function Review({ dueCount, currentBookId = null, onClose, onOpenChat, on
       {phase === 'scope' && (
         <div class="review-footer">
           <div class="review-footer__inner">
-            <button type="button" class="review-next" disabled={scopePool.length === 0} onClick={startFree}>
+            <button type="button" class={scopePool.length ? 'review-next' : 'review-next review-next--empty'} disabled={scopePool.length === 0} onClick={startFree}>
               {scopePool.length ? fmt(S.reviewStartCount, { n: String(scopePool.length) }) : S.reviewScopeNone}
             </button>
           </div>

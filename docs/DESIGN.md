@@ -11,6 +11,7 @@
 - 衬线（\`--font-serif\`）只用于三处：品牌名 \`vocabulary\`、词条单词、复习正面的单词。
 - 其余一律无衬线（\`--font-sans\`）。
 - 中文不追求字号层级，靠灰度和留白分层；一句话能说清的，不写两句。
+- 例外：书架列表的书名用衬线（SPEC R-5.3）。复习流程的中文页标题用无衬线。
 
 ## 3 形态基线（v1.5 采用值）
 
@@ -101,7 +102,7 @@
 ## 10 第二档审美统一（v1.5.8 起，后续改动必须保持）
 
 - **主色只落在可点重点**：发送键、主操作按钮、激活的筛选图标、到期徽标。以下一律用次要灰度 `--color-text-soft`：词条行尾状态文字（生成中／未完成）、分组标题（`词条`）、对话页头部图标按钮、抽屉底部设置齿轮、筛选图标的非激活态。不要给非可点的状态词上主色，也不要用浅色底块做激活态（只用图标变主色）。
-- **容器靠灰度分层**：用户气泡、复习释义卡、复习范围列表不描外框，用 `--color-surface` 与纸底的灰度差成块；分割线只在容器内部（行与行之间、卡头与正文之间）。
+- **容器靠灰度分层**：容器以灰度分层为主：用户气泡、复习释义卡、复习范围列表用 `--color-surface`，并保留 1px `--color-card-border`（浅色表面与纸底灰度差极小）；不加更重的外框。
 - **主操作按钮圆角**：复习起始页、自由复习、释义页「下一个／完成」等 ≥52px 的主/次按钮统一 `--radius-card`（16）。
 - **卡片圆角**：模型卡、复习范围列表、复习释义卡、复习选择按钮统一 `--radius-card`（16）。
 - **图标归属**：`Icons.jsx` 收共享图标：`CloseIcon` / `BackIcon` / `CopyIcon` / `EditIcon` / `MoreIcon`。行内操作图标尺寸 18（写在组件默认 `size` 上，不进 CSS）；「更多」统一为三个竖排圆点（唯一允许填充的图标），不要再写字符 `⋯`。`EditIcon` 为斜笔＋笔尾线＋一条墨线（改稿符号），用于 AI 回复下方的「改写词汇卡」，不得退回灯泡或方框铅笔（与「新建条目」重复）。
@@ -149,3 +150,10 @@
 - **分区标题统一**：设置页 `.section-title` 与抽屉 `.records-bar__title` 共用 `--fs-section-title`（14px）、字重 500、`--color-text-soft`、`--section-title-ls`、`--section-title-lh`；设置页标题上 24px（`--sp-6`）下 8px（`--sp-2`），首个子标题上 8px；只统一字体，不统一两处几何。
 - **减少动画与无障碍**：`prefers-reduced-motion: reduce` 下 `--motion` 为 0、待解释呼吸与菜单出现动效关闭；行按钮带 `aria-haspopup="menu"`、`aria-expanded`，全列表只渲染一条 `.records__sr-only` 提示（`S.recordMenuHint`）由每行 `aria-describedby` 引用。
 - **移到书籍弹窗（v1.6.0）**：`.dialog.move-book` 宽 `--dialog-max-w`、`gap: var(--sp-4)`；列表 `.move-book__list` 为 `--color-surface-2` + `1px --color-card-border` + `--radius`，最高 `min(48dvh, 20rem)` 内滚动；选项 `.move-book__option` 最小高 `--icon-hit`（44px），行间 `1px --color-line`，当前项文字与右端 16px `CheckIcon` 用 `--color-primary`，按压 `--color-press`，移动中禁用 0.55 透明度；失败提示 `.move-book__error` 用 `--color-danger` / `--fs-xs`。长按菜单项新增「移到书籍…」，仅当书架有书或词条已属于某本书时出现；菜单项顺序为 移到书籍… → 不认识 → 删除记录。
+
+## 15 热区、字重与禁用态（v1.6.2）
+
+- 视觉小于 44 的按钮用 `::after` 补足热区；相邻热区不得重叠。
+- Markdown 内粗体与表头一律 500。
+- 长时间停留的主按钮禁用态用 `--color-press` 底 + `--color-text-soft` 字，不用半透明主色。
+- 短过渡用 `--motion` / `--motion-press`，不写死毫秒。
