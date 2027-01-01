@@ -33,7 +33,7 @@ export const S = {
   bookBack: '返回记录',
   bookShelfBack: '返回书架',
   bookCount: '{n} 个词',
-  releaseWordsTitle: '释放《{name}》里的词',
+  releaseWordsTitle: '释放《{name}》',
   releaseSearch: '搜索单词',
   releaseCount: '已选 {n} / {total}',
   releaseSelectAll: '全选',

@@ -322,12 +322,14 @@ export function Review({ dueCount, currentBookId = null, onClose, onOpenChat, on
                 <span class="review-scope__check" aria-hidden="true" />
               </button>
               {scopeBooks.map((book) => {
+                const count = scopeCounts[book.id] || 0
                 const selected = !allSelected && selectedBooks.includes(book.id)
                 return (
                   <button
                     type="button"
                     class={selected ? 'review-scope__row is-on' : 'review-scope__row'}
                     aria-pressed={selected}
+                    disabled={count === 0}
                     onClick={() => {
                       if (allSelected) {
                         setAllSelected(false)
@@ -340,7 +342,7 @@ export function Review({ dueCount, currentBookId = null, onClose, onOpenChat, on
                     }}
                   >
                     <span class="review-scope__name">{book.name}</span>
-                    <span class="review-scope__count">{fmt(S.bookCount, { n: String(scopeCounts[book.id] || 0) })}</span>
+                    <span class="review-scope__count">{fmt(S.bookCount, { n: String(count) })}</span>
                     <span class="review-scope__check" aria-hidden="true" />
                   </button>
                 )
@@ -419,7 +421,9 @@ export function Review({ dueCount, currentBookId = null, onClose, onOpenChat, on
         <div class="review-footer">
           <div class="review-footer__inner">
             <button type="button" class={scopePool.length ? 'review-next' : 'review-next review-next--empty'} disabled={scopePool.length === 0} onClick={startFree}>
-              {scopePool.length ? fmt(S.reviewStartCount, { n: String(scopePool.length) }) : S.reviewScopeNone}
+              {scopePool.length
+                ? fmt(S.reviewStartCount, { n: String(scopePool.length) })
+                : (explainedPool.length === 0 ? S.reviewFreeEmpty : S.reviewScopeNone)}
             </button>
           </div>
         </div>

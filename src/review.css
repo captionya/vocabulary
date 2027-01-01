@@ -199,6 +199,8 @@
 }
 .review-scope__row:last-child { border-bottom: 0; }
 .review-scope__row:active { background: var(--color-press); }
+.review-scope__row:disabled .review-scope__name { color: var(--color-text-soft); }
+.review-scope__row:disabled .review-scope__check { display: none; }
 .review-scope__name {
   flex: 1;
   min-width: 0;

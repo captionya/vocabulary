@@ -116,7 +116,7 @@ export function ReleaseWordsDialog({ book, entries, onClose, onDone }) {
                     onClick={() => toggle(entry.id)}
                   >
                     <span class="release-words__word">{entry.word}</span>
-                    {on && <span class="release-words__check"><CheckIcon size={16} /></span>}
+                    <span class="release-words__check">{on && <CheckIcon size={16} />}</span>
                   </button>
                 )
               })}
