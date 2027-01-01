@@ -8,6 +8,17 @@
 
 视觉层修复，未碰契约，数据库仍为 v2。
 
+## v1.6.2（待发版）· 热区、一致性与书架多选释放
+
+**碰的层**：视觉（`src/tokens.css`、`src/pronounce.css`、`src/books.css`、`src/records.css`、`src/review.css`、`src/chat.css`、`src/app.css`、`src/settings.css`）＋交互（`src/App.jsx`、`src/Review.jsx`、`src/Chat.jsx`、`src/Books.jsx`、新增 `src/ReleaseWordsDialog.jsx`、`src/strings.js`）＋数据层新增函数（`src/storage.js` 的 `releaseEntries`，未改表结构与库版本）＋文档（`docs/DESIGN.md`、`docs/SPEC.md`、`docs/CHECKLIST.md`、`docs/CHANGELOG.md`）；未碰数据库版本与结构（仍为 v2）、复习算法、`src/ai.js`、`functions/`、`android/`
+**改了什么**：
+- 补足朗读键、书架「释放」「删除」、筛选菜单项、书架入口、「不认识」、更换模型与更新条按钮的 44px 热区并消除相邻重叠；筛选菜单行高 40→44，`App.jsx` 同步为 44 与 220。
+- Markdown 内 `strong`／`b`／`th`／`h5`／`h6` 改 500；复习页中文标题改无衬线；主按钮禁用态改灰底灰字（`--color-press` 底 + `--color-text-soft` 字，去掉半透明主色）；新增 `--motion-press`，减少动画下停止按压过渡与回到底部的平滑滚动。
+- 书架「释放」支持多选词：列出该书词条（默认不选，超过 8 个词可搜索，可全选／取消全选，只作用于当前可见的词），确认一次后把所选词移回未分类，书籍保留，复习进度、对话与出处不变；`storage.js` 新增 `releaseEntries`，数据库仍为 v2。整本释放 = 全选后释放；删除书籍维持原有双重确认。
+- 文档：`DESIGN.md` §2 记入书架书名衬线例外与复习中文页标题无衬线、§10 容器边框口径改为以代码为准、新增 §15；`SPEC.md` R-5.5 与 `CHECKLIST.md` 第二步验收项同步。
+**为什么**：代码层审查发现热区、字重、禁用态与动效和 DESIGN 底线不一致；书架释放此前只能整本释放，无法只挑几个词移出。
+**基线**：待发版（本地提交，未推送）；发版后回填 APK 字节数、sha256、versionCode / versionName。
+
 ## v1.6.1（已发版，versionCode 23）· 「改写词汇卡」图标定稿
 
 **碰的层**：视觉图标（`src/Icons.jsx`）＋文档（`docs/DESIGN.md`、`docs/CHANGELOG.md`）；未碰数据库（仍为 v2）、交互、复习逻辑、`src/ai.js`、`functions/`、`android/`、`public/apk/`
